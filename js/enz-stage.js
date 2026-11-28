@@ -160,9 +160,13 @@
     var btn = {};
     (o.buttons || []).forEach(function (b) {
       var x = h('button', 'memv__btn' + (b[2] ? ' ' + b[2] : ''), b[1]); x.type = 'button'; x.setAttribute('data-b', b[0]);
+      if (/memv__btn--act/.test(b[2] || '')) x.setAttribute('data-act', '');   /* it does something (Start again): not a choice */
       x.addEventListener('click', function () { if (o.onButton) o.onButton(b[0]); });
       btn[b[0]] = x; bar.appendChild(x);
     });
+    /* the picture switch, the same in every lab (labs-shared/switch, Daniel 28 Nov 2026): its name, then the tabs on the
+       picture's edge; it flashes the chosen tab when a card, not the switch, changes the picture */
+    if (global.PicSwitch) global.PicSwitch.upgrade(bar, o.barLabel);
     if (!(o.buttons || []).length) bar.hidden = true;
     var fig = h('figure', 'memv__fig');
     var svg = document.createElementNS(K.NS, 'svg');
@@ -286,7 +290,7 @@
     if (ro) ro.observe(root);
     return {
       el: root, pill: pill, names: names, paint: paint, full: full,
-      press: function (id) { Object.keys(btn).forEach(function (k) { btn[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); }); },
+      press: function (id) { Object.keys(btn).forEach(function (k) { if (!btn[k].hasAttribute('data-act')) btn[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); }); },
       button: function (id) { return btn[id]; },
       start: function () { running = true; tsLast = null; if (!raf) raf = requestAnimationFrame(loop); full(); },
       stop: function () { running = false; if (raf) cancelAnimationFrame(raf); raf = null; },

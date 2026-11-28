@@ -55,18 +55,6 @@
     enable(true);
     return { enable: enable };
   }
-  function bar(V, label, items, click) {
-    var b = document.createElement('div'); b.className = 'vbar memv__bar memv__bar--2'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', label);
-    var btn = {};
-    items.forEach(function (q) {
-      var x = document.createElement('button'); x.type = 'button'; x.className = 'memv__btn memv__btn--el'; x.innerHTML = q[1]; x.setAttribute('data-b', q[0]); x.setAttribute('aria-pressed', 'false');
-      x.addEventListener('click', function () { click(q[0]); }); btn[q[0]] = x; b.appendChild(x);
-    });
-    var fig = V.el.querySelector('.memv__fig'); V.el.insertBefore(b, fig);
-    return { el: b, press: function (id) { Object.keys(btn).forEach(function (k) { btn[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); }); } };
-  }
-
-
   /* a title for a whole molecule: a heading, never a line to one part */
   function title(c, text, W, e) {
     c.fillStyle = '#EAF2F8'; c.font = '600 15px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, 18, 20 - (e || 0));
@@ -267,7 +255,7 @@
     fresh();
     var V = MV({
       scene: scene, aria: 'Enzyme and substrate molecules in water. Choose a temperature: cold, about 37 °C or hot. Start again gives new enzymes.',
-      barLabel: 'The temperature', buttons: [['cold', 'Cold'], ['opt', 'About 37 °C'], ['hot', 'Hot'], ['new', 'Start again', 'memv__btn--again']], bands: '',
+      barLabel: 'The temperature', buttons: [['cold', 'Cold'], ['opt', 'About 37 °C'], ['hot', 'Hot'], ['new', 'Start again', 'memv__btn--again memv__btn--act']], bands: '',
       key: { all: [['amyBeads', 'an enzyme (amylase): its chain of amino acids'], ['siteBeads', 'its active site'], ['glcRing', 'a glucose unit (starch; two joined: maltose)']],
              sets: [['an enzyme (amylase): its chain of amino acids', 'its active site', 'a glucose unit (starch; two joined: maltose)']],
              now: function () { return ['an enzyme (amylase): its chain of amino acids', 'its active site', 'a glucose unit (starch; two joined: maltose)']; } },
@@ -359,9 +347,9 @@
       labels: function () { return []; }
     };
     var V = MV({ scene: scene, aria: 'The pH scale from 1 to 14. Pepsin works best at about pH 2 in the stomach, salivary amylase at about pH 6.8 in the mouth, trypsin at about pH 8 in the small intestine.',
-                 barLabel: 'The enzyme', buttons: [['pepsin', 'Pepsin'], ['amylase', 'Salivary amylase'], ['trypsin', 'Trypsin']], bands: '',
-                 onButton: function (id) { pick = pick === id ? null : id; V.press(pick); V.paint(); } });
-    V.press(null);   /* each enzyme's button is a switch: a screen reader hears "not pressed" before the first press */
+                 barLabel: 'The enzyme', buttons: [['all', 'All three'], ['pepsin', 'Pepsin'], ['amylase', 'Salivary amylase'], ['trypsin', 'Trypsin']], bands: '',
+                 onButton: function (id) { pick = id === 'all' ? null : id; V.press(id); V.paint(); } });
+    V.press('all');   /* a switch always has one tab chosen: all three at first */
     return {
       el: V.el, tight: V.el.querySelector('.memv__fig'), start: function () { V.start(); V.paint(); }, stop: V.stop,
       credit: 'Optimum pH values: pepsin about 2, salivary amylase about 6.8 (as in the Digestion Lab), trypsin about 8.',
