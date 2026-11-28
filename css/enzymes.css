@@ -565,22 +565,6 @@ p,li,dd,figcaption{text-wrap:pretty}
 /* an IB animation (Induced fit): its heading in the one extension violet, never the IGCSE green */
 .mf--ib > .widget__h,.stg__title.stg__title--ib{color:var(--ext)}
 
-/* the IB-and-beyond switch (28 Nov 2026): at the top of every station's Learn tab; on by default; off hides the IB and Beyond
-   lines of the animations, the IB animations, the Extension card, the beyond-the-syllabus part and the IB and beyond links */
-.xswitch{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--card)}
-.xswitch__b{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:none;border:0;padding:4px 2px;cursor:pointer;text-align:left}
-.xswitch__track{position:relative;flex:none;width:40px;height:22px;border-radius:11px;background:var(--grey,#8A97A6);transition:background .2s}
-.xswitch__knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .2s}
-.xswitch__b[aria-checked="true"] .xswitch__track{background:var(--ext)}
-.xswitch__b[aria-checked="true"] .xswitch__knob{left:21px}
-.xswitch__b:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-.xswitch__ib,.xswitch__bey{color:var(--ext)}
-.xswitch__s{font-size:12.5px;color:var(--grey)}
-@media (prefers-reduced-motion:reduce){.xswitch__track,.xswitch__knob{transition:none}}
-html.no-extras .sp__lv--ib,html.no-extras .sp__lv--ibhl,html.no-extras .sp__lv--bey,html.no-extras .xcard--ib,
-html.no-extras .offsyl--extra,html.no-extras .offsyl--beyondonly,html.no-extras .offsyl__h--beyond,html.no-extras .exam-list--beyond,
-html.no-extras .later__li--x,html.no-extras .later--allx{display:none!important}
-
 /* the story of the first catalysts, in a window of its own (beyond the syllabus) */
 .vpop__open{margin:10px 0 4px}
 .vpop__btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:700;color:var(--ext-on,#fff);background:var(--ext);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
