@@ -1,0 +1,2024 @@
+/* ============================================================
+   Membrane Lab — IGCSE 0610 Topic 3, Movement into and out of cells (the Cells Lab's frame, through the Immunity Lab;
+   this lab's own colours are in css/membrane.css). The Cells Lab's note on its look: the Foundations shelf's slate
+   and mint, in a bright and a dark version (memory bright-and-dark-versions). It opens in the computer's
+   own setting; the ☀/☾ button in the header switches it and the choice is kept as `biology.theme`.
+   EVERY colour is a token defined in BOTH versions below. The rules after the tokens are the other
+   labs' frame, panel, questions and rail (the Circulation Lab's, 7 Oct 2026), with each of their colours
+   turned into a token (--cN) by a script and given a dark value; this lab's own rules come last.
+   ============================================================ */
+:root{
+  --k-heart:var(--k-cell); --k-vessel:var(--k-org); --k-blood:var(--k-size); --k-health:var(--accent);
+  --c-ass:var(--k-size); --c-abs:var(--accent);
+  --r-sm:6px; --r:10px; --r-md:8px; --r-lg:14px; --r-pill:999px;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI","Helvetica Neue",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --rail-h:64px;
+  --accent:#0F6B57; --accent-2:#13856C; --accent-tint:#E3F2EC;
+  --amber:#9A5B00; --amber-tint:#FBF1DF; --teal:#0F6E8C; --teal-tint:#E5F0F4;
+  --purple:#3A5F8A; --purple-tint:#EAF0F7; --red:#B03A2E; --red-tint:#FAECE9;
+  /* --purple keeps its name, but since 11 Nov 2026 it holds the multiple-choice steel blue: violet means extension on every site (Daniel, 10 Nov 2026, "One violet"); he chose this colour on 11 Nov */
+  --ext:#7243C0; --ext-tint:#EDE8FA; --ext-wash:#F7F4FD; --ext-rule:#C9BAEE; --ext-on:#FFFFFF;
+  /* extension (Daniel, 10 Nov 2026, "One violet"): anything beyond what the reader's own course asks, IB content or beyond the syllabus, in ONE violet; a small word label says which (IB · D3.1.8, Beyond IB, beyond 0610). The summary notes' 7243C0 on EDE8FA; dark: the hub's B388FF, the same hue. Blue is IB only where IB is the reader's own level; grey is Supplement and cross-topic links. --ext-wash: a big box; --ext-tint: a tag or line. The extra pins' list rows double their class (.pins__item.pins__item--extra): the plain .pins__item rules further down painted them green before */
+  --ink:#16212C; --grey:#56636F; --line:#C3CBD3; --muted:#56636F;
+  --paper:#F3F5F7; --card:#FFFFFF; --card-2:#F8FAFB; --edge:#D9E0E6; --edge-2:#E6EBEF;
+  --shadow:0 1px 2px rgba(22,33,44,.06), 0 6px 18px rgba(22,33,44,.07);
+  --shadow-lg:0 2px 6px rgba(22,33,44,.08), 0 18px 42px rgba(22,33,44,.12);
+  --ok:#107A63; --ok-tint:#E3F2EC; --bad:#B03A2E; --bad-tint:#FBEDEA;
+  --topic:#A21CAF;
+  /* the inks of the Learn tab (js/terms.js): the parts of a cell, size and the microscope, how cells are organised */
+  --k-cell:#A8325E; --k-size:#0B6A80; --k-org:#9A4A12;   /* cell words rose (violet until 11 Nov 2026): violet means extension on every site (Daniel, 10 Nov 2026, "One violet"); he chose this colour on 11 Nov */
+  /* the header and the left column */
+  --hdr-bg:#FFFFFF; --hdr-ink:#16212C; --hdr-soft:#56636F; --hdr-veil:rgba(22,33,44,.05); --hdr-line:#D9E0E6;
+  --col-bg:#E9EDF1; --col-ink:#16212C; --col-soft:#56636F; --col-line:#CDD5DC; --col-card:#FFFFFF;
+  --on-ink:#FFFFFF;
+  color-scheme:light;
+  --c1:rgba(23,96,48,0.27);
+  --c2:rgba(20,87,43,0.00);
+  --c3:#FFFFFF;
+  --c4:rgba(0,0,0,0.15);
+  --c5:rgba(255,255,255,0.16);
+  --c6:rgba(255,255,255,0.28);
+  --c7:rgba(255,255,255,0.12);
+  --c8:rgba(255,255,255,0.20);
+  --c9:rgba(255,255,255,0.26);
+  --c10:rgba(255,255,255,0.25);
+  --c11:#8FE0A8;
+  --c12:rgba(255,255,255,0.24);
+  --c13:#8FE0A8;
+  --c14:#0E3D1E;
+  --c15:#A6EBBC;
+  --c16:rgba(255,255,255,0.18);
+  --c17:#F4C2BA;
+  --c18:#5A1A12;
+  --c19:#F4C2BA;
+  --c20:#F8D3CC;
+  --c21:#CBE0D2;
+  --c22:rgba(255,255,255,0.28);
+  --c23:#FFFFFF;
+  --c24:#5A5A5A;
+  --c25:#9A9A9A;
+  --c26:rgba(60,45,25,0.28);
+  --c27:#FFF3F0;
+  --c28:#C94A3D;
+  --c29:#A83A2E;
+  --c30:#FFE98A;
+  --c31:#FFE36B;
+  --c32:#4A4A4A;
+  --c33:#111111;
+  --c34:#6B6B6B;
+  --c35:#B9AE9B;
+  --c36:#FFFDF9;
+  --c37:#8A8A8A;
+  --c38:#3C3C3C;
+  --c39:rgba(20,87,43,0.85);
+  --c40:rgba(20,87,43,0.18);
+  --c41:rgba(20,87,43,0.10);
+  --c42:rgba(20,87,43,0.25);
+  --c43:rgba(20,87,43,0.04);
+  --c44:rgba(20,87,43,0.03);
+  --c45:rgba(20,87,43,0.70);
+  --c46:rgba(20,87,43,0.14);
+  --c47:rgba(20,87,43,0.08);
+  --c48:rgba(20,87,43,0.00);
+  --c49:rgba(0,0,0,0.28);
+  --c50:#CFC7B6;
+  --c51:rgba(255,255,255,0.90);
+  --c52:rgba(0,0,0,0.20);
+  --c53:#DDEBE1;
+  --c54:#FFFFFF;
+  --c55:#1A1A1A;
+  --c56:rgba(20,25,20,0.82);
+  --c57:rgba(0,0,0,0.35);
+  --c58:#FFFDF8;
+  --c59:#F2EADB;
+  --c60:#A9D6BA;
+  --c61:#F4FBF6;
+  --c62:#E3B4AC;
+  --c63:#2F6F5E;
+  --c64:#8A5A2B;
+  --c65:#14572B;
+  --c66:rgba(0,0,0,0.07);
+  --c67:#2F6F5E;
+  --c68:#E9F3EF;
+  --c69:rgba(0,0,0,0.12);
+  --c70:#8A5A2B;
+  --c71:#F8F1E7;
+  --c72:#8A5A2B;
+  --c73:#C0392B;
+  --c74:#E67E22;
+  --c75:#F1C40F;
+  --c76:#7DBE45;
+  --c77:#2E9E6B;
+  --c78:#1F7FA8;
+  --c79:#5B3FA0;
+  --c80:#7A2A20;
+  --c81:rgba(38,30,18,0.50);
+  --c82:#F1EDE3;
+  --c83:#7A6B52;
+  --c84:#C3B69C;
+  --c85:#EAF1F6;
+  --c86:#3E6FA8;
+  --c87:#C4D8E8;
+  --c88:rgba(0,0,0,0.05);
+  --c89:#C4D8B8;
+  --c90:#F3F7EF;
+  --c91:#7A4B12;
+  --c92:#FBF1E2;
+  --c93:#DDBB85;
+  --c94:#FAF8F3;
+  --c95:#CFC6B2;
+  --c96:#6B5B45;
+  --c97:#5E503C;
+  --c98:rgba(20,87,43,0.86);
+  --c99:#FFF8E6;
+  --c100:#E2B95F;
+  --c101:#8A5A0E;
+  --c102:#3A2E14;
+  --c103:#E7E9F7;
+  --c104:#2E3A8C;
+  --c105:#B9C0E8;
+  --c106:#F1F1EE;
+  --c107:#C9C9C4;
+  --c108:#1F2A1F;
+  --c109:#1F2A1F;
+  --c110:#1B2226;
+  --c111:#14572B;
+  --c112:rgba(20,87,43,0.62);
+  --c113:rgba(255,255,255,0.60);
+  --c114:rgba(255,255,255,0.70);
+  --c115:rgba(255,255,255,0.00);
+  --c116:rgba(20,87,43,0.90);
+  --c117:rgba(90,90,90,0.62);
+  --c118:rgba(90,90,90,0.90);
+  --c119:#8A8A8A;
+  --c120:#F4F4F1;
+  --c121:#8A8A8A;
+  --c122:#F4F0E6;
+  --c123:#DCD2BC;
+  --c124:rgba(255,255,255,0.90);
+  --c125:rgba(0,0,0,0.90);
+  --c126:rgba(20,87,43,0.12);
+  --c127:rgba(255,255,255,0.45);
+  --c128:rgba(20,87,43,0.45);
+  --c129:rgba(176,58,46,0.40);
+  --c130:#0E1512;
+  --c131:rgba(200,32,32,0.94);
+  --c132:#D01F1F;
+  --c133:rgba(0,0,0,0.00);
+  --c134:rgba(0,0,0,0.72);
+  --c135:#E3D6BF;
+  --c136:#B08A4A;
+  --c137:#FCF7EC;
+  --c138:#FBF3E4;
+  --c139:#6B4E16;
+  --c140:#F0E0BC;
+  --c141:#D7BE8C;
+  --c142:#E0D3BB;
+  --c143:#EFE7D8;
+  --c144:#FBF6EC;
+  --c145:#FBF1DC;
+  --c146:#7A5410;
+  --c147:#E6F2FA;
+  --c148:#1F5E86;
+  --c149:#7FB8DC;
+  --c150:#E7B7AE;
+  --c151:rgba(40,30,15,0.10);
+  --c152:#1F2A20;
+  --c153:#1F2A20;
+  --c154:#FFE27A;
+  --c155:rgba(20,20,20,0.38);
+  --c156:#2C2C2C;
+  --c157:#77776F;
+  --c158:rgba(255,255,255,0.94);
+  --c159:#2A1E12;
+  --c160:#FCF7EB;
+  --c161:#17405E;
+  --c162:#3B2A1A;
+  --c163:#3B2A1A;
+  --c164:#F4E7CC;
+  --c165:#6F5332;
+  --c166:#2F7FCB;
+  --c167:#DCCBA8;
+  --c168:#8E7A5A;
+  --c169:#6E4630;
+  --c170:#B07B55;
+  --c171:#2F7FCB;
+  --c172:#5E5E5E;
+  --c173:#7CC0F0;
+  --c174:#1F6FB8;
+  --c175:rgba(0,0,0,0.05);
+  --c176:rgba(20,60,35,0.14);
+  --c177:#9A4A22;
+  --c178:#C9793F;
+  --c179:#FFF6EE;
+  --c180:#F7DCC6;
+  --c181:#5A3D8A;
+  --c182:#EFE8F8;
+  --c183:#CDB9E8;
+  --c184:#1F2A1F;
+  --c185:#F6D98A;
+  --c186:#2F7D46;
+  --c187:#F5F7F4;
+  --c188:#B4532A;
+  --c189:#B4532A;
+  --c190:#FBFAF6;
+  --c191:#3C3C3C;
+  --c192:#6A6A6A;
+  --c193:#FDECEC;
+  --c194:#E4B4B4;
+  --c195:#C0392B;
+  --c196:#9B2F22;
+  --c197:rgba(0,0,0,0.45);
+  --c198:#FFF1A8;
+  --c199:#3C3C3C;
+  --c200:rgba(163,33,58,0.50);
+  --c201:rgba(163,33,58,0.00);
+  --c202:#D8A3AE;
+  --c203:#FBECEF;
+  --c204:#2A2A2A;
+  --c205:#0E1920;
+  --c206:#E9EEF1;
+  --c207:#F2F5F7;
+  --c208:#F4E6D0;
+  --c209:#9BE3A8;
+}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]){
+  --accent:#8FE3C8; --accent-2:#6FD4B4; --accent-tint:#173029;
+  --amber:#F2B544; --amber-tint:#2E2614; --teal:#6CC3E0; --teal-tint:#132B33;
+  --purple:#9CB8E0; --purple-tint:#1A2533; --red:#F08A7E; --red-tint:#3A1D1A;
+  --ext:#B388FF; --ext-tint:#2A2142; --ext-wash:#211A33; --ext-rule:#5B4A8C; --ext-on:#1E1633;
+  --ink:#E9EEF3; --grey:#9AA8B5; --line:#3A4654; --muted:#9AA8B5;
+  --paper:#0E141B; --card:#1A232E; --card-2:#16202A; --edge:#2B3744; --edge-2:#24303C;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.30);
+  --shadow-lg:0 2px 6px rgba(0,0,0,.40), 0 18px 42px rgba(0,0,0,.45);
+  --ok:#6FD4B4; --ok-tint:#173029; --bad:#F08A7E; --bad-tint:#3A1D1A;
+  --topic:#E879F9;
+  --k-cell:#F09ABA; --k-size:#7FD0E6; --k-org:#F2B27A;
+  --hdr-bg:#0E141B; --hdr-ink:#E9EEF3; --hdr-soft:#9AA8B5; --hdr-veil:rgba(233,238,243,.06); --hdr-line:#2B3744;
+  --col-bg:#141C25; --col-ink:#E9EEF3; --col-soft:#9AA8B5; --col-line:#2B3744; --col-card:#1D2733;
+  --on-ink:#0E141B;
+  color-scheme:dark;
+  --c1:rgba(45,187,93,0.27);
+  --c2:rgba(41,178,88,0.00);
+  --c3:#181F25;
+  --c4:rgba(0,0,0,0.27);
+  --c5:rgba(255,255,255,0.11);
+  --c6:rgba(255,255,255,0.28);
+  --c7:rgba(255,255,255,0.08);
+  --c8:rgba(255,255,255,0.20);
+  --c9:rgba(255,255,255,0.18);
+  --c10:rgba(255,255,255,0.25);
+  --c11:#71C18A;
+  --c12:rgba(255,255,255,0.17);
+  --c13:#67D589;
+  --c14:#8BE4A9;
+  --c15:#61DB88;
+  --c16:rgba(255,255,255,0.13);
+  --c17:#39211D;
+  --c18:#E79388;
+  --c19:#733026;
+  --c20:#3A211D;
+  --c21:#3F5A48;
+  --c22:rgba(255,255,255,0.20);
+  --c23:#14191F;
+  --c24:#97AABC;
+  --c25:#3F5163;
+  --c26:rgba(114,92,63,0.28);
+  --c27:#3F2018;
+  --c28:#C17871;
+  --c29:#E0978F;
+  --c30:#E2C85A;
+  --c31:#E2C85A;
+  --c32:#A6B6C6;
+  --c33:#B6C4D1;
+  --c34:#879DB2;
+  --c35:#3C4D5E;
+  --c36:#3F3218;
+  --c37:#6B86A0;
+  --c38:#B2C0CE;
+  --c39:rgba(56,143,86,0.85);
+  --c40:rgba(56,143,86,0.18);
+  --c41:rgba(41,178,88,0.10);
+  --c42:rgba(56,143,86,0.25);
+  --c43:rgba(56,143,86,0.04);
+  --c44:rgba(41,178,88,0.03);
+  --c45:rgba(56,143,86,0.70);
+  --c46:rgba(56,143,86,0.14);
+  --c47:rgba(41,178,88,0.08);
+  --c48:rgba(56,143,86,0.00);
+  --c49:rgba(0,0,0,0.50);
+  --c50:#1E272F;
+  --c51:var(--card);
+  --c52:rgba(0,0,0,0.36);
+  --c53:#263029;
+  --c54:#2C3844;
+  --c55:#738CA5;
+  --c56:rgba(179,193,206,0.82);
+  --c57:rgba(0,0,0,0.63);
+  --c58:#3F3418;
+  --c59:#352E22;
+  --c60:#3A5F48;
+  --c61:#223427;
+  --c62:#673A32;
+  --c63:#57B89E;
+  --c64:#CB925A;
+  --c65:#8BE4AA;
+  --c66:rgba(0,0,0,0.13);
+  --c67:#59A08E;
+  --c68:#26312C;
+  --c69:rgba(0,0,0,0.22);
+  --c70:#B4885D;
+  --c71:#362D21;
+  --c72:#DDB792;
+  --c73:#DC6C61;
+  --c74:#E29A5A;
+  --c75:#E2C75A;
+  --c76:#9BCD6F;
+  --c77:#69D3A3;
+  --c78:#57B7E0;
+  --c79:#8C74C8;
+  --c80:#E1978E;
+  --c81:rgba(114,90,54,0.50);
+  --c82:#322E25;
+  --c83:#8CA1B5;
+  --c84:#AB9F87;
+  --c85:#242D33;
+  --c86:#97B5D9;
+  --c87:#354F64;
+  --c88:rgba(0,0,0,0.09);
+  --c89:#495C3D;
+  --c90:#2B3225;
+  --c91:#EDBD83;
+  --c92:#3A2E1D;
+  --c93:#C1A271;
+  --c94:#332F23;
+  --c95:#595140;
+  --c96:#99ABBE;
+  --c97:#C7BAA8;
+  --c98:rgba(41,178,88,0.86);
+  --c99:#3F3418;
+  --c100:#CAAC68;
+  --c101:#EDC482;
+  --c102:#DAC495;
+  --c103:#1D2240;
+  --c104:#9EA9F0;
+  --c105:#3A4485;
+  --c106:#171D23;
+  --c107:#374656;
+  --c108:#ABBAC9;
+  --c109:#738CA5;
+  --c110:#ADBCCB;
+  --c111:#388F56;
+  --c112:rgba(41,178,88,0.62);
+  --c113:rgba(255,255,255,0.60);
+  --c114:rgba(255,255,255,0.70);
+  --c115:rgba(255,255,255,0.00);
+  --c116:rgba(41,178,88,0.90);
+  --c117:rgba(138,159,180,0.62);
+  --c118:rgba(138,159,180,0.90);
+  --c119:#435568;
+  --c120:#161C22;
+  --c121:#28333F;
+  --c122:#332F24;
+  --c123:#5D533C;
+  --c124:rgba(255,255,255,0.90);
+  --c125:#000000;
+  --c126:rgba(41,178,88,0.12);
+  --c127:rgba(255,255,255,0.32);
+  --c128:rgba(56,143,86,0.45);
+  --c129:rgba(195,119,111,0.40);
+  --c130:#B6C3D0;
+  --c131:rgba(226,90,90,0.94);
+  --c132:#E25A5A;
+  --c133:rgba(0,0,0,0.00);
+  --c134:#000000;
+  --c135:#615238;
+  --c136:#B6A07C;
+  --c137:#3A311D;
+  --c138:#3A301D;
+  --c139:#E7C789;
+  --c140:#38301F;
+  --c141:#BCA576;
+  --c142:#615238;
+  --c143:#342E23;
+  --c144:#38301F;
+  --c145:#3B311C;
+  --c146:#EDC782;
+  --c147:#1E2E38;
+  --c148:#8BC2E4;
+  --c149:#70A2C2;
+  --c150:#6A392F;
+  --c151:rgba(97,78,50,0.10);
+  --c152:#C8D2DC;
+  --c153:#738CA5;
+  --c154:#E0C152;
+  --c155:rgba(115,140,165,0.38);
+  --c156:#C1CCD7;
+  --c157:#8097AE;
+  --c158:rgba(255,255,255,0.66);
+  --c159:#D4B89B;
+  --c160:#745D25;
+  --c161:#3C6F95;
+  --c162:#705840;
+  --c163:#D3B79C;
+  --c164:#F4E7CC;
+  --c165:#A0815D;
+  --c166:#6C9AC6;
+  --c167:#DCCBA8;
+  --c168:#A99D89;
+  --c169:#9F735B;
+  --c170:#B3957F;
+  --c171:#8BB9E4;
+  --c172:#93A7BA;
+  --c173:#7FBFED;
+  --c174:#85BAEA;
+  --c175:rgba(0,0,0,0.09);
+  --c176:rgba(56,116,78,0.14);
+  --c177:#E5A88A;
+  --c178:#C19371;
+  --c179:#3F2A18;
+  --c180:#3A2A1D;
+  --c181:#B19CD3;
+  --c182:#2A2136;
+  --c183:#483168;
+  --c184:#C8D2DC;
+  --c185:#EFD691;
+  --c186:#5DAB74;
+  --c187:#161C22;
+  --c188:#DA8662;
+  --c189:#C5876D;
+  --c190:#333024;
+  --c191:#738CA5;
+  --c192:#889EB3;
+  --c193:#3B1C1C;
+  --c194:#663333;
+  --c195:#C6746C;
+  --c196:#E5948A;
+  --c197:rgba(0,0,0,0.81);
+  --c198:#827117;
+  --c199:#9CAEC0;
+  --c200:rgba(195,92,112,0.50);
+  --c201:rgba(195,92,112,0.00);
+  --c202:#B67C88;
+  --c203:#381F24;
+  --c204:#C3CED9;
+  --c205:#324958;
+  --c206:#414F58;
+  --c207:#F2F5F7;
+  --c208:#F4E6D0;
+  --c209:#9BE3A8;
+}
+}
+:root[data-theme="dark"]{
+  --accent:#8FE3C8; --accent-2:#6FD4B4; --accent-tint:#173029;
+  --amber:#F2B544; --amber-tint:#2E2614; --teal:#6CC3E0; --teal-tint:#132B33;
+  --purple:#9CB8E0; --purple-tint:#1A2533; --red:#F08A7E; --red-tint:#3A1D1A;
+  --ext:#B388FF; --ext-tint:#2A2142; --ext-wash:#211A33; --ext-rule:#5B4A8C; --ext-on:#1E1633;
+  --ink:#E9EEF3; --grey:#9AA8B5; --line:#3A4654; --muted:#9AA8B5;
+  --paper:#0E141B; --card:#1A232E; --card-2:#16202A; --edge:#2B3744; --edge-2:#24303C;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.30);
+  --shadow-lg:0 2px 6px rgba(0,0,0,.40), 0 18px 42px rgba(0,0,0,.45);
+  --ok:#6FD4B4; --ok-tint:#173029; --bad:#F08A7E; --bad-tint:#3A1D1A;
+  --topic:#E879F9;
+  --k-cell:#F09ABA; --k-size:#7FD0E6; --k-org:#F2B27A;
+  --hdr-bg:#0E141B; --hdr-ink:#E9EEF3; --hdr-soft:#9AA8B5; --hdr-veil:rgba(233,238,243,.06); --hdr-line:#2B3744;
+  --col-bg:#141C25; --col-ink:#E9EEF3; --col-soft:#9AA8B5; --col-line:#2B3744; --col-card:#1D2733;
+  --on-ink:#0E141B;
+  color-scheme:dark;
+  --c1:rgba(45,187,93,0.27);
+  --c2:rgba(41,178,88,0.00);
+  --c3:#181F25;
+  --c4:rgba(0,0,0,0.27);
+  --c5:rgba(255,255,255,0.11);
+  --c6:rgba(255,255,255,0.28);
+  --c7:rgba(255,255,255,0.08);
+  --c8:rgba(255,255,255,0.20);
+  --c9:rgba(255,255,255,0.18);
+  --c10:rgba(255,255,255,0.25);
+  --c11:#71C18A;
+  --c12:rgba(255,255,255,0.17);
+  --c13:#67D589;
+  --c14:#8BE4A9;
+  --c15:#61DB88;
+  --c16:rgba(255,255,255,0.13);
+  --c17:#39211D;
+  --c18:#E79388;
+  --c19:#733026;
+  --c20:#3A211D;
+  --c21:#3F5A48;
+  --c22:rgba(255,255,255,0.20);
+  --c23:#14191F;
+  --c24:#97AABC;
+  --c25:#3F5163;
+  --c26:rgba(114,92,63,0.28);
+  --c27:#3F2018;
+  --c28:#C17871;
+  --c29:#E0978F;
+  --c30:#E2C85A;
+  --c31:#E2C85A;
+  --c32:#A6B6C6;
+  --c33:#B6C4D1;
+  --c34:#879DB2;
+  --c35:#3C4D5E;
+  --c36:#3F3218;
+  --c37:#6B86A0;
+  --c38:#B2C0CE;
+  --c39:rgba(56,143,86,0.85);
+  --c40:rgba(56,143,86,0.18);
+  --c41:rgba(41,178,88,0.10);
+  --c42:rgba(56,143,86,0.25);
+  --c43:rgba(56,143,86,0.04);
+  --c44:rgba(41,178,88,0.03);
+  --c45:rgba(56,143,86,0.70);
+  --c46:rgba(56,143,86,0.14);
+  --c47:rgba(41,178,88,0.08);
+  --c48:rgba(56,143,86,0.00);
+  --c49:rgba(0,0,0,0.50);
+  --c50:#1E272F;
+  --c51:var(--card);
+  --c52:rgba(0,0,0,0.36);
+  --c53:#263029;
+  --c54:#2C3844;
+  --c55:#738CA5;
+  --c56:rgba(179,193,206,0.82);
+  --c57:rgba(0,0,0,0.63);
+  --c58:#3F3418;
+  --c59:#352E22;
+  --c60:#3A5F48;
+  --c61:#223427;
+  --c62:#673A32;
+  --c63:#57B89E;
+  --c64:#CB925A;
+  --c65:#8BE4AA;
+  --c66:rgba(0,0,0,0.13);
+  --c67:#59A08E;
+  --c68:#26312C;
+  --c69:rgba(0,0,0,0.22);
+  --c70:#B4885D;
+  --c71:#362D21;
+  --c72:#DDB792;
+  --c73:#DC6C61;
+  --c74:#E29A5A;
+  --c75:#E2C75A;
+  --c76:#9BCD6F;
+  --c77:#69D3A3;
+  --c78:#57B7E0;
+  --c79:#8C74C8;
+  --c80:#E1978E;
+  --c81:rgba(114,90,54,0.50);
+  --c82:#322E25;
+  --c83:#8CA1B5;
+  --c84:#AB9F87;
+  --c85:#242D33;
+  --c86:#97B5D9;
+  --c87:#354F64;
+  --c88:rgba(0,0,0,0.09);
+  --c89:#495C3D;
+  --c90:#2B3225;
+  --c91:#EDBD83;
+  --c92:#3A2E1D;
+  --c93:#C1A271;
+  --c94:#332F23;
+  --c95:#595140;
+  --c96:#99ABBE;
+  --c97:#C7BAA8;
+  --c98:rgba(41,178,88,0.86);
+  --c99:#3F3418;
+  --c100:#CAAC68;
+  --c101:#EDC482;
+  --c102:#DAC495;
+  --c103:#1D2240;
+  --c104:#9EA9F0;
+  --c105:#3A4485;
+  --c106:#171D23;
+  --c107:#374656;
+  --c108:#ABBAC9;
+  --c109:#738CA5;
+  --c110:#ADBCCB;
+  --c111:#388F56;
+  --c112:rgba(41,178,88,0.62);
+  --c113:rgba(255,255,255,0.60);
+  --c114:rgba(255,255,255,0.70);
+  --c115:rgba(255,255,255,0.00);
+  --c116:rgba(41,178,88,0.90);
+  --c117:rgba(138,159,180,0.62);
+  --c118:rgba(138,159,180,0.90);
+  --c119:#435568;
+  --c120:#161C22;
+  --c121:#28333F;
+  --c122:#332F24;
+  --c123:#5D533C;
+  --c124:rgba(255,255,255,0.90);
+  --c125:#000000;
+  --c126:rgba(41,178,88,0.12);
+  --c127:rgba(255,255,255,0.32);
+  --c128:rgba(56,143,86,0.45);
+  --c129:rgba(195,119,111,0.40);
+  --c130:#B6C3D0;
+  --c131:rgba(226,90,90,0.94);
+  --c132:#E25A5A;
+  --c133:rgba(0,0,0,0.00);
+  --c134:#000000;
+  --c135:#615238;
+  --c136:#B6A07C;
+  --c137:#3A311D;
+  --c138:#3A301D;
+  --c139:#E7C789;
+  --c140:#38301F;
+  --c141:#BCA576;
+  --c142:#615238;
+  --c143:#342E23;
+  --c144:#38301F;
+  --c145:#3B311C;
+  --c146:#EDC782;
+  --c147:#1E2E38;
+  --c148:#8BC2E4;
+  --c149:#70A2C2;
+  --c150:#6A392F;
+  --c151:rgba(97,78,50,0.10);
+  --c152:#C8D2DC;
+  --c153:#738CA5;
+  --c154:#E0C152;
+  --c155:rgba(115,140,165,0.38);
+  --c156:#C1CCD7;
+  --c157:#8097AE;
+  --c158:rgba(255,255,255,0.66);
+  --c159:#D4B89B;
+  --c160:#745D25;
+  --c161:#3C6F95;
+  --c162:#705840;
+  --c163:#D3B79C;
+  --c164:#F4E7CC;
+  --c165:#A0815D;
+  --c166:#6C9AC6;
+  --c167:#DCCBA8;
+  --c168:#A99D89;
+  --c169:#9F735B;
+  --c170:#B3957F;
+  --c171:#8BB9E4;
+  --c172:#93A7BA;
+  --c173:#7FBFED;
+  --c174:#85BAEA;
+  --c175:rgba(0,0,0,0.09);
+  --c176:rgba(56,116,78,0.14);
+  --c177:#E5A88A;
+  --c178:#C19371;
+  --c179:#3F2A18;
+  --c180:#3A2A1D;
+  --c181:#B19CD3;
+  --c182:#2A2136;
+  --c183:#483168;
+  --c184:#C8D2DC;
+  --c185:#EFD691;
+  --c186:#5DAB74;
+  --c187:#161C22;
+  --c188:#DA8662;
+  --c189:#C5876D;
+  --c190:#333024;
+  --c191:#738CA5;
+  --c192:#889EB3;
+  --c193:#3B1C1C;
+  --c194:#663333;
+  --c195:#C6746C;
+  --c196:#E5948A;
+  --c197:rgba(0,0,0,0.81);
+  --c198:#827117;
+  --c199:#9CAEC0;
+  --c200:rgba(195,92,112,0.50);
+  --c201:rgba(195,92,112,0.00);
+  --c202:#B67C88;
+  --c203:#381F24;
+  --c204:#C3CED9;
+  --c205:#324958;
+  --c206:#414F58;
+  --c207:#F2F5F7;
+  --c208:#F4E6D0;
+  --c209:#9BE3A8;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:var(--font); color:var(--ink); background:var(--paper);
+  font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+}
+button{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.25}
+/* ---------- App frame ---------- */
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+/* ---------- Header ---------- */
+.hdr{
+  display:flex;align-items:center;gap:14px;padding:9px 16px;min-width:0;
+  background:linear-gradient(180deg,var(--c1),var(--c2)),var(--accent);
+  color:var(--c3);box-shadow:0 1px 0 var(--c4)
+}
+.hdr__mark{display:flex;align-items:baseline;gap:9px;min-width:0;overflow:hidden}
+.hdr__title{font-size:19px;letter-spacing:.2px;white-space:nowrap;flex:none}
+.hdr__sub{font-size:12.5px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* who made it:small, quiet, but always on screen — not buried in a help panel */
+.hdr__by{font-size:11.5px;opacity:.62;white-space:nowrap;color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
+.hdr__by:hover,.hdr__by:focus-visible{opacity:.95}
+.badge{
+  font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:var(--r-pill);
+  background:var(--c5);border:1px solid var(--c6);white-space:nowrap
+}
+.hdr__spacer{flex:1}
+.hdr__stats{display:flex;align-items:center;gap:10px;flex:none}
+.stat{
+  display:flex;align-items:center;gap:7px;background:var(--c7);
+  border:1px solid var(--c8);border-radius:var(--r-pill);padding:4px 12px 4px 6px;font-size:12.5px
+}
+.stat b{font-size:14px;font-variant-numeric:tabular-nums}
+.stat--go{cursor:pointer;transition:background .15s}
+.stat--go:hover,.stat--go:focus-visible{background:var(--c9)}
+.ring{width:26px;height:26px;flex:none}
+.ring circle{fill:none;stroke-width:4}
+.ring .bg{stroke:var(--c10)}
+.ring .fg{stroke:var(--c11);stroke-linecap:round;transition:stroke-dasharray .5s ease}
+.hbtn{
+  background:var(--c7);border:1px solid var(--c10);color:var(--c3);
+  border-radius:var(--r-pill);padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap;
+  transition:background .15s
+}
+.hbtn:hover{background:var(--c12)}
+/* the way back (14 Oct 2026, Daniel: pupils missed it): a solid pill, first in the header */
+.hbtn--back{font-weight:650;text-decoration:none;flex:none}   /* its colours are in css/cells.css, which repaints every header button */
+
+/* ---------- header buttons, the saving chip, dialogs ---------- */
+/* the saving chip:what the records know, at a glance */
+.hbtn--save{font-weight:600}
+.hbtn--save.is-ok{background:var(--c13);color:var(--c14);border-color:var(--c11)}
+.hbtn--save.is-ok:hover{background:var(--c15)}
+.hbtn--save.is-busy{background:var(--c16);color:var(--c3);border-style:dashed}
+.hbtn--save.is-no{background:var(--c17);color:var(--c18);border-color:var(--c19)}
+.hbtn--save.is-no:hover{background:var(--c20)}
+.hbtn--save.is-off{background:transparent;color:var(--c3);border-style:dashed}
+.modal__box--sm{max-width:460px}
+.dlgrow{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.submsg{font-size:14px;line-height:1.5;margin-top:8px}
+.submsg.no{color:var(--red)} .submsg.ok{color:var(--accent-2)}
+.submsg .code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:700;letter-spacing:.08em;
+  color:var(--accent);background:var(--accent-tint);border:1.5px dashed var(--accent);border-radius:var(--r);
+  padding:12px;text-align:center;margin:12px 0;user-select:all
+}
+.fineprint{font-size:12.5px;color:var(--grey);margin-top:14px;line-height:1.5}
+
+/* ---------- Stage ---------- */
+.stage{display:grid;grid-template-columns:minmax(360px,42%) minmax(0,1fr);min-height:0}
+
+/* ---------- Panel column ---------- */
+.panel{min-height:0;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;background:var(--paper)}
+.panel__inner{max-width:820px;margin:0 auto;padding:20px 26px 40px;position:relative}
+
+.st-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.st-head__ic{
+  width:46px;height:46px;flex:none;border-radius:13px;display:grid;place-items:center;
+  background:var(--accent-tint);border:1px solid var(--c21)
+}
+.st-head__ic svg{width:28px;height:28px}
+.st-title{font-size:26px;color:var(--accent);letter-spacing:-.2px}
+.st-sub{color:var(--grey);font-size:14.5px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.chip{
+  font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--c3);padding:4px 11px;border-radius:var(--r-pill);
+  background:var(--grey);white-space:nowrap
+}
+.chip__n{display:inline-block;min-width:1.1em;height:1.1em;line-height:1.1em;text-align:center;
+  border-radius:50%;background:var(--c22);margin-right:6px;font-size:.85em}
+.chip--beyond{background:var(--ext-tint);color:var(--ext);border:1.5px dashed var(--ext-rule);font-style:italic}
+
+/* tabs */
+/* The tab bar stays put while a long station scrolls. It is fully opaque so
+   content passes cleanly behind it and is never half-readable through it. */
+.tabs{display:flex;gap:4px;margin:16px 0 0;border-bottom:2px solid var(--edge);position:sticky;top:0;
+      background:var(--paper);z-index:5;padding-top:8px;
+      box-shadow:0 6px 10px -8px var(--c26)}
+.tab{
+  background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;
+  padding:9px 15px;font-size:14.5px;font-weight:600;color:var(--grey);cursor:pointer;display:flex;align-items:center;gap:7px
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab__n{font-size:11px;background:var(--edge-2);color:var(--grey);border-radius:var(--r-pill);padding:1px 7px;font-weight:700}
+.tab[aria-selected="true"] .tab__n{background:var(--accent);color:var(--c3)}
+.tabpane{padding-top:18px}
+.tabpane[hidden]{display:none}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--edge);border-radius:var(--r-lg);padding:18px 20px;
+      box-shadow:var(--shadow);margin-bottom:16px}
+.card__h{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.exam-list{margin:0;padding-left:0;list-style:none}
+.exam-list > li{position:relative;padding:0 0 0 26px;margin-bottom:11px;font-size:16.5px;line-height:1.52}
+.exam-list > li:last-child{margin-bottom:0}
+.exam-part{margin:14px -20px 12px;padding:14px 20px 12px;background:var(--accent-tint);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+.exam-part__h{font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.exam-part .exam-list > li:last-child{margin-bottom:0}
+@media (max-width:820px){ .exam-part{margin:12px -15px 10px;padding:12px 15px 10px} }
+.exam-list > li::before{
+  content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;
+  background:var(--accent-2);box-shadow:0 0 0 3px var(--accent-tint)
+}
+
+/* the mistake students make:a faint red ground so it reads as the important one, the heading on a yellow marker */
+.golden{
+  background:var(--c27);border:2.4px solid var(--c28);border-radius:var(--r-lg);padding:14px 18px;
+  margin-bottom:16px;box-shadow:var(--shadow)
+}
+.golden__h{font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--c29);
+  background:linear-gradient(180deg,transparent 18%,var(--c30) 18%,var(--c30) 90%,transparent 90%);display:inline-block;padding:0 6px 0 4px;margin-left:-4px;
+           margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.golden p{margin:0;font-size:16px;font-weight:600}
+/* one sentence that must not be missed:the golden box's red and yellow, in its place in the text */
+.exam-list li.exam-alert{list-style:none;margin:10px 0 12px -22px;padding:12px 16px;background:var(--c27);border:2.4px solid var(--c28);border-radius:var(--r-lg);
+  font-weight:600;color:var(--c18);box-shadow:var(--shadow)}
+.exam-list li.exam-alert::marker{content:''}
+.exam-list li.exam-alert::before{display:none}
+.exam-alert__h{display:table;margin:0 0 6px -4px;padding:0 6px 0 4px;font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--c29);
+  background:linear-gradient(180deg,transparent 14%,var(--c31) 14%,var(--c31) 92%,transparent 92%)}
+
+.kw dt .t,.kw dt .tc{font-weight:700}
+.exam-list > li{line-height:1.62}
+
+.legendbox{
+  border:1px solid var(--edge);background:var(--card-2);border-radius:var(--r);
+  padding:0 14px;margin-bottom:16px;font-size:13.5px
+}
+.legendbox summary{padding:11px 0;cursor:pointer;color:var(--grey);font-weight:600;list-style:none}
+.legendbox summary::-webkit-details-marker{display:none}
+.legendbox summary::before{content:"▸ ";color:var(--accent)}
+.legendbox[open] summary::before{content:"▾ "}
+.legend__intro{font-size:13px;color:var(--c32);margin:0 0 10px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:9px 12px;padding:0 0 14px}
+.legend__i{font-size:13.5px}
+
+/* the colour key, always on screen above the Learn text */
+.keybar{
+  background:var(--card-2);border:1px solid var(--edge);border-left:4px solid var(--accent);
+  border-radius:var(--r);padding:11px 15px 8px;margin-bottom:16px
+}
+.keybar .legend__intro{margin:0 0 9px;font-size:12.5px;color:var(--c32)}
+.keybar .legend{gap:7px 10px;padding:0}
+.keybar .legend__i{font-size:13px}
+
+/* where the topic comes back later in the course */
+.later{border-left:4px solid var(--c-ass)}
+.later__list{margin:0;padding:0;list-style:none}
+.later__out{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:600;color:var(--c3);
+            background:var(--teal);border-radius:var(--r-pill);padding:2px 10px;text-decoration:none}
+.later__out:hover{filter:brightness(1.08)}
+.later__list li{font-size:15px;line-height:1.55;margin-bottom:11px;padding-left:2px}
+.later__list li:last-child{margin-bottom:0}
+.later__ref{
+  display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;
+  color:var(--c3);background:var(--c-ass);border-radius:var(--r-pill);
+  padding:2px 9px;margin-right:8px;white-space:nowrap;vertical-align:1px
+}
+
+/* videos sit in the same frame as the photographs */
+.photo--video{width:100%;display:block;background:var(--c33);cursor:default}
+.photo--video:hover{filter:none}
+
+/* keywords */
+.kw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px}
+.kw{background:var(--card-2);border:1px solid var(--edge);border-radius:var(--r);padding:10px 13px}
+/* a key word is asked before it is answered:the definition is there but not shown until
+   the reader has had a go at it, and stays shown once turned */
+.kw-hint{margin:0 0 9px;font-size:13px;color:var(--c34)}
+.kw--flip{cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.kw--flip:hover,.kw--flip:focus-visible{border-color:var(--c35);background:var(--c36)}
+.kw--flip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kw__ask{margin:4px 0 0;font-size:12.5px;color:var(--c37);font-style:italic}
+.kw__ask::before{content:'\21BB  ';font-style:normal}
+.kw--flip dd{display:none}
+.kw--flip.is-open dd{display:block;animation:kwIn .16s ease-out}
+.kw--flip.is-open .kw__ask{display:none}
+@keyframes kwIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kw--flip.is-open dd{animation:none}}
+.kw dt{font-weight:700;color:var(--accent);font-size:14.5px;margin-bottom:2px}
+.kw dd{margin:0;font-size:13.5px;color:var(--c38);line-height:1.45}
+
+/* where a link lands:flash the exact place, then get out of the way */
+.flash{position:relative;border-radius:var(--r);animation:flashRing 2.8s ease-out 1}
+@keyframes flashRing{
+  0%   {box-shadow:0 0 0 3px var(--c39), 0 0 0 9px var(--c40); background:var(--c41)}
+  18%  {box-shadow:0 0 0 3px var(--c42), 0 0 0 9px var(--c43); background:var(--c44)}
+  36%  {box-shadow:0 0 0 3px var(--c39), 0 0 0 9px var(--c40); background:var(--c41)}
+  54%  {box-shadow:0 0 0 3px var(--c42), 0 0 0 9px var(--c43); background:var(--c44)}
+  72%  {box-shadow:0 0 0 3px var(--c45),  0 0 0 9px var(--c46); background:var(--c47)}
+  100% {box-shadow:0 0 0 3px var(--c48),   0 0 0 9px var(--c48);   background:transparent}
+}
+.exam-list > li.flash{padding-left:26px;margin-left:-4px}
+
+.backchip{
+  position:sticky;bottom:14px;left:0;margin:0 0 0 4px;z-index:30;
+  border:1.5px solid var(--accent);background:var(--card);color:var(--accent);
+  border-radius:var(--r-pill);padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer;
+  box-shadow:var(--shadow-lg);transition:opacity .9s ease
+}
+.backchip:hover{background:var(--accent-tint)}
+.backchip.is-fading{opacity:0}
+
+/* a highlighted word you can act on */
+.t.is-peek,.tc.is-peek,.t.is-jump,.tc.is-jump{cursor:pointer}
+/* Vertical padding on an inline element grows the hit area without pushing the
+   lines apart, so a word is easier to tap without changing the layout. */
+.t.is-peek,.tc.is-peek,.t.is-jump,.tc.is-jump{padding-top:4px;padding-bottom:4px}
+.t.is-peek,.tc.is-peek{border-bottom:2px dotted currentColor}
+/* the quietest of the three marks:a definition is available, nothing more. No icon —
+   this is the commonest case and a marker on every one of them would be a field of them. */
+/* a word the reader may not know is not a stage: no colour, no weight, only the mark */
+.t--plain{color:inherit;font-weight:inherit}
+.t.is-gloss,.tc.is-gloss{cursor:pointer;border-bottom:1px dotted var(--c49);padding-bottom:1px}
+.t.is-gloss:hover,.tc.is-gloss:hover,.t.is-gloss:focus-visible,.tc.is-gloss:focus-visible{
+  border-bottom-color:currentColor;border-bottom-style:solid}
+.t.is-jump,.tc.is-jump{border-bottom:1.5px solid currentColor}
+.t.is-jump::after,.tc.is-jump::after{content:"\2197";font-size:.72em;vertical-align:.35em;margin-left:1px;opacity:.75}
+.t.is-peek::after,.tc.is-peek::after{content:"\1F50D";font-size:.62em;vertical-align:.2em;margin-left:3px;opacity:.65}
+.t.is-peek:hover,.tc.is-peek:hover,.t.is-jump:hover,.tc.is-jump:hover{background:var(--c41);border-radius:3px}
+.t.is-peek:focus-visible,.tc.is-peek:focus-visible,
+.t.is-jump:focus-visible,.tc.is-jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* the small picture that opens where you clicked */
+.peek{
+  position:absolute;z-index:120;width:min(320px,86vw);background:var(--card);
+  border:1px solid var(--edge);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);
+  overflow:hidden;animation:peekIn .14s ease-out
+}
+.peek.peek--fig{width:min(420px,92vw)}
+@keyframes peekIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.peek img{width:100%;height:auto;max-width:100%;display:block;background:var(--c23)}
+/* Two views of one thing, side by side — a real tooth beside the drawing of
+   it, or the two radiographs together. They stack on a narrow screen, where
+   side-by-side would make each half too small to read. */
+/* centred, because one half is often much taller than the other and a
+   short photograph stranded at the top of a tall diagram reads as a mistake */
+/* A figure that will not fit its column scrolls inside its own box rather
+   than shrinking its labels away. min-width:0 is the part that matters: without
+   it a flex or grid ancestor happily grows to fit the wide child, and the page
+   goes wider than the phone instead of the figure scrolling. */
+.figscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;min-width:0;max-width:100%}
+.figscroll::-webkit-scrollbar{height:7px}
+.figscroll::-webkit-scrollbar-thumb{background:var(--c50);border-radius:4px}
+.media--fig,.pair__half{min-width:0;max-width:100%}
+.pair{display:flex;gap:14px;align-items:center}
+.pair__half{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.pair__half img{width:100%;height:auto;display:block;border-radius:var(--r-sm)}
+.pair__half svg{width:100%;height:auto;display:block}
+.pair__half .annot{width:100%}
+.pair__lab{margin-top:6px;font-size:12.5px;line-height:1.4;color:var(--grey);text-align:center}
+@media (max-width:620px){.pair{flex-direction:column;gap:16px}}
+.peek__fig{background:var(--c23);padding:6px 4px 2px}
+.peek__fig svg{width:100%;height:auto;display:block}
+/* A figure carries its own labels, so it needs more width than a photograph:at 320px the labels come out around 8px, which is not readable. The wider
+   card and the larger type below bring them back to roughly footnote size. */
+.peek.has-fig{width:min(430px,92vw)}
+.peek__fig .fl{font-size:14px}
+.peek__fig .fs{font-size:12.2px}
+.peek__fig .fb{font-size:15px}
+.peek__note{padding:10px 13px;font-size:13.5px;line-height:1.5;color:var(--c38)}
+.peek__credit{display:block;margin-top:6px;font-size:11px;color:var(--grey)}
+.peek__x{
+  position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;
+  border:none;background:var(--c51);color:var(--c32);font-size:16px;line-height:1;
+  cursor:pointer;box-shadow:0 1px 3px var(--c52)
+}
+.peek__x:hover{background:var(--c23);color:var(--red)}
+
+/* "trace it on the diagram" — points at the plate instead of repeating it */
+.traceBtn{
+  display:flex;align-items:center;gap:9px;width:100%;margin-top:14px;
+  border:1.5px solid var(--accent);background:var(--accent-tint);color:var(--accent);
+  border-radius:var(--r);padding:11px 14px;font-size:14.5px;font-weight:600;cursor:pointer;
+  transition:background .15s
+}
+.traceBtn:hover{background:var(--c53)}
+.traceBtn__dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+
+/* labels drawn on top of a photograph */
+.annot{position:relative;display:block;line-height:0}
+.annot .media__el--img,.annot img{display:block;width:100%}
+.annot__svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.annot__svg line{stroke:var(--c54);stroke-width:2.4;opacity:.95}
+.annot__svg circle{fill:var(--c3);stroke:var(--c55);stroke-width:1.2}
+.annot__lab{
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;
+  font:700 12.5px/1 var(--font);color:var(--c3);background:var(--c56);
+  padding:4px 9px;border-radius:var(--r-pill);letter-spacing:.01em;
+  box-shadow:0 1px 4px var(--c57)
+}
+.annot__lab--big{font-size:14px;background:var(--accent);padding:5px 11px}
+.lb__stage{position:relative;display:block;line-height:0;max-width:100%}
+.lb__stage img{max-width:100%;max-height:78vh;object-fit:contain;background:var(--c23);
+  border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--shadow-lg);display:block;margin:auto}
+@media (max-width:620px){ .annot__lab{font-size:10.5px;padding:3px 7px} }
+
+/* ---------- media, sitting inside the text ----------
+   An image belongs under the sentence it illustrates, not in a separate tab
+   the reader has to cross-reference. */
+.media{
+  margin:12px 0 16px;background:var(--card-2);border:1px solid var(--edge);
+  border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)
+}
+.media__el{width:100%;display:block;background:var(--c58)}
+.media__el--img{margin:0 auto}
+.annot{display:flex;justify-content:center}
+.media__el--img{cursor:zoom-in;background:var(--c59);transition:filter .18s}
+.media__el--img:hover{filter:brightness(1.03) saturate(1.04)}
+.media--video .media__el{background:var(--c33)}
+.media__cap{
+  padding:10px 14px;border-top:1px solid var(--edge-2);font-size:13.5px;line-height:1.5;
+  color:var(--c32);background:var(--card)
+}
+.media__cap b{color:var(--accent)}
+.exam-list li .media{margin-left:-26px;margin-right:0}
+
+.kindtag{
+  display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--c3);background:var(--c-abs);border-radius:var(--r-pill);padding:2px 8px;margin-right:7px;
+  vertical-align:1px;white-space:nowrap
+}
+.kindtag--fig{background:var(--grey)}
+
+.moremedia{
+  border:1px solid var(--edge);background:var(--card-2);border-radius:var(--r);
+  padding:0 14px;margin-bottom:16px
+}
+.moremedia summary{padding:12px 0;cursor:pointer;color:var(--accent);font-weight:600;
+  font-size:14px;list-style:none}
+.moremedia summary::-webkit-details-marker{display:none}
+.moremedia summary::before{content:"▸ ";}
+.moremedia[open] summary::before{content:"▾ ";}
+.moremedia__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding-bottom:14px}
+.moremedia__grid .media{margin:0}
+
+.photo-missing{padding:26px 18px;text-align:center;color:var(--grey);font-size:13.5px;background:var(--card-2)}
+
+/* ---------- Activities ---------- */
+.act{background:var(--card);border:1px solid var(--edge);border-radius:var(--r-lg);padding:17px 20px 15px;
+     box-shadow:var(--shadow);margin-bottom:16px;position:relative}
+.act.is-right{border-color:var(--c60);background:linear-gradient(180deg,var(--c61),var(--c23) 60px)}
+.act.is-wrong{border-color:var(--c62)}
+.act__top{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap}
+.act__kind{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--c3);
+           background:var(--grey);border-radius:var(--r-pill);padding:3px 9px}
+.act__kind[data-k="blank"]{background:var(--amber)} .act__kind[data-k="drag"]{background:var(--teal)}
+.act__kind[data-k="mcq"]{background:var(--purple)}  .act__kind[data-k="order"]{background:var(--red)}
+.act__kind[data-k="match"]{background:var(--c63)}      .act__kind[data-k="sort"]{background:var(--c64)}
+.act__kind[data-k="ph"]{background:var(--accent)}
+.act__n{font-size:12px;color:var(--grey);font-weight:600}
+.act__prompt{font-size:16px;font-weight:600;margin-bottom:13px;line-height:1.45}
+
+.cloze{font-size:16.5px;line-height:2.35}
+.gap{
+  display:inline-block;min-width:118px;border:none;border-bottom:2.2px solid var(--amber);background:var(--amber-tint);
+  border-radius:5px 5px 0 0;padding:3px 9px;font:inherit;font-size:15.5px;color:var(--ink);text-align:center;
+  outline-offset:2px
+}
+.gap:focus{outline:2px solid var(--accent);background:var(--c23)}
+.gap.ok{border-bottom-color:var(--accent-2);background:var(--accent-tint);color:var(--c65);font-weight:600}
+.gap.no{border-bottom-color:var(--red);background:var(--bad-tint)}
+.gap[disabled]{opacity:1}
+.hintbtn{
+  border:1px solid var(--edge);background:var(--card-2);border-radius:var(--r-pill);width:22px;height:22px;
+  font-size:12px;font-weight:700;color:var(--amber);cursor:pointer;padding:0;vertical-align:2px;margin-left:3px;line-height:1
+}
+.hintbtn:hover{background:var(--amber-tint);border-color:var(--amber)}
+.hinttext{display:block;font-size:13px;color:var(--amber);background:var(--amber-tint);border-radius:var(--r-sm);
+          padding:6px 11px;margin-top:9px;border-left:3px solid var(--amber)}
+
+/* drag & drop */
+.tokens{display:flex;flex-wrap:wrap;gap:8px;padding:11px;background:var(--card-2);border:1px dashed var(--edge);
+        border-radius:var(--r);margin-bottom:13px;min-height:50px;align-content:flex-start}
+.tok{
+  background:var(--c23);border:1.5px solid var(--teal);color:var(--teal);border-radius:var(--r-pill);
+  padding:6px 14px;font-size:14.5px;font-weight:600;cursor:grab;user-select:none;touch-action:none;
+  box-shadow:0 1px 3px var(--c66);transition:transform .12s,box-shadow .12s
+}
+.tok:active{cursor:grabbing}
+.tok.is-drag{opacity:.45}
+.tok:focus-visible,.oitem:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.act__hint{font-size:12.5px;color:var(--grey);margin:2px 0 8px}
+
+.tok.is-ghost,.oitem.is-ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);
+              box-shadow:var(--shadow-lg);opacity:.96}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+/* label above, drop-well below:long labels then have the full width and can
+   never squeeze the well into a one-word-per-line column */
+.slot{border:1px solid var(--edge);border-radius:var(--r);padding:11px 13px;background:var(--card-2);
+      display:flex;flex-direction:column;gap:9px;min-height:56px}
+.slot__lab{font-size:14px;font-weight:600;color:var(--c38);line-height:1.4}
+.slot__well{
+  width:100%;min-height:38px;border:1.8px dashed var(--line);border-radius:var(--r-pill);
+  display:grid;place-items:center;font-size:13.5px;color:var(--grey);padding:3px 8px;transition:.15s
+}
+.slot__well .tok{max-width:100%;text-align:center}
+.slot__well.over{border-color:var(--teal);background:var(--teal-tint)}
+.slot__well .tok{cursor:grab;box-shadow:none}
+.slot.ok{border-color:var(--c60);background:var(--accent-tint)}
+.slot.no{border-color:var(--c62);background:var(--bad-tint)}
+
+/* mcq */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  display:flex;align-items:flex-start;gap:11px;border:1.5px solid var(--edge);background:var(--card-2);
+  border-radius:var(--r);padding:11px 14px;cursor:pointer;text-align:left;font-size:15.5px;transition:.14s;width:100%
+}
+.opt:hover{border-color:var(--purple);background:var(--purple-tint)}
+.opt__k{
+  width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;
+  font-size:12.5px;font-weight:700;color:var(--grey);background:var(--c23)
+}
+.opt[aria-pressed="true"]{border-color:var(--purple);background:var(--purple-tint)}
+.opt[aria-pressed="true"] .opt__k{background:var(--purple);border-color:var(--purple);color:var(--c3)}
+.opt.ok{border-color:var(--accent-2);background:var(--accent-tint)}
+.opt.ok .opt__k{background:var(--accent-2);border-color:var(--accent-2);color:var(--c3)}
+.opt.no{border-color:var(--red);background:var(--bad-tint)}
+.opt.no .opt__k{background:var(--red);border-color:var(--red);color:var(--c3)}
+.opt__why{display:block;font-size:13px;color:var(--c32);margin-top:5px;line-height:1.45}
+
+/* order */
+.order{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 10px;align-items:center}
+/* the numbers are places and stay in their own column; only the cards move (21 Oct 2026) */
+.order>.oitem__n{grid-column:1}
+.order>.oitem{grid-column:2;transition:box-shadow .5s}
+.oitem.is-moved{box-shadow:0 0 0 3px var(--teal);transition:none}
+.oitem{
+  display:flex;align-items:center;gap:11px;border:1.5px solid var(--edge);background:var(--card-2);
+  border-radius:var(--r);padding:10px 13px;font-size:15px;cursor:grab;user-select:none;touch-action:none
+}
+.oitem.is-drag{opacity:.4}
+.oitem__grip{color:var(--line);font-size:15px;letter-spacing:-2px;flex:none}
+.oitem__n{width:23px;height:23px;flex:none;border-radius:50%;background:var(--red);color:var(--c3);display:grid;
+          place-items:center;font-size:12.5px;font-weight:700}
+.oitem.ok{border-color:var(--c60);background:var(--accent-tint)} .order.is-ok .oitem__n{background:var(--accent-2)}
+.oitem.no{border-color:var(--c62);background:var(--bad-tint)} .order.is-no .oitem__n{background:var(--red)}
+
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:start}
+.mcol{display:flex;flex-direction:column;gap:7px}
+.mcol__h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);margin-bottom:2px}
+.mitem{border:1.5px solid var(--edge);background:var(--card-2);border-radius:var(--r);padding:10px 12px;
+       font-size:14.5px;cursor:pointer;text-align:left;width:100%;display:flex;gap:8px;align-items:center;transition:.14s}
+.mitem:hover{border-color:var(--c67)}
+.mitem[aria-pressed="true"]{border-color:var(--c67);background:var(--c68)}
+.mitem__b{width:19px;height:19px;flex:none;border-radius:5px;background:var(--edge-2);display:grid;place-items:center;
+          font-size:11px;font-weight:700;color:var(--grey)}
+.mitem.paired{border-style:solid}
+.mitem.ok{border-color:var(--c60);background:var(--accent-tint)} .mitem.no{border-color:var(--c62);background:var(--bad-tint)}
+
+/* diet-matching:people on the left, pie charts on the right */
+.mitem--person{align-items:flex-start}
+.mitem__who{display:block;color:var(--accent);font-size:14.5px;margin-bottom:2px}
+.mitem__note{display:block;font-size:13px;color:var(--c32);line-height:1.45;font-weight:400}
+.mitem--chart{flex-direction:column;align-items:stretch;gap:6px;padding:12px}
+.mitem--chart .mitem__b{align-self:flex-start}
+.mitem__chart{display:flex;gap:12px;align-items:center}
+.pie{width:104px;height:104px;flex:none;filter:drop-shadow(0 1px 2px var(--c69))}
+.piekey{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.55}
+.piekey li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.piekey i{width:10px;height:10px;border-radius:3px;flex:none}
+.piekey b{font-variant-numeric:tabular-nums}
+
+/* sort */
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px;margin-top:12px}
+.bin{border:1.8px dashed var(--line);border-radius:var(--r);padding:10px;min-height:96px;background:var(--card-2);
+     display:flex;flex-direction:column;gap:6px;transition:.15s}
+.bin.over{border-color:var(--c70);background:var(--c71)}
+.bin__h{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c72);text-align:center;
+        padding-bottom:6px;border-bottom:1px solid var(--edge-2)}
+.bin .tok{border-color:var(--c70);color:var(--c72);width:100%;text-align:center;font-size:13.5px;padding:6px 10px}
+.bin .tok.ok{border-color:var(--accent-2);color:var(--accent-2);background:var(--accent-tint)}
+.bin .tok.no{border-color:var(--red);color:var(--red);background:var(--bad-tint)}
+
+/* ph slider */
+.ph{margin-top:6px}
+.ph__scale{position:relative;height:26px;border-radius:var(--r-pill);margin:8px 0 2px;
+  background:linear-gradient(90deg,var(--c73) 0%,var(--c74) 22%,var(--c75) 36%,var(--c76) 50%,var(--c77) 64%,var(--c78) 82%,var(--c79) 100%)}
+.ph__marks{display:flex;justify-content:space-between;font-size:11px;color:var(--grey);font-variant-numeric:tabular-nums}
+.ph input[type=range]{width:100%;margin:10px 0 4px;accent-color:var(--accent)}
+.ph__read{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.ph__val{font-size:26px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;min-width:56px}
+.ph__state{font-size:14px;font-weight:600;padding:5px 13px;border-radius:var(--r-pill);border:1.5px solid}
+.ph__state.on{color:var(--accent-2);border-color:var(--c60);background:var(--accent-tint)}
+.ph__state.off{color:var(--red);border-color:var(--c62);background:var(--bad-tint)}
+.ph__enz{width:100%;height:88px;margin-top:6px}
+
+/* activity footer */
+.act__foot{display:flex;align-items:center;gap:9px;margin-top:14px;flex-wrap:wrap}
+.btn{
+  border:1.5px solid var(--accent);background:var(--accent);color:var(--c3);border-radius:var(--r-pill);
+  padding:8px 18px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.15s
+}
+.btn:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn--ghost{background:var(--c23);color:var(--accent)}
+.btn--ghost:hover{background:var(--accent-tint)}
+.btn--quiet{background:var(--c23);color:var(--grey);border-color:var(--edge)}
+.btn--quiet:hover{background:var(--card-2);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.verdict{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.verdict.ok{color:var(--accent-2)} .verdict.no{color:var(--red)}
+.feedback{
+  margin-top:12px;padding:12px 15px;border-radius:var(--r);font-size:14.5px;line-height:1.5;border-left:3px solid
+}
+.feedback.ok{background:var(--accent-tint);border-color:var(--accent-2);color:var(--c65)}
+.feedback.no{background:var(--bad-tint);border-color:var(--red);color:var(--c80)}
+
+/* ---------- Journey rail ---------- */
+.rail{
+  display:flex;align-items:center;gap:8px;padding:0 12px;height:var(--rail-h);background:var(--card);
+  border-top:1px solid var(--edge);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin
+}
+.rail__track{display:flex;align-items:center;gap:6px;margin:0 auto}
+.rstep{
+  display:flex;align-items:center;gap:8px;border:1.5px solid var(--edge);background:var(--card-2);
+  border-radius:var(--r-pill);padding:6px 13px 6px 7px;font-size:13px;cursor:pointer;white-space:nowrap;
+  color:var(--c38);transition:.15s;font-weight:600
+}
+.rstep:hover{border-color:var(--accent-2)}
+.rstep[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--c3)}
+.rstep__n{
+  width:22px;height:22px;flex:none;border-radius:50%;background:var(--edge-2);color:var(--grey);
+  display:grid;place-items:center;font-size:11.5px;font-weight:700
+}
+.rstep[aria-current="true"] .rstep__n{background:var(--c12);color:var(--c3)}
+.rstep.done .rstep__n{background:var(--accent-2);color:var(--c3)}
+.rstep__bar{width:26px;height:3px;border-radius:2px;background:var(--edge-2);flex:none}
+.rstep__bar i{display:block;height:100%;border-radius:2px;background:var(--accent-2);transition:width .4s}
+
+/* ---------- Modal ---------- */
+.modal[hidden]{display:none}
+/* Google's frame is drawn in the light scheme: in the dark version, a frame whose scheme differs from its box's is painted on a white ground, so the save window's sign-in button stood in a white box (29 Oct 2026). Its box takes the frame's own scheme. */
+.signinbox{color-scheme:normal}
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;
+       background:var(--c81);backdrop-filter:blur(3px)}
+.modal__box{background:var(--card);border-radius:var(--r-lg);max-width:680px;width:100%;max-height:84vh;
+            overflow:auto;box-shadow:var(--shadow-lg);padding:26px 30px}
+.modal__box h2{color:var(--accent);font-size:22px;margin-bottom:4px}
+.modal__box h3{color:var(--accent);font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:20px 0 8px}
+.modal__box p,.modal__box li{font-size:15px;line-height:1.55}
+.modal__box ul{padding-left:20px;margin:0}
+.modal__box li{margin-bottom:6px}
+.modal__close{float:right;border:1px solid var(--edge);background:var(--card-2);border-radius:var(--r-pill);
+              width:32px;height:32px;font-size:17px;cursor:pointer;color:var(--grey);line-height:1}
+.modal__close:hover{background:var(--red-tint);color:var(--red);border-color:var(--red)}
+
+/* which tier a word belongs to, said plainly rather than left to be guessed */
+.tier{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 7px;border-radius:var(--r-pill);
+      font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.tier--ext{background:var(--ext-tint);color:var(--ext);border:1px dashed var(--ext-rule)}
+.tier--sup{background:var(--c85);color:var(--c86);border:1px solid var(--c87)}
+
+/* ---------- Key words, gathered ---------- */
+.gloss__find{width:100%;margin:14px 0 6px;padding:10px 13px;font-size:15px;font-family:inherit;
+             border:1px solid var(--edge);border-radius:var(--r);background:var(--card-2);color:inherit}
+.gloss__find:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--card)}
+.gloss__find::placeholder{color:var(--grey);opacity:1}   /* 20 Nov 2026: the browser's own grey (#757575) read 3.6:1 on the dark version's box (tools/panel-contrast.mjs) */
+.gloss__count{margin:0 0 4px;font-size:13px;color:var(--c34)}
+.gloss__grp{margin-top:18px}
+.gloss__h{color:var(--accent);font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+          margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid var(--edge)}
+.gloss__dl{margin:0}
+.gloss__row{padding:8px 0;border-bottom:1px solid var(--c88)}
+.gloss__row:last-child{border-bottom:none}
+.gloss__row dt{font-weight:700;color:var(--accent);font-size:14.5px}
+.gloss__row dd{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--c38)}
+.gloss__row[hidden],.gloss__grp[hidden]{display:none}
+.gloss__also{margin:6px 0 0;font-size:12.5px;color:var(--c34)}
+.gloss__got{display:inline-block;margin:8px 0 0;font:inherit;font-size:12.5px;cursor:pointer;
+            color:var(--grey);background:none;border:1px dashed var(--edge);border-radius:var(--r-pill);padding:2px 10px}
+.gloss__got:hover,.gloss__got:focus-visible{color:var(--accent);border-color:var(--accent);border-style:solid}
+.gloss__got.is-known{color:var(--accent);border-style:solid;border-color:var(--c89);background:var(--c90)}
+.gloss__known{margin:0 0 6px;font-size:12.5px;color:var(--c34)}
+.tourcard__link{background-color:var(--edge-2);color:var(--ink)}   /* 20 Nov 2026: the save window's "not you?" and "Clear this computer" had no rule here, so the browser's own button showed grey words on dark grey in the dark version */
+.gloss__known button{font:inherit;font-size:12.5px;color:var(--accent);background:none;border:none;
+                     text-decoration:underline;cursor:pointer;padding:0}
+.gloss__see{font:inherit;font-size:12.5px;color:var(--accent);background:var(--card-2);
+            border:1px solid var(--edge);border-radius:var(--r-pill);padding:1px 9px;margin:0 2px 2px 0;cursor:pointer}
+.gloss__see:hover,.gloss__see:focus-visible{background:var(--c36);border-color:var(--c35)}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--rail-h) + 14px);transform:translateX(-50%) translateY(14px);
+  background:var(--accent);color:var(--c3);border-radius:var(--r-pill);padding:10px 20px;font-size:14.5px;font-weight:600;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.28s;z-index:60;max-width:88vw;text-align:center
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#updBar{bottom:calc(var(--rail-h, 64px) + 66px)}  /* clear of a station-complete toast */
+.bootnote{margin:40px 0;color:var(--grey);font-size:15px}
+/* <picture> is display:inline by default. .finder__stage is position:relative and every pin
+   is placed from stage.getBoundingClientRect() as a percentage, so an inline wrapper's
+   baseline gap would drift every pin off the feature it names. */
+picture{display:block;line-height:0}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1000px){
+  /* minmax(0,1fr), not 1fr:a bare 1fr track has a min of auto, so it grows to
+     fit its widest child. One wide diagram would then stretch the whole column
+     past the phone screen and the station heading would need scrolling to read. */
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow-y:auto}
+  .platecol{border-right:none;border-bottom:1px solid var(--edge);height:min(64vh,560px)}
+  .panel{overflow:visible}
+  .panel__inner{padding:16px 16px 32px}
+  .hdr__sub{display:none}
+  .hdr__by{font-size:10.5px;opacity:.7}
+  .badge{padding:1px 7px;font-size:10px;letter-spacing:.06em} .stat__lbl{display:none} .stat{padding:4px 10px 4px 5px} .stat--stations{display:none}
+  .hbtn{padding:6px 11px}
+  #btnHelp{width:32px;padding:0;display:grid;place-items:center;height:30px}
+}
+.hbtn__short{display:none}
+@media (max-width:820px){
+  .hdr{gap:8px;padding:8px 11px} .hdr__title{font-size:16px} .badge{padding:1px 7px;font-size:10px;letter-spacing:.06em}
+  .stat__lbl{display:none} .stat{padding:4px 10px 4px 5px}
+  .stat--stations{display:none}
+  .hbtn{padding:6px 11px}
+  .hbtn__long{display:none} .hbtn__short{display:inline;font-size:15px;font-weight:700}
+  #btnHelp{width:32px;padding:0;display:grid;place-items:center;height:30px}
+  .st-title{font-size:21px}
+  .match{grid-template-columns:1fr}
+  .panel__inner{padding:14px 13px 30px}
+  .card,.act,.golden{padding:14px 15px}
+  :root{--rail-h:58px}
+}
+/* a narrow phone:the header wraps onto two rows rather than running off the screen */
+@media (max-width:540px){
+  .hdr{flex-wrap:wrap;row-gap:6px;padding:8px 10px}
+  .hdr__mark{flex:1 1 100%;overflow:visible}
+  .hdr__spacer{display:none}
+  .hdr__stats{flex:1 1 100%;flex-wrap:wrap;gap:6px}
+  .hbtn{padding:5px 9px;font-size:12.5px}
+  .stat{padding:3px 9px 3px 4px}
+  #btnReset .hbtn__long{display:none} #btnReset .hbtn__short{display:inline;font-size:13px;font-weight:600}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- round 13: Supplement / extension badges, question tables, figure hints, peek sheet ---- */
+.sup{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--grey);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:7px;vertical-align:2px;line-height:1.55;cursor:help;background:var(--card-2)}
+.sup--ext{text-transform:uppercase;font-size:9.5px;letter-spacing:.08em}
+/* in an older 0610 syllabus but not in 2026–28: the badge names the syllabus (labs-shared/syllabus-past.json) */
+.sup--old{text-transform:uppercase;font-size:9.5px;letter-spacing:.08em;color:var(--c91);background:var(--c92);border-color:var(--c93)}
+.tier--old{background:var(--c92);color:var(--c91);border:1px solid var(--c93);cursor:help}
+.later__ref.later__ref--old{background:var(--c92);color:var(--c91);border:1px solid var(--c93);cursor:help}
+.act__old{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--c91);background:var(--c92);border:1px solid var(--c93);border-radius:4px;padding:1px 6px;cursor:help}
+/* ---- Not in the syllabus for 2026–2029: the card right below What you need to know ---- */
+.offsyl{background:var(--card-2,var(--c94));border:1px dashed var(--c95)}
+.offsyl .card__h{color:var(--c96)}
+.card__h .card__hsub{font-weight:600;letter-spacing:.06em;color:var(--grey,var(--c34))}
+.offsyl__h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c83);margin:14px 0 8px}
+.offsyl__h:first-of-type{margin-top:4px}
+.offsyl__lead{margin:6px 0 2px;font-size:15.5px;line-height:1.5;color:var(--c97)}
+.exam-inote{display:block;margin:3px 0 2px;font-size:14px;line-height:1.5;color:var(--c24)}
+.qtable{overflow-x:auto;margin:-4px 0 14px}
+.qtable table{border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums;min-width:280px}
+.qtable th,.qtable td{border:1px solid var(--edge);padding:5px 11px;text-align:left;vertical-align:top}
+.qtable thead th{background:var(--card-2);font-weight:600}
+.qtable tbody th{font-weight:500;background:var(--c23)}
+.pair--stack{flex-direction:column;gap:16px;align-items:stretch}
+.pair--stack .pair__half{flex:none;width:100%}
+.media{position:relative}
+.fighint{position:absolute;top:8px;right:8px;z-index:3;font-size:11.5px;font-weight:600;color:var(--c3);background:var(--c98);border-radius:var(--r-pill);padding:4px 10px;pointer-events:none;transition:opacity .3s}
+.fighint.is-gone{opacity:0}
+.peek--sheet{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:62vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px var(--c49);animation:none}
+.peek--sheet img{max-height:34vh;width:auto;max-width:100%;margin:0 auto}
+.peek--sheet .peek__x{position:sticky;top:6px;float:right}
+.figlegend{list-style:none;margin:0;padding:8px 14px 10px;font-size:13px;line-height:1.5;color:var(--c38);border-top:1px dashed var(--edge);background:var(--card-2)}
+.figlegend li{margin:0 0 3px}
+.figlegend__h{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);margin-bottom:5px}
+.figlegend b{color:var(--accent)}
+.pair__half{position:relative}
+.exam-list .figlegend li{padding:0;margin:0 0 3px;font-size:13px;line-height:1.45}
+.exam-list .figlegend li::before{content:none}
+.exam-list .figlegend .figlegend__h{font-size:10.5px}
+
+/* ---- in the exam:what to write here ---- */
+.examfocus{background:var(--c99);border:1.5px solid var(--c100);border-radius:var(--r);padding:12px 15px;margin-top:14px}
+.examfocus__h{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--c101);margin-bottom:7px}
+.examfocus ul{margin:0;padding-left:19px}
+.examfocus li{font-size:14.5px;color:var(--c102);margin-bottom:7px;line-height:1.5}
+.examfocus li:last-child{margin-bottom:0}
+.examfocus__tag{color:var(--c101)}
+/* going further: one list, three kinds of tag. IB and beyond the syllabus in the ONE extension violet (--ext, Daniel 10 Nov 2026; the tag's words say which, beyond in italics), replacing 4 Nov's IB blue and beyond grey;
+   two classes, so the plain .later__ref rule further down cannot paint over them */
+.later__ref.later__ref--ib{background:var(--ext-tint);color:var(--ext);border:1px solid var(--ext-rule)}
+.later__ref.later__ref--beyond{background:var(--ext-tint);color:var(--ext);border:1px solid var(--ext-rule);font-style:italic}
+
+/* ---- instant tooltips on the badges (hover, keyboard focus, or a tap) ---- */
+.tip{position:relative;cursor:help}
+.tip::after{
+  content:attr(data-tip);position:absolute;left:0;top:calc(100% + 7px);z-index:40;
+  width:max-content;max-width:min(300px,72vw);white-space:normal;text-align:left;
+  background:var(--c108);color:var(--c3);font-size:12.5px;font-weight:500;line-height:1.38;letter-spacing:0;text-transform:none;font-style:normal;
+  padding:7px 11px;border-radius:7px;box-shadow:var(--shadow-lg);
+  opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .1s,transform .1s
+}
+/* near the right edge of the header the tooltip would run off the page */
+.tip--right::after{left:auto;right:0}
+.tip--right::before{left:auto;right:14px}
+.tip::before{
+  content:"";position:absolute;left:9px;top:calc(100% + 1px);border:6px solid transparent;border-top-width:0;border-bottom-color:var(--c109);
+  opacity:0;pointer-events:none;transition:opacity .1s
+}
+.tip:hover::after,.tip:hover::before,.tip:focus-visible::after,.tip:focus-visible::before,.tip.is-open::after,.tip.is-open::before{opacity:1;transform:none}
+.tip:focus{outline:none}
+.tip:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+/* in the glossary a level tag can sit near the right edge, and its tooltip then opened past the side of the box on a phone,
+   losing its first words, for most tags (23 Nov 2026, as the Plants Lab's): there the tooltip takes no room until it opens,
+   then opens under the word line, never wider than the line, padding included */
+#glossList .gloss__row dt{position:relative}
+#glossList .tip{position:static}
+#glossList .tip::after{display:none;left:0;right:auto;width:max-content;max-width:min(300px,100%);box-sizing:border-box}
+#glossList .tip:hover::after,#glossList .tip:focus-visible::after,#glossList .tip.is-open::after{display:block}
+#glossList .tip.is-open::after{pointer-events:auto}   /* a press on the open note closes it, and never reaches an answer button under it */
+#glossList .tip::before{display:none}
+
+/* ---------- the Learn tab's widgets ---------- */
+.widget{margin:14px 0 6px;border:1px solid var(--edge);border-radius:var(--r-lg);background:var(--card-2);padding:14px 16px 14px;box-shadow:var(--shadow)}
+.widget__h{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.widget__h .widget__try{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--c3);background:var(--accent);border-radius:var(--r-pill);padding:2px 9px}
+.widget__ask{font-size:14.5px;color:var(--c38);margin:0 0 12px;line-height:1.45}
+.widget__note{font-size:13px;color:var(--grey);margin:10px 0 0;line-height:1.45}
+.widget__done{margin:10px 0 0;font-size:13.5px;font-weight:600;color:var(--accent-2)}
+.exam-list li .widget,.exam-list li .media,.exam-list li .photo,.exam-list li .ctable{margin-left:-26px}
+/* On a phone a picture that opens its point (a small or tall one, put first so it can float on a wide screen)
+   sits in the text column, not out in the bullet's gutter:there the bullet was painted on its corner. */
+@media (max-width:779px){ .exam-list > li > .photo--small:first-child,.exam-list > li > .photo--portrait:first-child{margin-left:0} }
+
+/* A tall, narrow diagram — a xylem vessel, a sieve tube, a root tip — set under its sentence
+   left a column of empty paper 490px wide beside it. app.js puts a portrait figure first in its
+   sentence and this stands it in the margin, so the sentence closes round it. Marked by
+   widgets.js from the size the build recorded, so nothing jumps when the file arrives.
+   Below 780px there is no room for two columns and it goes back to sitting on its own. */
+@media (min-width:780px){
+  .exam-list li .photo--portrait{
+    float:left;width:clamp(170px,26%,228px);max-width:none;
+    margin:4px 20px 8px -26px;shape-margin:14px
+  }
+  /* The labels on these two drawings run down opposite sides — the xylem's on its left, the
+     phloem's on its right — so standing them on opposite sides of the page turns them to face
+     each other, and stops two pictures in a row leaving their white space in the same place. */
+  .exam-list li .photo--portrait.photo--right{float:right;margin:4px 0 8px 22px}
+  .exam-list li .photo--portrait img{width:100%;height:auto}
+  .exam-list li .photo--portrait figcaption{font-size:10.5px;line-height:1.38}
+  /* the sentence must be at least as tall as its picture, and nothing structural may ride up
+     beside it:a widget, an activity or the next block starts below */
+  .exam-list li:has(> .photo--portrait){min-height:1px}
+  .exam-list li:has(> .photo--portrait)::after{content:"";display:block;clear:both}
+  .exam-list li .widget,.exam-part,.golden,.examfocus,.card__h{clear:both}
+  /* a small picture (a diagram drawn at its own size) stands on the right of its sentence, and the next
+     points run on beside it; a widget or a new block still starts below it (Daniel, 25 Sep:"it's better
+     to have the text surrounding the image") */
+  .exam-list li .photo--small:not(.photo--portrait){float:right;width:clamp(200px,34%,260px);max-width:none;margin:2px 0 10px 22px}
+  .exam-list li .photo--small:not(.photo--portrait) img{width:100%;height:auto}
+  .exam-list li .photo--small:not(.photo--portrait) figcaption{font-size:11.5px;line-height:1.42}
+  .exam-list li .media,.exam-list li .ctable,.exam-list li .photo:not(.photo--small):not(.photo--portrait){clear:both}
+  /* A small picture that is also tall, like the coronary cast, stands on the right like the other small ones.
+     The row it sits in, and the rows after it, are plain blocks here, not flow-root boxes:the picture hangs
+     below its own sentence and the next points run round it (Daniel, 27 Sep, of the cast: "the text could go
+     around ... a very big blank space that should not be there"). A widget still clears it, at full width.
+     flow-root is only there to hold a minifig, and this lab has none. */
+  .exam-list li .photo--small.photo--portrait{float:right;width:clamp(170px,26%,228px);margin:4px 0 8px 22px}
+  .exam-list li .photo--small.photo--portrait figcaption{font-size:11.5px;line-height:1.42}
+  .exam-list li:has(> .photo--small.photo--portrait)::after{content:none}
+  .exam-list > li:has(> .photo--small),.exam-list > li:has(> .photo--small) ~ li{display:block}
+}
+.wbtn{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--c23);border:1.5px solid var(--accent);border-radius:var(--r-pill);padding:5px 12px;cursor:pointer;transition:.14s}
+.wbtn:hover{background:var(--accent-tint)}
+.wbtn[aria-pressed="true"],.wbtn.is-on{background:var(--accent);color:var(--c3)}
+.wbtn--quiet{color:var(--grey);border-color:var(--edge)}
+.wbtn--quiet:hover{color:var(--ink);background:var(--card-2)}
+
+/* a lesson video, in the same frame as the photographs */
+.media{margin:12px 0 16px;background:var(--card-2);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.media__el{width:100%;height:auto;display:block;background:var(--c33)}
+.media--video .media__el{max-height:420px;object-fit:contain}
+.media__cap{padding:10px 14px;border-top:1px solid var(--edge-2);font-size:13.5px;line-height:1.5;color:var(--c32);background:var(--card)}
+.media__credit{display:block;margin-top:4px;font-size:11.5px;color:var(--grey)}
+.kindtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c3);background:var(--k-blood);border-radius:var(--r-pill);padding:2px 8px;margin-right:7px;vertical-align:1px;white-space:nowrap}
+
+/* the feature finder and the pinned pictures:the shared widgets' classes */
+.finder{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr);gap:30px;align-items:start}
+.finder__stage{position:relative;line-height:0;border-radius:var(--r);overflow:visible;background:var(--c110)}
+.finder__stage img{width:100%;height:auto;display:block;border-radius:var(--r)}
+.finder__credit{font-size:11px;color:var(--grey);margin:6px 0 0;line-height:1.4}
+.finder__credit a{color:inherit}
+.finder__list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+@media (max-width:620px){ .finder{grid-template-columns:1fr} }
+.finder.finder--narrow{grid-template-columns:1fr}
+.finder__tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.finder__tools .finder__credit{margin:0}
+.pins{position:relative}
+.pins__lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:3}
+.pins__halo{stroke:var(--c54);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:.9}
+.pins__line{stroke:var(--c111);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.pin{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid var(--c54);z-index:4;
+  background:var(--c112);color:var(--c3);font:700 11px/1 var(--font);display:grid;place-items:center;cursor:pointer;padding:0;
+  box-shadow:0 0 0 0 var(--c113);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--c114)}100%{box-shadow:0 0 0 12px var(--c115)}}
+.pin:hover{background:var(--c116)}
+.pin.is-found{animation:none;background:var(--c23);color:var(--accent);border-color:var(--accent)}
+.pin--extra{background:rgba(114,67,192,.72)} .pin--extra:hover{background:rgba(114,67,192,.94)}
+.pin--extra.is-found{background:var(--c23);color:var(--ext);border-color:var(--ext)}
+.pins__item.pins__item--extra.is-found{border-color:var(--ext-rule);background:var(--ext-tint)}
+.pins__item.pins__item--extra.is-found .n{background:var(--ext);color:var(--ext-on)}
+.pins__item.pins__item--extra b{color:var(--ext)}
+.pins__tag{display:inline-block;vertical-align:.06em;margin-left:6px;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--ext);background:var(--ext-tint);border:1px solid var(--ext-rule);border-radius:var(--r-pill);padding:0 6px;line-height:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finder__list.is-column{position:relative}
+.finder__list.is-column .pins__item{left:0;right:0}
+.pins__item{display:flex;gap:8px;align-items:center;font-size:13px;line-height:1.3;padding:4px 8px 4px 8px;border:1px solid var(--edge);border-radius:var(--r);background:var(--c23);transition:border-color .15s,background .15s;cursor:pointer;min-height:38px}
+.pins__item.is-found{min-height:74px}
+.pins__item b{color:var(--accent)}
+.pins__item small{display:block;color:var(--grey);font-size:12px}
+.pins__item .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--edge-2);color:var(--grey);font-size:11px;font-weight:700;display:grid;place-items:center}
+.pins__txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.pins__zoom{display:none;flex:none;width:64px;height:64px;border-radius:8px;border:1px solid var(--edge);background-color:var(--c110);background-repeat:no-repeat;position:relative;overflow:hidden}
+.pins__mark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pins__markl{stroke:var(--c124);stroke-width:2;stroke-linecap:round;stroke-dasharray:5 4;filter:drop-shadow(0 0 1.6px var(--c125))}
+.pins__item.is-found{border-color:var(--c60);background:var(--accent-tint)}
+.pins__item.is-found .n{background:var(--accent-2);color:var(--c3)}
+.pins__item.is-found .pins__zoom{display:block}
+@media (max-width:620px){ .finder .pins__lines{display:none} }
+
+/* a comparison table and a photograph inside Learn */
+.ctable{overflow-x:auto;margin:12px 0 4px}
+.ctable table{border-collapse:collapse;font-size:14px;min-width:420px;width:100%}
+.ctable th,.ctable td{border:1px solid var(--edge);padding:6px 10px;text-align:left;vertical-align:top;line-height:1.4}
+.ctable thead th{background:var(--card-2);font-weight:700;color:var(--accent)}
+.ctable tbody th{font-weight:600;background:var(--c23);white-space:nowrap}
+.ctable caption{caption-side:bottom;text-align:left;font-size:12.5px;color:var(--grey);padding:6px 2px 0}
+.photo{margin:12px 0 4px}
+.photo.photo--small{max-width:236px;margin-left:auto;margin-right:auto}
+.photo.photo--small img{width:100%;height:auto}
+.photo img{width:100%;height:auto;display:block;border-radius:var(--r);cursor:zoom-in;background:var(--c110)}
+.photo figcaption{font-size:12.5px;color:var(--grey);margin-top:6px;line-height:1.45}
+.photo--pair .photo__row{display:flex;gap:14px;align-items:flex-start}
+.photo--pair .photo__cell{min-width:0}
+.photo--pair .photo__sub{font-size:12px;color:var(--grey);margin-top:5px;line-height:1.4}
+@media (max-width:620px){ .photo--pair .photo__row{display:block} .photo--pair .photo__cell + .photo__cell{margin-top:12px} }
+.photo figcaption a{color:inherit}
+
+.gridq{overflow-x:auto;margin-bottom:4px}
+.gridq table{border-collapse:collapse;font-size:14px;width:100%}
+.gridq th,.gridq td{border:1px solid var(--edge);padding:5px 6px;text-align:center;vertical-align:middle}
+.gridq thead th{background:var(--card-2);font-weight:700;color:var(--k-health);font-size:13px}
+.gridq thead th small{display:block;font-weight:500;font-size:10.5px;color:var(--grey);letter-spacing:0}
+.gridq tbody th{text-align:left;font-weight:600;white-space:nowrap;background:var(--c23)}
+.gridq tbody th small{display:block;font-weight:400;font-size:12px;color:var(--grey);white-space:normal}
+.gridq input{width:20px;height:20px;accent-color:var(--k-health);cursor:pointer;margin:0}
+.gridq tr.ok th,.gridq tr.ok td{background:var(--accent-tint)} .gridq tr.no th,.gridq tr.no td{background:var(--bad-tint)}
+.gridq tr.no th::after{content:" ✗";color:var(--red)} .gridq tr.ok th::after{content:" ✓";color:var(--accent-2)}
+.hs__stage{position:relative;line-height:0;border-radius:var(--r);overflow:hidden;background:var(--c110);margin-bottom:8px}
+.hs__stage img,.hs__stage svg{width:100%;height:auto;display:block}
+.hs__stage svg{background:var(--c23)}
+.hs__pt{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1/1;height:auto;border-radius:50%;border:2px solid var(--c124);background:var(--c16);cursor:pointer;padding:0;transition:.14s;box-shadow:0 0 0 1px var(--c57)}
+.hs__stage svg ~ .hs__pt{border-color:var(--c45);background:var(--c126)}
+.hs__pt:hover{background:var(--c127)}
+.hs__pt[aria-pressed="true"]{background:var(--accent);border-color:var(--c54);box-shadow:0 0 0 3px var(--c128)}
+.hs__pt[aria-pressed="true"]::after{content:"✓";color:var(--c3);font:700 13px/1 var(--font);position:absolute;inset:0;display:grid;place-items:center}
+.hs__count{font-size:13px;color:var(--grey);margin:0 0 6px}
+.hs__count b{color:var(--accent)}
+.act.is-wrong .hs__pt[aria-pressed="true"]{background:var(--red);box-shadow:0 0 0 3px var(--c129)}
+.act.is-right .hs__pt[aria-pressed="true"]{background:var(--accent-2)}
+.act__credit{font-size:11px;color:var(--grey);margin:-2px 0 10px}
+.qshow{margin:0 0 14px}
+.svgbox{border:1px solid var(--edge);border-radius:var(--r);background:var(--c23);padding:8px;max-width:520px}
+.svgbox svg{width:100%;height:auto;display:block}
+.qimg{margin:2px 0 14px;background:var(--c23);border:1px solid var(--edge);border-radius:var(--r);padding:8px 10px 6px;max-width:560px}
+.qimg img{display:block;width:100%;max-width:100%;height:auto}
+.qimg figcaption{font-size:12.5px;color:var(--grey);margin-top:6px}
+
+[hidden]{display:none!important}
+/* ---------- watch:an embedded film, loaded only when pressed ---------- */
+.ytv{margin:12px 0 4px}
+.ytv__frame{position:relative;width:100%;aspect-ratio:16/9;background:var(--c130);border-radius:var(--r);overflow:hidden}
+.ytv__ifr,.ytv__poster{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytv__poster{padding:0;cursor:pointer;background:var(--c130);display:block}
+.ytv__still{width:100%;height:100%;object-fit:cover;display:block;opacity:.82;transition:opacity .18s ease}
+.ytv__poster:hover .ytv__still{opacity:1}
+.ytv__poster.is-bare .ytv__still{display:none}
+.ytv__btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;
+          background:var(--c131);color:var(--c3);font-size:22px;display:grid;place-items:center;
+          box-shadow:0 4px 16px var(--c57);transition:transform .16s ease,background .16s ease;padding-left:4px}
+.ytv__poster:hover .ytv__btn{transform:translate(-50%,-50%) scale(1.07);background:var(--c132)}
+.ytv__poster:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ytv__over{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;color:var(--c3);font-size:13.5px;
+           font-weight:600;text-align:left;line-height:1.35;
+           background:linear-gradient(180deg,var(--c133),var(--c134))}
+
+/* ----- curio:a strange true thing, fenced off from the exam ----- */
+.curio{margin:26px 0;border:1px solid var(--c135);border-left:4px solid var(--c136);border-radius:var(--r-lg);
+  background:linear-gradient(180deg,var(--c137),var(--c138));padding:14px 16px 16px;overflow:hidden}
+.curio__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:10px}
+.curio__pill{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--c139);
+  background:var(--c140);border:1px solid var(--c141);border-radius:var(--r-pill);padding:2px 9px}
+.curio__fence{font-size:11.5px;color:var(--muted)}
+.curio__body{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.curio--tall .curio__body{grid-template-columns:210px 1fr}
+.curio--text .curio__body{grid-template-columns:1fr}
+.curio__fig{margin:0}
+.curio__fig picture{display:block}
+.curio__fig img{width:100%;height:auto;display:block;border-radius:var(--r-md);border:1px solid var(--c142);background:var(--c143)}
+.curio__credit{margin-top:5px;font-size:10.5px;line-height:1.35;color:var(--muted)}
+.curio__title{margin:0 0 6px;font-size:16.5px;line-height:1.3;color:var(--ink)}
+.curio__p{margin:0 0 8px;font-size:14.5px;line-height:1.55}
+.curio__src{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+/* pictures under the words, side by side, each as tall as the others */
+.curio__pics{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;margin-top:12px}
+.curio__pic{margin:0;flex:0 1 auto;max-width:100%;display:flex;flex-direction:column;align-items:center}
+.curio__pic picture{display:block}
+.curio__pic img{display:block;height:clamp(230px,30vw,340px);width:auto;max-width:100%;object-fit:contain;border-radius:var(--r-md);border:1px solid var(--c142);background:var(--c143)}
+.curio__pcap{margin-top:6px;max-width:300px;font-size:12px;line-height:1.4;color:var(--c32);text-align:center}
+.curio__pcap .curio__credit{display:block;margin-top:2px}
+/* one picture under the words:the card's full width, its caption as wide (a family tree or a labelled
+   drawing is read, not glanced at) */
+.curio__pics .curio__pic:only-child{flex:1 1 100%;align-items:stretch}
+.curio__pics .curio__pic:only-child picture{width:100%}
+.curio__pics .curio__pic:only-child img{width:100%;height:auto}
+.curio__pics .curio__pic:only-child .curio__pcap{max-width:none;text-align:left}
+/* a picture on the right, the words round it (side:'right') */
+.curio__fig--right{float:right;width:min(44%,330px);margin:2px 0 10px 18px}
+.curio__fig--right.curio__fig--upright{width:min(34%,250px)}
+.curio__fig--right .curio__pcap{max-width:none;text-align:left}
+.curio--text .curio__text::after{content:'';display:table;clear:both}
+.curio__below{clear:both;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--c135)}
+.curio__below .curio__pcap{margin:0;max-width:none;text-align:left}
+@media (max-width:620px){
+  .curio__body,.curio--tall .curio__body{grid-template-columns:1fr}
+  .curio__fig--right,.curio__fig--right.curio__fig--upright{float:none;width:auto;max-width:360px;margin:0 auto 12px}
+  .curio__fig img{max-height:300px;object-fit:cover}
+  .curio--tall .curio__fig img{max-height:360px;object-fit:contain;background:var(--c144)}
+  .curio__fig--upright img{max-height:380px;object-fit:contain;background:var(--c144)}
+}
+.ad__slot:empty{display:none}
+.ad__slot{margin-top:10px;padding-top:10px;border-top:1px solid var(--edge)}
+.ad--split .ad__slot{display:none}
+.adv{width:100%}
+.sim > .adv{margin-top:auto;margin-bottom:auto}
+.sim > .adv__stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;margin:0}
+.adv__head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:0 0 10px}
+.adv__tag{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--r-pill);padding:2px 9px}
+.adv__tag--xerophyte{background:var(--c145);color:var(--c146);border:1px solid var(--c100)}
+.adv__tag--hydrophyte{background:var(--c147);color:var(--c148);border:1px solid var(--c149)}
+.adv__tag--ext{background:var(--ext-tint);color:var(--ext);border:1px solid var(--ext-rule)}
+.adv__title{font-size:16.5px;font-weight:700;color:var(--ink)}
+.adv__fig{position:relative;width:100%}
+.adv__frame{position:absolute;top:0;border-radius:8px;overflow:hidden;background:var(--c23);
+  box-shadow:0 1px 2px var(--c151),0 6px 18px var(--c151);
+  opacity:0;transform:scale(1.03);transition:opacity .35s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.adv__fig.is-in .adv__frame{opacity:1;transform:none}
+.adv__frame picture,.adv__frame img{display:block;width:100%;height:100%}
+.adv__frame img{object-fit:cover}
+.adv__svg{display:block;width:100%;height:100%}
+.adv__over{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.adv__labs{position:absolute;inset:0;pointer-events:none}
+.adv__lab{position:absolute;font-size:13px;line-height:1.25;font-weight:600;color:var(--c152);
+  opacity:0;transform:translateY(3px);transition:opacity .35s ease,transform .35s ease}
+.adv__lab--l{text-align:right}
+.adv__lab.is-on{opacity:1;transform:none}
+.adv__pin{opacity:0;transition:opacity .35s ease}
+.adv__pin.is-on{opacity:1}
+.adv__lead{fill:none;stroke:var(--c153);stroke-width:1.2;stroke-linejoin:round}
+.adv__leadhalo{fill:none;stroke:var(--c54);stroke-width:3.6;stroke-linejoin:round;opacity:.9}
+.adv__dot{fill:var(--c152);stroke:var(--c54);stroke-width:1.2}
+.adv__ringg{opacity:0;transition:opacity .5s ease .25s}
+.adv__ringg.is-on{opacity:1}
+.adv__ring{fill:none;stroke:var(--c154);stroke-width:2.2;stroke-dasharray:7 4}
+.adv__ringhalo{fill:none;stroke:var(--c155);stroke-width:4.2}
+.adv__numhalo{fill:var(--c3);opacity:.92}
+.adv__num{fill:var(--c152)}
+.adv__numtxt{font-size:11px;font-weight:700;fill:var(--c3);font-family:var(--font)}
+.adv__key{margin:8px 0 0;padding-left:22px;font-size:13px;line-height:1.45;color:var(--c156)}
+.adv__key:empty{display:none}
+.adv__keyi{opacity:.35;transition:opacity .3s}
+.adv__keyi.is-on{opacity:1}
+.adv__cap{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--c38)}
+.adv__credit{display:block;margin-top:4px;font-size:11.5px;color:var(--c157)}
+.adv__replay{position:absolute;z-index:2;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;cursor:pointer;
+  border:1px solid var(--edge);border-radius:var(--r-pill);background:var(--c158);color:var(--c38)}
+.adv__replay:hover{border-color:var(--accent);color:var(--accent)}
+/* labels drawn inside a diagram, so the picture can have the whole width */
+.adv__ilab{font-family:var(--font);font-weight:700;fill:var(--c159);paint-order:stroke;stroke:var(--c160);stroke-linejoin:round;stroke-linecap:round}
+.adv__ilab--light{fill:var(--c3);stroke:var(--c161)}
+.adv__ilead{stroke:var(--c162);fill:none;opacity:.8}
+.adv__idot{fill:var(--c163)}
+.adv__ruler{font-family:var(--font);font-weight:600;fill:var(--c163)}
+.adv__replay[hidden]{display:none}
+.adv__intro{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adv__tile{font:inherit;display:block;text-align:left;padding:0;overflow:hidden;cursor:pointer;
+  border:1.5px solid var(--edge);border-radius:var(--r);background:var(--c23);transition:border-color .15s}
+.adv__tile--xerophyte:hover{border-color:var(--c100)} .adv__tile--hydrophyte:hover{border-color:var(--c149)}
+.adv__tile img{display:block;width:100%;height:150px;object-fit:cover}
+.adv__tilecap{display:block;padding:7px 10px;font-size:13px;font-weight:700;color:var(--ink)}
+/* the drawings and the particles */
+.adv__svgtxt{font-size:13px;font-weight:600;fill:var(--c163);font-family:var(--font)}
+.adv__camhead{font-size:13px;font-weight:800;letter-spacing:.14em;font-family:var(--font)}
+.adv__camtxt{font-size:17px;font-weight:600;font-family:var(--font)}
+.adv__camtag{font-size:15px;font-weight:800;fill:var(--c32);font-family:var(--font);paint-order:stroke;stroke:var(--c54);stroke-width:3px;stroke-linejoin:round}
+.adv__root{fill:var(--c164);stroke:var(--c165);stroke-width:1}
+.adv__flow{fill:none;stroke:var(--c166);stroke-width:2.2;stroke-dasharray:5 11;stroke-linecap:round}
+.adv__lroot{fill:var(--c167);stroke:var(--c168);stroke-width:.5}
+.adv__stalk{fill:none;stroke:var(--c169);stroke-width:3.6;stroke-linecap:round}
+.adv__stalkhi{fill:none;stroke:var(--c170);stroke-width:1.1;stroke-linecap:round;opacity:.6}
+.adv__mol{fill:var(--c171);stroke:var(--c54);stroke-width:1}
+.adv__mol--co2{fill:var(--c172)}
+.adv__haze{fill:var(--c173);opacity:.3}
+.adv__gastag{font-size:12px;font-weight:700;font-family:var(--font);paint-order:stroke;stroke:var(--c54);stroke-width:3px;stroke-linejoin:round}
+.adv__gastag--co2{fill:var(--c32)}
+.adv__gastag--o2{fill:var(--c174)}
+@media (prefers-reduced-motion:reduce){ .adv__frame,.adv__lab,.adv__pin,.adv__ringg,.adv__keyi{transition:none} }
+
+/* the Supplement badge and the body on a phone */
+@media (max-width:1000px){
+  .platecol{height:min(60vh,520px)}
+  .platewrap svg#body{height:100%}
+}
+/* the other number of a term, printed small beside it in the glossary and on the key-word cards */
+.num{display:inline-block;margin-left:7px;font-size:11.5px;font-weight:500;color:var(--grey);vertical-align:1px;white-space:nowrap}
+/* the potometer's statistics in the Learn text:bold, and a click shows the working in place */
+.t.is-stat{font-weight:700;cursor:pointer;border-bottom:1px dotted var(--c57);padding-bottom:1px}
+.t.is-stat:hover,.t.is-stat:focus-visible{background:var(--c175);outline:none}
+.po__pop--inline{margin:8px 0 12px}
+
+/* ---------- phone and upright tablet:the plate pinned above the notes ----------
+   On a laptop the plate stays put while the notes scroll; on a phone it scrolled away with them and
+   the animations went out of sight. Now it is pinned at the top of the scrolling stage, at a height
+   that leaves the notes room, with a button that folds it to a strip for a reader who wants the notes
+   alone. A screen too short for both (a phone held sideways) keeps the old behaviour:it scrolls away. */
+.fold{display:none;margin-left:auto;white-space:nowrap}
+@media (max-width:1000px) and (min-height:561px){
+  .platecol{position:sticky;top:0;z-index:4;height:min(42vh,380px);box-shadow:0 2px 10px var(--c176)}
+  .tabs{position:static}
+  .fold{display:inline-flex}
+  .platecol.is-folded{height:auto;min-height:0}
+  .platecol.is-folded .platewrap{position:absolute;left:0;right:0;top:46px;height:320px;visibility:hidden}   /* kept at a real size:the drawing's geometry must stay sane while it is out of sight */
+  .platecol.is-folded .said,.platecol.is-folded .platecol__hint,.platecol.is-folded .plate-key{display:none}
+}
+@media (max-width:1000px) and (max-height:560px){ .platecol{position:static} }
+
+/* the plate's tool row on a phone:one line each, the hint clamped to two lines */
+@media (max-width:1000px){
+  .tool{white-space:nowrap}
+  .platecol__hint{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+}
+
+/* a phone with a station zoomed in:the whole-plate button and the fold are enough; the hint would only crowd them */
+@media (max-width:540px){ .tool--whole:not([hidden]) ~ .platecol__hint{display:none} }
+/* the short button labels up to 1000px — placed after the base rule that hides them, which would otherwise win */
+@media (max-width:1000px){ .hbtn__long{display:none} .hbtn__short{display:inline;font-size:15px;font-weight:700} }
+
+/* up to 820px the header takes two rows — the name and byline above, the counts and buttons below — so the name is never cut short on an upright tablet */
+@media (max-width:820px){ .hdr{flex-wrap:wrap;row-gap:6px} .hdr__mark{flex:1 1 100%;overflow:visible} .hdr__spacer{display:none} .hdr__stats{flex:1 1 100%} }
+/* the way back shares the first row with the name (the name and byline stack beside it if they must), so the header is no taller than before it moved (14 Oct 2026) */
+@media (max-width:820px){ .hbtn--back + .hdr__mark{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px} }
+/* a laptop: the way back says it short (← The body); the lab's name never shrinks to "D…" and the byline is never cut: the subtitle,
+   which only ever showed as "Top…" here, goes, and the byline steps under the name when the row is full, as it does on a tablet (14 Oct 2026) */
+@media (max-width:1440px){ .hbtn--back .hbtn__long{display:none} .hbtn--back .hbtn__short{display:inline} .hdr__sub{display:none} .hdr__mark{flex-wrap:wrap;row-gap:0} .hdr__title{line-height:1.1} .hdr__by{line-height:1.15} }
+@media (min-width:821px){ .hdr__title{flex-shrink:0} }
+/* the way back's short words are the pill's own size, not the 15 px of the icon-like short labels (A–Z, ?); on a phone a long name
+   (Classification Lab) goes onto two lines rather than being cut (14 Oct 2026) */
+.hbtn--back .hbtn__short{font-size:inherit;font-weight:inherit}
+@media (max-width:820px){ .hbtn--back + .hdr__mark .hdr__title{white-space:normal;flex:0 1 auto;min-width:0} }
+/* a small phone (370 px or less: 360 and 320): the way back and the name have the first row to themselves, so the name and the byline are
+   never cut; the IGCSE 0610 badge wraps to start the second row, beside the counts (14 Oct 2026) */
+@media (max-width:370px){ .hbtn--back + .hdr__mark{flex:1 1 calc(100% - 140px)} .hdr__stats{flex:1 1 0;min-width:0} .hbtn--back ~ .badge{align-self:flex-start;margin-top:8px} }
+
+/* a tablet held flat (1024px) and every narrower screen:no subtitle, and a smaller name up to 1000px, so the name is never cut short */
+@media (max-width:1100px){ .hdr__sub{display:none} }
+@media (max-width:1000px){ .hdr__title{font-size:16px} }
+
+/* the compact header up to 1100px — a tablet held flat included — with the byline allowed onto a second line, so the name is never cut short.
+   Last in the file on purpose:the base rule that hides the short labels would otherwise win. */
+@media (max-width:1100px){
+  .badge{padding:1px 7px;font-size:10px;letter-spacing:.06em} .stat__lbl{display:none} .stat{padding:4px 10px 4px 5px} .stat--stations{display:none}
+  .hbtn{padding:6px 11px} #btnHelp{width:32px;padding:0;display:grid;place-items:center;height:30px}
+  .hbtn__long{display:none} .hbtn__short{display:inline;font-size:15px;font-weight:700}
+  .hdr__title{font-size:16px} .hdr__mark{flex-wrap:wrap;row-gap:0}
+}
+
+/* folded:the column clips, so nothing of the drawing — not even a part that sets its own visibility — shows below the strip or catches a tap */
+@media (max-width:1000px) and (min-height:561px){ .platecol.is-folded{overflow:hidden} .platecol.is-folded .platewrap{pointer-events:none} .platecol.is-folded .platewrap *{visibility:hidden} }
+
+/* the pinned plate paints above everything in the notes — the numbered pins, tags and tab bar carry their own z-index — and below tooltips, toasts, sheets and modals */
+@media (max-width:1000px) and (min-height:561px){ .platecol{z-index:35} }
+/* the potometer's reset:at the end of the button row, in its own colour so it is found at once */
+.po__resetall{margin-left:auto;color:var(--c177);border-color:var(--c178);background:var(--c179)}
+.po__resetall:hover{background:var(--c180)}
+/* the statistics pop-up:the formula set out, a key to its letters, the working as steps and a table */
+.po__pop__h > span{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.po__pop__ib{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ext);background:var(--ext-tint);border:1px solid var(--ext-rule);border-radius:var(--r-pill);padding:1px 8px}
+.po__pop__fm{font-family:"Times New Roman",Times,Georgia,serif;font-size:19px;line-height:1.3;text-align:center;padding:10px 8px;margin:8px 0 6px;background:var(--c23);border:1px dashed var(--edge);border-radius:var(--r);color:var(--c184)}
+.po__pop__fm i{font-style:italic}
+.fm__frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px}
+.fm__num{display:block;border-bottom:1.3px solid currentColor;padding:0 6px 1px}
+.fm__den{display:block;padding:1px 6px 0}
+.fm__sqrt{display:inline-block;vertical-align:middle;font-size:26px;line-height:1;margin-right:1px}
+.fm__rad{display:inline-block;vertical-align:middle;border-top:1.3px solid currentColor;padding:3px 6px 0}
+.po__pop__key{font-family:var(--mono);font-size:11.5px;color:var(--grey);text-align:center;margin:0 0 10px}
+.po__pop__key i{font-family:"Times New Roman",Times,Georgia,serif;font-size:14px;color:var(--c184)}
+.po__pop__how p{margin:0 0 6px}
+.po__pop__steps{margin:6px 0 0;padding-left:22px}
+.po__pop__steps li{margin:0 0 4px;line-height:1.45}
+.po__pop__steps i,.po__pop__tbl i{font-family:"Times New Roman",Times,Georgia,serif;font-size:14.5px}
+.po__pop__tbl{border-collapse:collapse;margin:6px 0 8px;font-variant-numeric:tabular-nums;font-size:12.5px;background:var(--c23)}
+.po__pop__tbl th,.po__pop__tbl td{border:1px solid var(--edge);padding:4px 10px;text-align:center}
+.po__pop__tbl th{font-weight:600;color:var(--accent);background:var(--card-2);line-height:1.25}
+/* the shoot in the auxin widget:a stack of cells; the shaded half tints as the auxin arrives and its cells grow longer */
+.ax__shade{fill:var(--c185);opacity:0;transition:opacity .3s}
+.ax__cells{fill:none;stroke:var(--c186);stroke-width:.9;opacity:.6}
+/* the lines of the potometer's graph:tabs above the table (one a line), the line's name, a legend that hides and shows */
+.po__linetabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.po__linetab{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--edge);border-radius:var(--r-pill);background:var(--c23);padding:4px 12px 4px 8px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.po__linetab small{font-weight:500;color:var(--grey);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po__linetab[aria-pressed="true"]{border-color:var(--lc);box-shadow:inset 0 0 0 1.5px var(--lc)}
+.po__swatch{width:12px;height:12px;border-radius:50%;background:var(--lc);flex:none;display:inline-block}
+.po__linehead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 6px}
+.po__linename{font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);border:0;border-bottom:1px dashed var(--edge);background:transparent;padding:2px 4px;min-width:min(280px,100%)}
+.po__linename:focus{outline:none;border-bottom-color:var(--accent)}
+.po__linehead small{color:var(--grey);font-size:12px}
+.po__delline{margin-left:auto;font-size:12px;padding:3px 9px}
+.po__legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 2px}
+.po__legend__b{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--edge);border-radius:var(--r-pill);background:var(--c23);padding:2px 10px 2px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.po__legend__b[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.po__legend small{color:var(--grey);font-size:12px}
+.po__band{opacity:.16}
+/* what each bench button is for, at once on hover or keyboard focus */
+.wbtn[data-tip]{position:relative}
+.wbtn[data-tip]::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 7px);z-index:40;width:max-content;max-width:min(300px,72vw);white-space:normal;text-align:left;background:var(--c108);color:var(--c3);font-size:12.5px;font-weight:500;line-height:1.38;letter-spacing:0;text-transform:none;padding:7px 11px;border-radius:7px;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .1s,transform .1s}
+.wbtn[data-tip]::before{content:"";position:absolute;left:12px;top:calc(100% + 1px);border:6px solid transparent;border-top-width:0;border-bottom-color:var(--c109);opacity:0;pointer-events:none;transition:opacity .1s}
+.wbtn[data-tip]:hover::after,.wbtn[data-tip]:hover::before,.wbtn[data-tip]:focus-visible::after,.wbtn[data-tip]:focus-visible::before{opacity:1;transform:none}
+.po__resetall[data-tip]::after{left:auto;right:0}
+.po__resetall[data-tip]::before{left:auto;right:14px}
+.po__btns,.po__right,.po{overflow:visible}
+/* a hovered button's tooltip sits above its neighbours in the row */
+.wbtn[data-tip]:hover,.wbtn[data-tip]:focus-visible{z-index:41}
+.po__resetall:disabled{background:var(--c187)}
+/* the trials toggle sits with the statistic toggle; a struck-through pill means the trials are hidden */
+.po__dots[aria-pressed="false"]{text-decoration:line-through;opacity:.7}
+/* a button asking to be pressed again before it loses work */
+.po .wbtn.is-armed,.po__data .wbtn.is-armed{background:var(--c188)!important;border-color:var(--c189)!important;color:var(--c3)!important}
+.po__errbar__l2{margin-left:10px}
+/* a phone:each row a two-column grid, the record and the resets full width, so every button is a clear target */
+@media (max-width:540px){
+  .po__brow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .po__brow .wbtn{width:100%;margin:0;text-align:center;padding:8px 8px}
+  .po__brow .po__rec,.po__brow .po__resetset,.po__brow .po__resetall,.po__brow .po__newshoot,.po__brow .po__newline{grid-column:1 / -1}   /* only Start and the tap share a line; every button one line tall */
+  .po__resetall[data-tip]::after{left:0;right:auto}.po__resetall[data-tip]::before{left:12px;right:auto}
+}
+/* the small reset in a widget's header */
+.widget__h .widget__reset{margin-left:auto;font:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--grey);background:var(--c23);border:1px solid var(--edge);border-radius:var(--r-pill);padding:2px 9px;cursor:pointer}
+.widget__h .widget__try ~ .widget__reset{margin-left:0}
+.widget__h .widget__reset:hover{color:var(--ink);border-color:var(--accent)}
+@media (max-width:540px){ .widget__h{row-gap:3px} .widget__h .widget__try,.widget__h .widget__reset{padding:1px 8px} }
+
+/* ---------- minifig:a postage-stamp diagram beside a sentence ---------- */
+.minifig{float:right;width:152px;margin:1px 0 6px 14px;padding:0;
+  background:var(--c190);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}
+.minifig__svg{display:block;width:100%;height:auto}
+/* The row has to grow to contain its own floated figure. overflow:hidden does that, but it also
+   CLIPS list markers, which are painted outside the principal box — so the numbers in front of
+   the four auxin facts silently disappeared. flow-root contains the float and clips nothing. It
+   is also scoped to the top-level bullet, not to every li inside it. */
+.exam-list > li{display:flow-root}
+/* A numbered run of facts under a sentence that has a figure was wrapping round the float for
+   its first three lines and then springing out to full width, which reads as a staircase with a
+   bite out of it. The picture belongs beside the sentence it illustrates; the list starts under
+   it, at one width. */
+.minifig ~ .exam-steps{clear:right}
+@media (max-width:560px){
+  /* on a phone a 122 px float leaves a 3-word column beside it, which is worse than no
+     picture at all:it goes full width and the text runs under it instead of round it */
+  .minifig{float:none;width:186px;margin:4px auto 8px}
+}
+.figref{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;
+  margin:0 .1em 0 .16em;border:1.4px solid var(--c191);border-radius:50%;font-size:.76em;font-weight:700;
+  line-height:1;vertical-align:.06em;color:var(--c38);flex:0 0 auto}
+.minifig__ph{position:relative;display:block;line-height:0}
+.minifig__img{display:block;width:100%;height:auto}
+.minifig__pin{position:absolute;transform:translate(-50%,-50%);width:19px;height:19px;border-radius:50%;
+  background:var(--c23);border:1.5px solid var(--c191);color:var(--c38);font:700 11px/16px var(--font);
+  text-align:center;font-style:normal;box-shadow:0 1px 3px var(--c57)}
+.xp__cite{margin:14px 0 0;padding-top:10px;border-top:1px dashed var(--edge);
+  font-size:12.5px;line-height:1.5;color:var(--c192)}
+.xp__cite a{color:var(--k-blood)}
+.xp__warn{margin:0 0 14px;padding:9px 12px;border-radius:var(--r);
+  background:var(--c193);border:1.5px solid var(--c194);border-left:4px solid var(--c195);
+  color:var(--c196);font-size:13px;font-weight:700;line-height:1.45}
+
+/* ----- labelphoto:a photograph labelled the way a drawing is ----- */
+.lp{margin:14px 0;background:var(--c23);border:1px solid var(--edge);border-radius:var(--r);padding:8px 6px 6px}
+.lp__svg{display:block;width:100%;height:auto;font-family:var(--font)}
+.lp__ringhalo{fill:none;stroke:var(--c197);stroke-width:4.2}
+.lp__ring{fill:none;stroke:var(--c198);stroke-width:2;stroke-dasharray:6 3.5}
+.lp__leadhalo{stroke:var(--c54);stroke-width:3.4;opacity:.9}
+.lp__lead{stroke:var(--c111);stroke-width:1.3}
+.lp__dot{fill:var(--c65);stroke:var(--c54);stroke-width:1.6}
+.lp__lab{font-size:13px;fill:var(--c65);font-weight:700}
+.lp__brace{fill:none;stroke:var(--c191);stroke-width:1.5}
+.lp__group{font-size:13px;fill:var(--c38);font-weight:700;font-style:italic}
+.lp figcaption{font-size:12.5px;line-height:1.5;color:var(--grey);margin:6px 6px 0}
+
+/* the maker's name, wherever it appears:a quiet link out to who made this. Same dotted
+   underline the header credit already uses, so it reads as a link without shouting. */
+.by-me{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
+.by-me:hover,.by-me:focus-visible{border-bottom-style:solid}
+
+
+/* ---------- the colour language of the Learn tab ----------
+   Four inks, one per part of the story, each dark enough to read on paper (all clear WCAG AA
+   on the paper and the card). Not red and not blue:those belong to the blood on the plate. */
+/* the inks are set once, with the theme, at the top of this file */
+.t{font-weight:700}
+.t--heart{color:var(--k-heart)} .t--vessel{color:var(--k-vessel)} .t--blood{color:var(--k-blood)} .t--health{color:var(--k-health)}
+.kw dt .t{font-weight:700}
+.exam-list > li{line-height:1.62}
+.legend__intro{font-size:13px;color:var(--c32);margin:0 0 10px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:9px 12px}
+.legend__i{font-size:13.5px}
+.keybar{background:var(--card-2);border:1px solid var(--edge);border-left:4px solid var(--accent);border-radius:var(--r);padding:11px 15px 8px;margin-bottom:16px}
+.keybar .legend__intro{margin:0 0 9px;font-size:12.5px;color:var(--c32)}
+.keybar .legend{gap:7px 10px;padding:0}
+.keybar .legend__i{font-size:13px}
+.later{border-left:4px solid var(--k-blood)}
+.later__list{margin:0;padding:0;list-style:none}
+.later__list li{font-size:15px;line-height:1.55;margin-bottom:11px;padding-left:2px}
+.later__list li:last-child{margin-bottom:0}
+.later__ref{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--c3);background:var(--k-blood);
+  border-radius:var(--r-pill);padding:2px 9px;margin-right:8px;white-space:nowrap;vertical-align:1px}
+.chip--k{background:var(--k-heart)}
+.chip--heart{background:var(--k-heart)} .chip--vessel{background:var(--k-vessel)} .chip--blood{background:var(--k-blood)} .chip--health{background:var(--k-health)}
+.chip--skill{background:var(--c199)}
+
+/* ============================================================
+   The step player (js/w-common.js): every animation that runs in steps
+   ============================================================ */
+.sp__bar{display:flex;align-items:center;gap:12px;margin:10px 0 12px;flex-wrap:wrap;--sp:var(--k-heart)}
+.sp__play{font:inherit;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:122px;padding:7px 16px 7px 13px;cursor:pointer;
+  border:1.5px solid var(--sp);border-radius:var(--r-pill);background:var(--sp);color:var(--c3)}
+.sp__play:hover{filter:brightness(1.08)}
+.sp__play.is-playing{background:var(--c23);color:var(--sp)}
+/* a step has finished and is waiting:the button says so, twice, then stays still */
+.sp__play.is-next{animation:sp-next 1.5s ease-out 2}
+@keyframes sp-next{0%{box-shadow:0 0 0 0 var(--c200)}100%{box-shadow:0 0 0 11px var(--c201)}}
+@media (prefers-reduced-motion:reduce){.sp__play.is-next{animation:none}}
+.sp__all{font:inherit;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;cursor:pointer;
+  border:1.5px solid var(--edge);border-radius:var(--r-pill);background:var(--c23);color:var(--c24)}
+.sp__all:hover{border-color:var(--sp);color:var(--sp)}
+.sp__all .sp__ico{font-size:9px;letter-spacing:-1px}
+.sp__ico{font-size:11px;line-height:1}
+.sp__prog{flex:1 1 160px;min-width:120px;display:flex;gap:3px;height:9px;cursor:pointer}
+.sp__seg{position:relative;flex:1 1 0;background:var(--edge-2);border-radius:var(--r-pill);overflow:hidden}
+.sp__seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--sp,var(--k-heart));border-radius:inherit}
+.sp__count{font-size:12.5px;font-weight:600;color:var(--grey);min-width:80px;text-align:right;font-variant-numeric:tabular-nums}
+.sp__now{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.sp__steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.sp__stepb{font:inherit;display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;padding:7px 11px;
+  border:1.5px solid var(--edge);border-radius:var(--r);background:var(--c23);color:var(--c32);transition:border-color .2s,background-color .2s}
+.sp__stepb:hover{border-color:var(--c202)}
+.sp__num{flex:none;width:21px;height:21px;border-radius:50%;background:var(--edge-2);color:var(--grey);font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.sp__txt{display:block;font-size:13.5px;line-height:1.42;padding-top:1px}
+.sp__txt b{color:var(--ink);font-weight:700}
+.sp__tag{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);background:var(--edge-2);border-radius:var(--r-pill);padding:1px 7px;vertical-align:1px;white-space:nowrap}
+.sp__p{display:none}
+.sp__kw{font-weight:700;color:var(--ink)}
+.sp__step.is-on .sp__p{display:block;margin-top:3px}
+.sp__step.is-on .sp__stepb{border-color:var(--k-heart);background:var(--c203);color:var(--ink)}
+.sp__step.is-on .sp__num{background:var(--k-heart);color:var(--c3)}
+.sp__step.is-done .sp__stepb{border-color:var(--c60);background:var(--accent-tint)}
+.sp__step.is-done .sp__num{background:var(--accent-2);color:var(--c3)}
+/* a widget whose drawing stands in the plate's column (stepper.compact): the steps are small chips, several
+   to a row, still pressed to play a step, and the step's words stand in a panel right under them, so the
+   reader never scrolls between the steps and the words (Daniel, 26 Sep, on "Follow one red blood cell") */
+.sp__steps.sp__steps--chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
+.sp__steps--chips .sp__stepb{height:100%;align-items:center;gap:7px;padding:6px 9px}
+.sp__steps--chips .sp__num{width:19px;height:19px;font-size:10.5px;margin-top:0}
+.sp__steps--chips .sp__txt{font-size:12.5px;line-height:1.3;padding-top:0}
+.sp__steps--chips .sp__p,.sp__steps--chips .sp__tag,.sp__steps--chips .bf__beyond{display:none!important}
+.sp__now.sp__now--panel{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:10px 0 0;padding:11px 14px 12px;
+  background:var(--c23);border:1px solid var(--edge);border-left:4px solid var(--k-heart);border-radius:10px;font-size:15px;line-height:1.55;color:var(--c204)}
+.sp__now--panel .sp__nowh{margin-bottom:4px}
+.sp__nowtag{margin-right:6px}
+
+/* labels ruled level, on a dark drawing (js/w-common.js labels) */
+.lb__halo{fill:none;stroke:var(--c205);stroke-opacity:.8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.lb__lead{fill:none;stroke:var(--c206);stroke-width:1.3;stroke-linejoin:round}
+.lb__dot{fill:var(--c3);stroke:var(--c205);stroke-width:1}
+.lb__txt{fill:var(--c207);font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:500;paint-order:stroke;stroke:var(--c205);stroke-width:3px;stroke-linejoin:round}
+.lb.is-valve .lb__txt{fill:var(--c208)}
+.lb.is-valve.is-open .lb__txt{fill:var(--c209)}
+.lb.is-valve.is-shut .lb__txt{fill:var(--c208)}
+
+/* A station's Practise tab, on its second go or once something is answered:which go it is, how
+   the first go went, and Practise again (js/app.js paintGoLine). */
+.goline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--card-2);border:1px solid var(--edge);border-radius:var(--r-lg);
+  padding:9px 14px;margin:0 0 12px;font-size:14.5px;color:var(--ink)}
+.goline span:empty{display:none}
+.goline .btn{margin-left:auto}
+.goline--bare{background:none;border:0;padding:0}
+
+
+/* ====================== THIS LAB'S OWN (css/cells.css) ====================== */
