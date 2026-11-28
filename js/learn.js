@@ -522,24 +522,52 @@
      eagraph: the energy of the molecules as a reaction happens, with and without an enzyme (IB C1.1.10: "interpret graphs
      showing this effect"). A model, with no values: the products have less energy than the substrate (energy is released),
      and the hump, the activation energy, is lower with the enzyme. */
+  var EA_N = 0;
   function eagraph(spec) {
-    var fig = document.createElement('figure'); fig.className = 'xfig';
-    var W = 520, H = 260, x0 = 60, y0 = 220, x1 = 500, top = 30;
-    function curve(peak) { var p = []; for (var i = 0; i <= 80; i++) { var u = i / 80, base = u < .5 ? 150 : 150 + 50 * Math.min(1, (u - .5) * 2.2), hump = Math.exp(-Math.pow((u - .48) / .13, 2)) * peak; p.push((x0 + 20 + u * (x1 - x0 - 40)).toFixed(1) + ',' + (base - hump + 20 * (u < .2 ? 0 : 0)).toFixed(1)); } return p.join(' '); }
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + spec.alt + '">' +
+    /* Daniel, 28 Nov 2026: "I read it, and I don't get it … add some highlightings of the graph as you explain things".
+       Four steps, each a sentence and the part of the graph it is about: the part being explained is drawn and lit, the
+       parts before it stay faint, the parts after it are not shown yet. */
+    var id = 'ea' + (++EA_N), fig = document.createElement('figure'); fig.className = 'xfig eag';
+    var x0 = 60, y0 = 220, x1 = 500, top = 24, SUB = 150, PRO = 200;
+    function pt(u, peak) { var base = u < .5 ? SUB : SUB + (PRO - SUB) * Math.min(1, (u - .5) * 2.2), hump = Math.exp(-Math.pow((u - .48) / .13, 2)) * peak; return [x0 + 20 + u * (x1 - x0 - 40), base - hump]; }
+    function path(peak, u0, u1) { var d = ''; for (var i = 0; i <= 60; i++) { var u = u0 + (u1 - u0) * i / 60, p = pt(u, peak); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } return d; }
+    var RED = '#E86A5C', GRN = '#2FA894', peakR = pt(.48, 110), peakG = pt(.48, 45), xp = 452;
+    function arrow(x, ya, yb, col, m) { return '<path d="M' + x + ' ' + ya + 'V' + yb + '" stroke="' + col + '" stroke-width="2" marker-end="url(#' + id + m + ')"/>'; }
+    var svg = '<svg viewBox="0 0 520 260" role="img" aria-label="' + spec.alt + '">' +
+      '<defs>' + [['r', RED], ['g', GRN], ['k', 'currentColor']].map(function (m) { return '<marker id="' + id + m[0] + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + m[1] + '"/></marker>'; }).join('') + '</defs>' +
       '<path d="M' + x0 + ' ' + top + 'V' + y0 + 'H' + x1 + '" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
       '<text x="' + (x0 - 12) + '" y="' + ((top + y0) / 2) + '" transform="rotate(-90 ' + (x0 - 12) + ' ' + ((top + y0) / 2) + ')" text-anchor="middle" class="xfig__t">energy of the molecules</text>' +
       '<text x="' + ((x0 + x1) / 2) + '" y="' + (y0 + 26) + '" text-anchor="middle" class="xfig__t">progress of the reaction</text>' +
-      '<polyline points="' + curve(110) + '" fill="none" stroke="#E86A5C" stroke-width="2.6"/>' +
-      '<polyline points="' + curve(45) + '" fill="none" stroke="#2FA894" stroke-width="2.6"/>' +
-      '<path d="M108 150V40M108 150V105" stroke="none"/>' +
-      '<path d="M96 150H128" stroke="currentColor" stroke-dasharray="3 3"/>' +
-      '<path d="M112 148V44" stroke="#E86A5C" stroke-width="1.6" marker-end="url(#ea)"/><path d="M128 148V108" stroke="#2FA894" stroke-width="1.6" marker-end="url(#eb)"/>' +
-      '<defs><marker id="ea" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E86A5C"/></marker><marker id="eb" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2FA894"/></marker></defs>' +
-      '<text x="96" y="164" class="xfig__t">substrate</text><text x="420" y="214" class="xfig__t">products</text>' +
-      '<text x="300" y="52" class="xfig__t" fill="#E86A5C">without an enzyme</text><text x="300" y="112" class="xfig__t" fill="#2FA894">with an enzyme</text>' +
-      '<text x="140" y="80" class="xfig__t">activation energy</text></svg>';
-    fig.innerHTML = svg + '<figcaption>' + spec.cap + '</figcaption>';
+      /* step 1: the substrate's energy */
+      '<g class="eag__g" data-s="1"><path d="M' + (x0 + 6) + ' ' + SUB + 'H' + (x1 - 10) + '" stroke="currentColor" stroke-dasharray="4 4" opacity=".55"/><circle cx="' + (x0 + 20) + '" cy="' + SUB + '" r="5" fill="currentColor"/><text x="' + (x0 + 30) + '" y="' + (SUB + 18) + '" class="xfig__t">substrate</text></g>' +
+      /* step 2: the hump without an enzyme, and its height: the activation energy */
+      '<g class="eag__g" data-s="2"><path class="eag__draw" d="' + path(110, 0, .48) + '" fill="none" stroke="' + RED + '" stroke-width="3"/>' + arrow(peakR[0] - 6, SUB - 2, peakR[1] + 4, RED, 'r') +
+        '<text x="' + (peakR[0] - 16) + '" y="' + ((SUB + peakR[1]) / 2 - 8) + '" text-anchor="end" class="xfig__t" fill="' + RED + '">activation energy</text><text x="' + (peakR[0] - 16) + '" y="' + ((SUB + peakR[1]) / 2 + 8) + '" text-anchor="end" class="xfig__t" fill="' + RED + '">without an enzyme</text></g>' +
+      /* step 3: down to the products; the energy released */
+      '<g class="eag__g" data-s="3"><path class="eag__draw" d="' + path(110, .48, 1) + '" fill="none" stroke="' + RED + '" stroke-width="3"/><path d="M' + (xp - 30) + ' ' + PRO + 'H' + (x1 - 10) + '" stroke="currentColor" stroke-dasharray="4 4" opacity=".55"/>' +
+        arrow(xp, SUB + 2, PRO - 4, 'currentColor', 'k') + '<text x="' + (xp - 10) + '" y="' + (PRO + 16) + '" text-anchor="end" class="xfig__t">products</text><text x="' + (xp + 8) + '" y="' + (SUB + 26) + '" class="xfig__t">energy</text><text x="' + (xp + 8) + '" y="' + (SUB + 40) + '" class="xfig__t">released</text></g>' +
+      /* step 4: with an enzyme, the hump is lower */
+      '<g class="eag__g" data-s="4"><path class="eag__draw" d="' + path(45, 0, 1) + '" fill="none" stroke="' + GRN + '" stroke-width="3"/>' + arrow(peakG[0] + 8, SUB - 2, peakG[1] + 4, GRN, 'g') +
+        '<text x="' + (peakG[0] - 16) + '" y="' + (SUB - 16) + '" text-anchor="end" class="xfig__t" fill="' + GRN + '">activation energy</text><text x="' + (peakG[0] - 16) + '" y="' + (SUB - 2) + '" text-anchor="end" class="xfig__t" fill="' + GRN + '">with an enzyme: lower</text></g>' +
+      '</svg>';
+    var S = spec.steps || [];
+    fig.innerHTML = '<div class="eag__bar" role="group" aria-label="Steps of the graph">' + S.map(function (t, i) { return '<button type="button" class="eag__b" data-s="' + (i + 1) + '" aria-pressed="false">' + (i + 1) + '</button>'; }).join('') +
+      '<button type="button" class="eag__next">Next step →</button></div>' + svg + '<p class="eag__say" aria-live="polite"></p><figcaption>' + spec.cap + '</figcaption>';
+    var now = 0;
+    function show(k) {
+      now = k;
+      Array.prototype.forEach.call(fig.querySelectorAll('.eag__g'), function (g) {
+        var s2 = +g.getAttribute('data-s');
+        g.classList.toggle('is-now', s2 === k); g.classList.toggle('is-past', s2 < k); g.classList.toggle('is-later', s2 > k);
+        /* step 4 is about the enzyme: the curve without one stays, faint, to compare */
+      });
+      Array.prototype.forEach.call(fig.querySelectorAll('.eag__b'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-s') === k ? 'true' : 'false'); });
+      fig.querySelector('.eag__say').innerHTML = '<b>' + k + '.</b> ' + esc(S[k - 1] || '');
+      fig.querySelector('.eag__next').textContent = k < S.length ? 'Next step →' : 'Start again ↺';
+    }
+    Array.prototype.forEach.call(fig.querySelectorAll('.eag__b'), function (b) { b.addEventListener('click', function () { show(+b.getAttribute('data-s')); }); });
+    fig.querySelector('.eag__next').addEventListener('click', function () { show(now < S.length ? now + 1 : 1); });
+    show(1);
     return fig;
   }
   /* inhibit: two schematic cuts through an enzyme (IB C1.1.14, C1.1.15): a competitive inhibitor in the active site; a
@@ -559,7 +587,32 @@
     fig.innerHTML = '<svg viewBox="0 0 500 230" role="img" aria-label="' + spec.alt + '">' + panel(10, true) + panel(260, false) + '</svg><figcaption>' + spec.cap + '</figcaption>';
     return fig;
   }
-  var MAKERS = [['video', video], ['watch', watch], ['curio', curio], ['labelphoto', labelphoto], ['figure', figure], ['greycat', greycat], ['aminoacids', aminoacids], ['eagraph', eagraph], ['inhibit', inhibit]];
+  /* ventstory: a button that opens the story of the first catalysts in a window of its own (Daniel, 28 Nov 2026: "a pop-up
+     window that you open, and it tells you the story, and maybe it shows you an animation"). The window holds the film
+     ventfilm and the sources; closing it removes it, so its film stops. Beyond the syllabus: the switch hides its card. */
+  function ventstory(spec) {
+    var wrap = document.createElement('div'); wrap.className = 'vpop__open';
+    if (global.EnzDraw && global.EnzDraw.ventImg) global.EnzDraw.ventImg();   /* the photograph loads before the window opens */
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'vpop__btn';
+    b.innerHTML = '<span aria-hidden="true">\u25B6</span> Open the story: the first catalysts';
+    wrap.appendChild(b);
+    b.addEventListener('click', function () {
+      var d = document.createElement('dialog'); d.className = 'vpop'; d.setAttribute('aria-label', 'The first catalysts? A hypothesis');
+      d.innerHTML = '<div class="vpop__bar"><p class="vpop__h">The first catalysts? <span>A hypothesis, beyond the syllabus</span></p><button type="button" class="vpop__x" aria-label="Close the story">\u2715</button></div>';
+      var film = global.Widgets.widget({ type: 'ventfilm', title: 'The first catalysts? A hypothesis' }, {});
+      d.appendChild(film);
+      d.insertAdjacentHTML('beforeend', '<p class="vpop__src">Read more: <a href="https://evolution.berkeley.edu/the-origin-of-life/the-hydrothermal-vent-hypothesis/" target="_blank" rel="noopener">The hydrothermal vent hypothesis, UC Berkeley \u2197</a> \u00b7 <a href="https://nlcsbiology.com/life-on-earth-hub/#story-1" target="_blank" rel="noopener">the story of the first cell, Life on Earth Hub \u2197</a> \u00b7 Nick Lane, <i>The Vital Question</i> (2015)</p>');
+      document.body.appendChild(d);
+      function shut() { if (d.open) d.close(); }
+      d.querySelector('.vpop__x').addEventListener('click', shut);
+      d.addEventListener('click', function (e) { if (e.target === d) shut(); });   /* a press outside the window closes it */
+      d.addEventListener('close', function () { if (d.parentNode) d.parentNode.removeChild(d); b.focus(); });
+      if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+      setTimeout(function () { global.dispatchEvent(new Event('resize')); }, 30);   /* the film fits its drawing to the window */
+    });
+    return wrap;
+  }
+  var MAKERS = [['video', video], ['watch', watch], ['curio', curio], ['labelphoto', labelphoto], ['figure', figure], ['greycat', greycat], ['aminoacids', aminoacids], ['eagraph', eagraph], ['inhibit', inhibit], ['ventstory', ventstory]];
   global.CircLearn = { add: function (name, fn) { MAKERS.push([name, fn]); W.register(name, fn); }, diagram: function (name, fn) { DIAGRAMS[name] = fn; },
                        h: h, esc: esc, mk: mk, head: head, svgEl: svgEl, stage: stage,
                        holdPlate: STAGE.hold, releasePlate: STAGE.release, dropPlateHold: STAGE.dropHold };

@@ -96,12 +96,56 @@
   }
   E.drawSugar = drawSugar;
 
-  /* ======================================================================= Catalysts: catalase */
+  /* ======================================================================= Catalysts: catalase, an enzyme; platinum, a metal
+     Daniel, 28 Nov 2026: "there are biological catalysts, but there are also non-biological catalysts. So when you open the
+     catalyst, you could show a metal". Platinum's surface breaks down hydrogen peroxide too (2 H2O2 -> 2 H2O + O2), and is
+     not changed. Its atoms are drawn at their true spacing (0.28 nm), the molecules at their true sizes, one scale. */
   Views.add('catv', function (spec, ctx) {
-    var W = 560, H = 400, yaw = .5, pitch = .25, s = 30;
+    var W = 560, H = 400, yaw = .5, pitch = .25, s = 30, mode = 'cat', amb = 0;
+    var PS = 62, R = D.rng(5), surf = 292, a = .277 * PS, rad = .139 * PS, mols = [], prods = [];
+    function fresh(top) { return { x: 30 + R() * (W - 60), y: top ? 24 : 40 + R() * 200, vx: R() - .5, vy: R() - .5, ang: R() * 6.3, stuck: -1 }; }
+    for (var i = 0; i < 9; i++) mols.push(fresh(false));
+    function tickPt(dt) {
+      var sp = 46, stuck = [];
+      mols.forEach(function (m) {
+        if (m.stuck >= 0) { m.stuck += dt; stuck.push(m); return; }
+        m.vx += (R() - .5) * .8; m.vy += (R() - .5) * .8 + .05; var n = Math.hypot(m.vx, m.vy) || 1;
+        m.x += m.vx / n * sp * dt; m.y += m.vy / n * sp * dt; m.ang += (R() - .5) * .2;
+        if (m.x < 16 || m.x > W - 16) { m.vx = -m.vx; m.x = Math.max(16, Math.min(W - 16, m.x)); }
+        if (m.y < 18) { m.vy = Math.abs(m.vy); m.y = 18; }
+        if (m.y > surf - 14) { m.y = surf - 12; m.stuck = 0; }   /* it meets the platinum and stays on its surface */
+      });
+      /* two on the surface react: two water molecules and one oxygen molecule leave; the platinum is as it was */
+      if (stuck.length >= 2) {
+        stuck.sort(function (p, q) { return q.stuck - p.stuck; });
+        var p = stuck[0], q = stuck[1];
+        if (q.stuck > .5) {
+          var mx = (p.x + q.x) / 2;
+          [['water', -14], ['water', 14], ['o2', 0]].forEach(function (k) { prods.push({ kind: k[0], x: mx + k[1], y: surf - 14, vx: k[1] * .02 + (R() - .5) * .4, age: 0, ang: R() * 6.3 }); });
+          mols.splice(mols.indexOf(p), 1); mols.splice(mols.indexOf(q), 1);
+          mols.push(fresh(true)); mols.push(fresh(true));
+        }
+      }
+      prods.forEach(function (o) { o.age += dt; o.y -= 38 * dt; o.x += o.vx * 30 * dt; o.ang += .02; });
+      prods = prods.filter(function (o) { return o.y > -10; });
+    }
+    function drawPt(c) {
+      D.frame(c, 0, 0, W, H, 16, function () {
+        D.ground(c, 0, 0, W, H);
+        /* the metal: rows of platinum atoms, each row set half an atom along, as atoms pack in a metal */
+        for (var j = 3; j >= 0; j--) {
+          var y = surf + rad + j * .226 * PS, off = (j % 2) * a / 2;
+          for (var x = -a + off; x < W + a; x += a) D.ball(c, x, y, rad, ['#F2F5F8', '#B9C2CC', '#6E7A86']);
+        }
+        mols.forEach(function (m) { E.small(c, 'h2o2', m.x, m.y, m.ang, PS, 1); });
+        prods.forEach(function (o) { E.small(c, o.kind, o.x, o.y, o.ang, PS, Math.min(1, o.age * 4)); });
+        title(c, 'platinum, a metal: a catalyst that is not made by living things', W, 0);
+      });
+    }
     var scene = {
-      W: W, H: H, tick: function () {},
+      W: W, H: H, tick: function (dt) { amb += dt; if (mode === 'pt' && !(L.still && L.still())) tickPt(Math.min(.05, dt)); },
       draw: function (c) {
+        if (mode === 'pt') return drawPt(c);
         D.frame(c, 0, 0, W, H, 16, function () {
           D.ground(c, 0, 0, W, H);
           var CA = E.catalase(), e = scene.ext || 0;
@@ -109,15 +153,25 @@
           title(c, 'catalase, a real enzyme from human red blood cells', W, e);
         });
       },
-      labels: function () { return []; }
+      labels: function () { return mode === 'pt' ? [{ id: 'pt', text: 'platinum atoms, unchanged', x: W / 2 + a / 4, y: surf + rad, side: 'B' }] : []; }
     };
-    var V = MV({ scene: scene, aria: 'A real catalase molecule, measured by X-ray crystallography. Drag to turn it.', bands: '' });
-    dragTurn(V, function (dx, dy) { yaw += dx; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy)); });
+    var KC = 'catalase, an enzyme', KP = 'platinum, a metal', KH = 'hydrogen peroxide', KWt = 'water', KO = 'oxygen';
+    var V = MV({ scene: scene, aria: 'Two catalysts that break down hydrogen peroxide. Catalase, a real enzyme, measured by X-ray crystallography: drag to turn it. Platinum, a metal: hydrogen peroxide molecules meet its surface and leave as water and oxygen, and its atoms do not change.',
+                 barLabel: 'The catalyst', buttons: [['cat', 'Catalase, an enzyme'], ['pt', 'Platinum, a metal']], bands: 'B', liveNames: true,
+                 key: { all: [['catSurf', KC], ['ptAtom', KP], ['h2o2', KH], ['water', KWt], ['oxygen', KO]], sets: [[KC], [KP, KH, KWt, KO]], now: function () { return mode === 'pt' ? [KP, KH, KWt, KO] : [KC]; } },
+                 onButton: function (id) { show(id); } });
+    var turn = dragTurn(V, function (dx, dy) { if (mode !== 'cat') return; yaw += dx; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy)); });
+    function show(id) {
+      mode = id; V.press(id);
+      var hint = V.el.querySelector('.memv__hint'); if (hint) hint.hidden = id !== 'cat';   /* only catalase turns */
+      if (turn && turn.enable) turn.enable(id === 'cat');
+      V.paint(); V.names();
+    }
     return {
-      el: V.el, tight: V.el.querySelector('.memv__fig'), start: function () { V.start(); V.paint(); }, stop: V.stop,
-      say: 'Drag to turn the model',
-      credit: 'Human catalase, measured by X-ray crystallography: PDB 1DGB (Putnam et al. 2000), wwPDB, CC0. Its four chains are four shades of blue.',
-      focus: function () { V.paint(); }
+      el: V.el, tight: V.el.querySelector('.memv__fig'), start: function () { V.start(); show(mode); }, stop: V.stop,
+      say: 'Two catalysts: an enzyme and a metal',
+      credit: 'Human catalase, measured by X-ray crystallography: PDB 1DGB (Putnam et al. 2000), wwPDB, CC0; its four chains are four shades of blue. Platinum is drawn, its atoms at their true spacing (0.28 nm); the molecules are at their true sizes.',
+      focus: function (part) { show(part === 'metal' ? 'pt' : 'cat'); }
     };
   });
 
@@ -163,7 +217,7 @@
 
   /* ======================================================================= The active site: amylase, empty or with starch */
   Views.add('sitev', function (spec, ctx) {
-    var W = 560, H = 400, yaw = -.25, pitch = .2, mode = 'with', s = 56, sugBox = null, pin = null;
+    var W = 560, H = 400, yaw = -.25, pitch = .2, mode = 'with', s = 42, sugBox = null, pin = null, CX = 372;   /* the real amylase on the right; the simple model's box at the lower left */
     var scene = {
       W: W, H: H, tick: function () {},
       draw: function (c) {
@@ -171,12 +225,13 @@
           D.ground(c, 0, 0, W, H);
           var A = E.amy(), e = scene.ext || 0, view = { yaw: yaw, pitch: pitch }, sz = s * (1 + Math.min(.2, e / 300));
           if (!A) return;
-          var Z = E.paintSurf(c, A.M, W / 2, H / 2 + 14, sz, view, E.amyBase(A, 1));
-          var rs = mode === 'with' ? E.drawRings(c, W / 2, H / 2 + 14, sz, view, Z) : null;
+          var Z = E.paintSurf(c, A.M, CX, H / 2 + 14, sz, view, E.amyBase(A, 1));
+          var rs = mode === 'with' ? E.drawRings(c, CX, H / 2 + 14, sz, view, Z) : null;
           sugBox = rs ? E.boxOf(rs.map(function (r) { return [r.x, r.y]; }), 4) : null;
           /* the pin of "active site": a point of the site the reader can see, far from the rings, so its line never ends on the substrate */
-          pin = E.sitePin(A, Z, W / 2, H / 2 + 14, sz, view, rs || []);
+          pin = E.sitePin(A, Z, CX, H / 2 + 14, sz, view, rs || []);
           title(c, 'amylase, an enzyme', W, e);
+          E.simpleFit(c, 10, 140, mode === 'with' ? 12 : 0, false);   /* above the Drag to turn chip */
         });
       },
       labels: function () {

@@ -10,6 +10,19 @@
   'use strict';
 
   var LAB = 'enzymes-lab';
+  /* IB and beyond the syllabus: shown by default, hidden by one switch at the top of every station's Learn tab, for the pupils
+     who want IGCSE only (Daniel, 28 Nov 2026: "there should be a toggle that hides IB and beyond the syllabus … by default …
+     it is shown"). One choice for every lab: localStorage 'labs.extras' = 'off'. CSS does the hiding (html.no-extras) */
+  var EXTRAS_KEY = 'labs.extras';
+  function extrasOn() { try { return localStorage.getItem(EXTRAS_KEY) !== 'off'; } catch (e) { return true; } }
+  function setExtras(on) {
+    try { if (on) localStorage.removeItem(EXTRAS_KEY); else localStorage.setItem(EXTRAS_KEY, 'off'); } catch (e) {}
+    document.documentElement.classList.toggle('no-extras', !on);
+    Array.prototype.forEach.call(document.querySelectorAll('.xswitch__b'), function (b) { b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  }
+  document.documentElement.classList.toggle('no-extras', !extrasOn());
+  /* another tab, or another lab open beside this one, changed it: follow */
+  window.addEventListener('storage', function (e) { if (e.key === EXTRAS_KEY) setExtras(extrasOn()); });
   var STORE = LAB + '.v1';
   var ORDER = [];
   var S = {};                       /* stations by id */
@@ -247,6 +260,15 @@
       key.className = 'keybar';
       key.innerHTML = window.Terms.legend();
       pane.appendChild(key);
+    }
+    if (tab === 'learn') {
+      var xs = document.createElement('div'); xs.className = 'xswitch';
+      xs.innerHTML = '<button type="button" class="xswitch__b" role="switch" aria-checked="' + (extrasOn() ? 'true' : 'false') + '">' +
+        '<span class="xswitch__track" aria-hidden="true"><span class="xswitch__knob"></span></span>' +
+        '<span class="xswitch__t">Show <b class="xswitch__ib">IB</b> and <b class="xswitch__bey">beyond the syllabus</b></span></button>' +
+        '<span class="xswitch__s">Off: only the IGCSE lines and cards. Every lab remembers your choice.</span>';
+      xs.querySelector('button').addEventListener('click', function () { setExtras(!extrasOn()); });
+      pane.appendChild(xs);
     }
     /* The bench has to be showing BEFORE the pane is built. A bench widget's mount() reads
        #benchHost.hidden to decide whether its apparatus stands in the column or stays inside the
@@ -691,7 +713,9 @@
         if (goldOld) oc.appendChild(goldOld);
       }
       if (off.beyond.children.length || goldExt) {
-        oc.insertAdjacentHTML('beforeend', '<div class="offsyl__h">Beyond the syllabus \u2014 here to help you understand the rest</div>');
+        oc.insertAdjacentHTML('beforeend', '<div class="offsyl__h offsyl__h--beyond">Beyond the syllabus \u2014 here to help you understand the rest</div>');
+        off.beyond.classList.add('exam-list--beyond'); if (goldExt) goldExt.classList.add('exam-list--beyond');
+        if (!off.old.children.length && !goldOld) oc.classList.add('offsyl--beyondonly');   /* nothing else in it: the switch hides it all */
         oc.appendChild(off.beyond);
         if (goldExt) oc.appendChild(goldExt);
       }
@@ -718,8 +742,9 @@
           /* an entry may point at something outside the lab. It opens in a new tab, and the
              link says so, because a student halfway through a station should not lose it. */
           var body = M(x.text) + (x.url ? ' <a class="later__out" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.link || 'Watch it') + ' ↗</a>' : '');
-          return '<li>' + (pid != null && /^(Beyond|Not in)/.test(x.ref) ? pastBadge(pid, 'later__ref later__ref--old') : '<span class="later__ref' + kind + '">' + esc(x.ref) + '</span>' + (pid != null ? pastBadge(pid, 'later__ref later__ref--old') : '')) + body + '</li>';
+          return '<li' + (kind ? ' class="later__li--x"' : '') + '>' + (pid != null && /^(Beyond|Not in)/.test(x.ref) ? pastBadge(pid, 'later__ref later__ref--old') : '<span class="later__ref' + kind + '">' + esc(x.ref) + '</span>' + (pid != null ? pastBadge(pid, 'later__ref later__ref--old') : '')) + body + '</li>';
         }).join('') + '</ul>';
+      if (further.every(function (x) { return /^(IB|Beyond|Not in)/.test(x.ref); })) L.classList.add('later--allx');   /* the switch hides the card */
       pane.appendChild(L);
     }
 
@@ -1164,6 +1189,7 @@
     });
     makeCard(li, title || 'Animation');
     li.classList.add('xcard--film');
+    if (/\(IB\b/.test(title || '')) li.classList.add('xcard--ib');   /* an IB animation: the switch hides it */
     var t = li.querySelector('.xcard__t');
     t.insertAdjacentHTML('beforebegin', '<span class="xcard__play" aria-hidden="true">\u25B6</span>');
     t.insertAdjacentHTML('beforeend', '<span class="xcard__kind">Animation' + (n ? ' \u00b7 ' + n + ' steps' : '') + (twins ? ' \u00b7 IGCSE or IB version' : '') + '</span>');
