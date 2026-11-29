@@ -556,6 +556,15 @@ p,li,dd,figcaption{text-wrap:pretty}
 .rpv__sk{flex:none;width:min(29%,118px);height:auto;fill:none;stroke:var(--rpv-sk);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rpv__t b{font-size:14.5px}
 .rpv__t i{font-style:normal;font-size:12.5px;color:var(--rpv-sub)}
+/* a phone or an upright tablet: the column is as tall as the three parts and scrolls with the page (the rule of the other
+   working pictures), so no part is cut and no word meets the line between two parts (29 Nov 2026) */
+@media (max-width:1000px){
+  .platecol[data-kind="evalview"]{position:relative;height:auto;box-shadow:none}
+  .platecol[data-kind="evalview"] > .viewhost{flex:none}
+  .platecol[data-kind="evalview"] .rpv{height:auto}
+  .platecol[data-kind="evalview"] .rpv__page{flex:none;max-height:none;padding:4px 14px}
+  .platecol[data-kind="evalview"] .rpv__b{flex:none;padding:9px 6px}
+}
 .exam-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .exam-link{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:13.5px;font-weight:600;color:var(--accent);border:1.5px solid var(--accent);border-radius:var(--r-pill);padding:5px 13px;text-decoration:none;background:var(--card)}
 .exam-link:hover{background:var(--accent-tint)}
