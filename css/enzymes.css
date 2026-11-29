@@ -569,19 +569,35 @@ p,li,dd,figcaption{text-wrap:pretty}
 
 /* the story of the first catalysts, in a window of its own (beyond the syllabus) */
 .vpop__open{margin:10px 0 4px}
-.vpop__btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:700;color:var(--ext-on,#fff);background:var(--ext);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.vpop__btn{display:flex;align-items:center;gap:14px;width:100%;min-height:138px;padding:14px 18px;text-align:left;font:inherit;color:#fff;border:2px solid var(--ext);border-radius:14px;cursor:pointer;
+  background:linear-gradient(90deg,rgba(8,16,26,.95) 0%,rgba(8,16,26,.86) 46%,rgba(8,16,26,.1) 78%),#0B1622 url(../assets/photos/lost-city-900.jpg) right 30%/auto 190% no-repeat}   /* the photograph the story begins with, to press */
+.vpop__play{flex:none;display:grid;place-items:center;width:46px;height:46px;padding-left:3px;border-radius:50%;background:var(--ext);color:var(--ext-on,#fff);font-size:17px;box-shadow:0 0 0 4px rgba(255,255,255,.22)}
+.vpop__w{display:flex;flex-direction:column;gap:5px;max-width:330px}
+.vpop__t{font-size:19px;font-weight:700;line-height:1.2}
+.vpop__s{font-size:14px;line-height:1.4;color:#E4ECF4}
+.vpop__cr{margin:5px 0 0;font-size:11.5px;color:var(--grey)}
+@media (hover:hover){.vpop__btn:hover .vpop__play{transform:scale(1.08)}}
+/* the story's card while it is closed: the photograph beside its title */
+.xcard:has(.vpop__open)>.xcard__h::before{content:"\25B6";flex:none;display:grid;place-items:center;width:76px;height:48px;border-radius:8px;color:#fff;font-size:15px;text-shadow:0 1px 4px #000;background:linear-gradient(rgba(8,16,26,.28),rgba(8,16,26,.28)),#0B1622 url(../assets/photos/lost-city-900.jpg) center/cover no-repeat}
+/* a film's link to a page where the reader does it themselves */
+.mf__more{margin:10px 0 2px;font-size:13.5px;line-height:1.45}
+.mf__more .later__out{white-space:nowrap}
 .vpop__btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.vpop{width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0 14px 12px;border:1px solid var(--edge);border-radius:16px;background:var(--card);color:var(--ink);overflow:auto}
+.vpop{width:min(1120px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0 14px 12px;border:1px solid var(--edge);border-radius:16px;background:var(--card);color:var(--ink);overflow:auto}
 .vpop::backdrop{background:rgba(6,12,18,.66)}
-.vpop__bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;background:var(--card)}
+.vpop__bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;background:var(--card)}
 .vpop__h{margin:0;font-size:17px;font-weight:700}
 .vpop__h span{font-size:12.5px;font-weight:600;color:var(--ext);margin-left:6px}
 .vpop__x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--edge);background:var(--card-2,transparent);color:var(--ink);font-size:16px;cursor:pointer}
 .vpop__x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vpop__src{font-size:12.5px;color:var(--grey);margin:10px 0 0}
 .vpop .widget__reset{display:none}
+.vpop .widget{margin:0;padding:6px 14px 8px} .vpop .sp__bar{margin:6px 0 8px}
+.vpop .sp__legend,.vpop .sp__only,.vpop .widget__h{display:none}   /* the window's own heading says that all of it is beyond the syllabus */
+.vpop .sp__steps{gap:4px} .vpop .sp__stepb{padding:4px 10px}   /* nine steps fit the window */
+@media (max-height:780px){.vpop .sp__steps{gap:2px} .vpop .sp__stepb{padding:2px 10px}}
 .vpop .mf__fig{max-width:calc((100vh - 250px) * 1.23);margin-left:auto;margin-right:auto}   /* the drawing fits the window's height */
-@media (min-width:900px){.vpop .mf__wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:18px;align-items:start}.vpop .mf__fig{max-width:calc((100vh - 170px) * 1.23)}}   /* the words beside the drawing, as in the lab */
+@media (min-width:900px){.vpop .mf__wrap{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,1fr);gap:18px;align-items:start}.vpop .mf__fig{max-width:calc((100vh - 300px) * 1.23)}}   /* the words beside the drawing, as in the lab */
 
 /* the activation-energy graph in four steps: the part being explained is lit and drawn, earlier parts faint, later parts not shown */
 .eag__bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}

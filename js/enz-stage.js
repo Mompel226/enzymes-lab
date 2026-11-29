@@ -141,6 +141,13 @@
         narrow = nar;
         lay = frame(svg, bg, scene.W, scene.H, Dw, nar, 14.5);
       });
+      /* a link to a page where the reader does it themselves, under the steps (Daniel, 29 Nov 2026: the Protein & Enzyme Sim beside
+         temperature and pH, for IB): [level, words, address, the page's name]. An IB line, so the IB-and-beyond switch hides it */
+      if (cfg.more) {
+        var mr = h('p', 'mf__more sp__lv sp__lv--' + cfg.more[0]);
+        mr.innerHTML = '<b class="sp__lvt">IB</b> ' + L.esc(cfg.more[1]) + ' <a class="later__out" href="' + cfg.more[2] + '" target="_blank" rel="noopener">' + L.esc(cfg.more[3]) + ' \u2197</a>';
+        box.appendChild(mr);
+      }
       if (S.box.classList.contains('mf--ib')) { var st = box.querySelector('.stg__title'); if (st) st.classList.add('stg__title--ib'); }   /* it travels to the picture's column */
       var seek0 = box.__seek;
       box.__seek = function (t) { exact = true; return seek0(t); };

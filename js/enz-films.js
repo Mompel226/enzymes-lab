@@ -207,13 +207,13 @@
   L.add('catfilm', Film({
     title: 'What a catalyst does',
     aria: 'Hydrogen peroxide molecules move at random in water. Without a catalyst, two of them rarely react to give two water molecules and one oxygen molecule. A real catalase molecule arrives: hydrogen peroxide molecules enter it in twos, and water and oxygen leave it, many times a second. At the end no hydrogen peroxide is left, and the catalase molecule is still there, unchanged.',
-    key: [['h2o2', 'hydrogen peroxide'], ['water', 'water'], ['oxygen', 'oxygen'], ['catSurf', 'catalase, an enzyme', [1, 2, 3]]],
+    key: [['h2o2', 'hydrogen peroxide (H₂O₂)'], ['water', 'water (H₂O)'], ['oxygen', 'oxygen (O₂)'], ['catSurf', 'catalase', [1, 2, 3]]],
     M: [0, 5.5, 13, 17.5, 21],
     notes: [['True sizes: catalase is about 10 nm across, a hydrogen peroxide molecule about 0.3 nm. In step 3 the box shows one reaction 3.5 times larger.']],
     /* IB lines: step 2 C1.1.1 (SL and HL), step 3 C1.1.10 (SL and HL) */
     steps: [
-      { t: 0, still: 5.2, h: 'Without a catalyst', p: [['ig', 'Hydrogen peroxide breaks down to **water** and **oxygen**, but very slowly.', 'card'], ['bey', 'Cells make **hydrogen peroxide** in their metabolism. It is **toxic**, so cells must remove it quickly.']] },
-      { t: 5.5, still: 12.8, h: 'With a catalyst', p: [['ig', 'With **catalase**, an enzyme made by living cells, the same reaction happens much faster: its **rate** increases.', 'card'], ['ib', '**Faster reactions** let a cell make what it needs, and remove what is harmful, as fast as it must: this is the **benefit of enzymes** in cells.']] },
+      { t: 0, still: 5.2, h: 'Without a catalyst', p: [['ig', 'Hydrogen peroxide (H₂O₂) breaks down to **water** (H₂O) and **oxygen** (O₂), but very slowly.', 'card'], ['bey', 'Cells make **hydrogen peroxide** in their metabolism. It is **toxic**, so cells must remove it quickly.']] },
+      { t: 5.5, still: 12.8, h: 'With a catalyst', p: [['ig', 'With **catalase**, an enzyme made by living cells, the same reaction happens much faster: its **rate** increases.', 'card'], ['ib', '**Faster reactions** let a cell make what it needs, and remove what is harmful, as fast as it needs to: this is the **benefit of enzymes** in cells.']] },
       { t: 13, still: 17.2, h: 'One reaction', p: [['ig', 'Two hydrogen peroxide molecules enter catalase. Two water molecules and one oxygen molecule leave it.'], ['ib', 'Energy is needed to break bonds in the substrate: the **activation energy**. Energy is released when the bonds of the products form. An enzyme lowers the activation energy, so the reaction happens faster.'], ['bey', 'One catalase molecule breaks down about **40 million** hydrogen peroxide molecules every second: one of the fastest of all enzymes.']] },
       { t: 17.5, still: 21, h: 'Not changed', p: [['ig', 'At the end, the catalase molecule is still there, unchanged. It can be used again.', 'card']] }
     ],
@@ -341,7 +341,7 @@
           var it = [], items = lab.items || [], B = lab.box;
           var hp = items.filter(function (q) { return q.kind === 'h2o2' && q.i === 23 && q.a > .5; })[0];
           if (hp && t < 13) it.push({ id: 'hp', text: 'hydrogen peroxide', x: hp.x, y: hp.y - 5, side: 'T' });
-          if (t >= 6.2 && lab.cat) it.push({ id: 'cat', text: t >= 17.5 ? 'catalase, unchanged' : 'catalase', x: lab.cat[0] + 20, y: lab.cat[1] - 100, side: 'T' });
+          if (t >= 6.2 && lab.cat) it.push({ id: 'cat', text: t >= 17.5 ? 'catalase, unchanged' : 'catalase, an enzyme', x: lab.cat[0] + 20, y: lab.cat[1] - 100, side: 'T' });
           if (t >= 3.2 && t < 5.5) {   /* the pair that reacted alone: its own water and oxygen, where they are drawn */
             var w0 = items.filter(function (q) { return q.pi === 0 && q.kind === 'water'; })[0], o0 = items.filter(function (q) { return q.pi === 0 && q.kind === 'oxygen'; })[0];
             if (w0) it.push({ id: 'w0', text: 'water', x: w0.x, y: w0.y - 4, side: 'T' });
@@ -901,10 +901,10 @@
             /* the names under the marks in three rows, so no two ever touch (Daniel, 28 Nov 2026: they overlapped); a thin line
                joins each name to its mark */
             ticks.forEach(function (q, k) {
-              var x = X(q[1]), row = 10 + (k % 3) * 16, last = k === ticks.length - 1;
+              var x = X(q[1]), row = 10 + (k % 3) * 16;
               c.strokeStyle = '#C9D6E4'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x, y + 6); c.stroke();
               if (row > 10) { c.strokeStyle = 'rgba(201,214,228,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + 7); c.lineTo(x, y + row - 1); c.stroke(); }
-              c.fillStyle = '#9FB3C6'; c.font = '500 12px Inter, system-ui, sans-serif'; c.textAlign = last ? 'right' : 'center'; c.textBaseline = 'top'; c.fillText(q[0], last ? x + 8 : x, y + row);
+              c.fillStyle = '#9FB3C6'; c.font = '500 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(q[0], x, y + row);
             });
             var withE = X(Math.log10(.018)), without = X(Math.log10(78e6 * 3.156e7));
             var g1 = seg(t, 14.6, 16), g2 = seg(t, 16.4, 19.6);
@@ -1100,6 +1100,7 @@
     aria: 'The chain of a real amylase molecule, folded, with the amino acids of its active site close together. Heated, it shakes more. Above the optimum the folded chain loosens and the amino acids of the active site move apart: the active site has lost its shape. Cooled, it stays loose, and a starch molecule that meets it cannot bind.',
     key: [['amyBeads', 'amylase: its chain of amino acids'], ['siteBeads', 'the amino acids of its active site'], ['glcRing', 'a glucose unit (in starch)', [0, 3]]],
     M: [0, 4.5, 9, 15.5, 20],
+    more: ['ib', 'See which bonds break: heat an enzyme yourself in the simulation. The bonds that hold its shape are IB Higher Level (B1.2.9).', 'https://nlcsbiology.com/protein-enzyme-sim/?open=amylase', 'Protein & Enzyme Sim'],
     notes: [['The folded chain is measured (PDB 1SMD); the loosened chain is drawn by the computer: a denatured chain has no one shape.']],
     steps: [
       { t: 0, still: 4.3, h: 'Folded', p: [['ig', 'The chain of amino acids is folded into the enzyme’s 3D shape. The amino acids of the active site lie close together, and starch fits the active site.']] },
@@ -1200,6 +1201,7 @@
     aria: 'A model of an active site, cut through, with charged groups on its wall that match the charges of the substrate. At the optimum pH the substrate fits. Further from the optimum pH some charges change, the shape of the active site changes and the substrate fits less well. Far from it the active site loses its shape: the enzyme is denatured. Pepsin works best at about pH 2 in the stomach, salivary amylase at about pH 6.8 in the mouth and trypsin at about pH 8 in the small intestine.',
     key: [['chargeNeg', 'a negative charge', [0, 1, 2]], ['chargePos', 'a positive charge', [0, 1, 2]], ['hion', 'a hydrogen ion (H⁺)', [1, 2]]],
     M: [0, 5.5, 11.5, 17, 23],
+    more: ['ib', 'See which bonds break: change the pH yourself in the simulation. The bonds that hold an enzyme’s shape are IB Higher Level (B1.2.9).', 'https://nlcsbiology.com/protein-enzyme-sim/?open=amylase', 'Protein & Enzyme Sim'],
     notes: [['A model: a cut through an active site, with its charges, not a real enzyme.']],
     /* IB lines: step 2 B1.2.9 (HL); step 3 C1.1.8 and B1.2.5 (SL and HL) */
     steps: [
@@ -1336,14 +1338,20 @@
     }
   }));
 
-  /* ======================================================================= The first catalysts? (beyond the syllabus, a pop-up)
+  /* ======================================================================= How might life have begun? The first catalysts (beyond the syllabus, a pop-up)
      Daniel, 28 Nov 2026: a story, with an animation, of the alkaline hydrothermal vent hypothesis: metal minerals in the walls
      of the vents' pores as the first catalysts, their products held in the pores, enzymes later; "all anchored in real research".
-     The Life on Earth Hub tells the whole story of the first cell; this film stays on catalysts. Sources (the i): Altair et al.,
-     JACS 2025 (CO2 + H2 to formate and acetate on Fe-S and Fe-Ni-S minerals, vent gradients, no enzymes); Understanding Evolution,
-     UC Berkeley (the hypothesis; white smokers; a honeycomb of pores); Nick Lane, The Vital Question (2015). Scales: step 1 the
-     photograph; steps 2 and 4 a cut through a chimney's wall (pores a fraction of a millimetre); step 3 zooms about 100,000
-     times, its atoms at their true sizes; step 5's enzyme is drawn. */
+     The Life on Earth Hub tells the whole story of the first cell; this film stays on catalysts. 29 Nov 2026: "You jump from having
+     more molecules colliding to then came enzymes, missing some steps": the stages of Nick Lane's laboratory (Harrison et al.,
+     Annu Rev Ecol Evol Syst 2023, Figures 2 and 6), each with what a laboratory has shown and what it has not. Sources (the i): Altair
+     et al., JACS 2025 (CO2 + H2 to formate and acetate on Fe-S and Fe-Ni-S minerals, no enzymes); Barge et al., PNAS 2019 (alanine
+     on iron oxyhydroxide); McCollom et al. 1999 (lipids at 175 °C); Jordan et al. 2019 (bags from 6 fatty acids and 6 alcohols, 70 °C,
+     salt, pH 7–13) and 2021 (Fe-S clusters with cysteine); Zhu & Szostak 2009 (growth and division); Nunes Palmeira et al., PLOS
+     Biology 2026 (a model: growth before information); Gianni et al., Science 2026 (QT45); Moody et al. 2024 (LUCA, 4.2 Ga);
+     Understanding Evolution, UC Berkeley; Nick Lane, The Vital Question (2015). NEVER cite Purvis et al. 2024 (long fatty acids at
+     90 °C): retracted 7 Aug 2025, its peaks were misidentified. Scales: step 1 the photograph; steps 2, 4 and 9 a cut through a
+     chimney's wall (pores a fraction of a millimetre); step 3 zooms about 100,000 times, its atoms at their true sizes; the
+     molecules, protocells, enzyme and cells of steps 5 to 9 are drawn, not to scale. */
   var VENT_IMG = null;
   function ventImg() {
     if (!VENT_IMG && global.Image) { VENT_IMG = new Image(); VENT_IMG.onload = function () { global.dispatchEvent(new Event('resize')); }; VENT_IMG.src = 'assets/photos/lost-city-900.jpg'; }   /* drawn again once it arrives */
@@ -1377,7 +1385,12 @@
     }
     if (fill > 0) PORES.forEach(function (p, j) {   /* the new molecules collect in the pores */
       var n = Math.round(fill * (10 + j % 4)), R2 = rng(40 + j);
-      for (var m = 0; m < n; m++) { var a = R2() * TAU, r = Math.sqrt(R2()) * .8; c.fillStyle = '#FFC95C'; c.beginPath(); c.arc(p[0] + Math.cos(a) * r * p[2] + 1.5 * Math.sin(T * 2 + m), p[1] + Math.sin(a) * r * p[3], 2.4, 0, TAU); c.fill(); }
+      for (var m = 0; m < n; m++) { var a = R2() * TAU, r = Math.sqrt(R2()) * .8; var px = p[0] + Math.cos(a) * r * p[2] + 1.5 * Math.sin(T * 2 + m), py = p[1] + Math.sin(a) * r * p[3];
+        /* some react again, to larger molecules: amino acids and fatty acids */
+        if (fill > .7 && m % 5 === 1) D.ball(c, px, py, 3.6, m % 2 ? ['#CFE4FF', '#6FA8EC', '#2E62A8'] : ['#FFD0E6', '#F472B6', '#A82F72']);
+        else if (fill > .7 && m % 5 === 3) fattyAcid(c, px, py, a + m, 10, 2.8);
+        else { c.fillStyle = '#FFC95C'; c.beginPath(); c.arc(px, py, 2.4, 0, TAU); c.fill(); }
+      }
     });
   }
   function lattice(c, x0, y0, cols, rows, sp, a) {   /* a mineral of iron, nickel and sulfur, cut through: its atoms in rows */
@@ -1400,21 +1413,158 @@
     c.globalAlpha = 1;
     pr.slice().sort(function (p, q) { return p.z - q.z; }).forEach(function (p) { atom(c, p.el, p.x, p.y, a); });
   }
+  /* --- the steps between the pores and the first cells: a fatty acid (a head and one tail), a membrane of two layers of them, a protocell --- */
+  var LIP = { head: ['#FFE9C4', '#E9B66D', '#A87533'], tail: 'rgba(247,231,196,.7)' };   /* the Membrane Lab's colours */
+  function fattyAcid(c, x, y, ang, len, r) {   /* its head at x, y; its tail towards ang */
+    var ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, w = len * .1;
+    c.strokeStyle = LIP.tail; c.lineWidth = Math.max(1.2, r * .42); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x + ux * r * .6, y + uy * r * .6);
+    c.bezierCurveTo(x + ux * len * .4 + nx * w * 2, y + uy * len * .4 + ny * w * 2, x + ux * len * .7 - nx * w * 2, y + uy * len * .7 - ny * w * 2, x + ux * len, y + uy * len); c.stroke();
+    D.ball(c, x, y, r, LIP.head);
+  }
+  function circlePts(cx, cy, R) { var P = []; for (var i = 0; i < 160; i++) { var a = i / 160 * TAU; P.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); } return P; }
+  /* a closed line that narrows at its middle as a dividing cell does (a Cassini oval): e from 0, a circle, to 1, two lobes that touch */
+  function ovalPts(cx, cy, R, e) {
+    var P = [], a = R * 1.2533 * e, b = R * (1 + .2533 * e * e);
+    for (var i = 0; i < 160; i++) { var th = i / 160 * TAU, s2 = Math.sin(2 * th), r = Math.sqrt(Math.max(1, a * a * Math.cos(2 * th) + Math.sqrt(Math.max(0, b * b * b * b - a * a * a * a * s2 * s2)))); P.push([cx + r * Math.cos(th), cy + r * Math.sin(th)]); }
+    return P;
+  }
+  /* the fatty acids of a membrane along a closed line: two layers, heads to the water, tails inside */
+  function lipidsOf(P, th, gap) {
+    var out = [];
+    [1, -1].forEach(function (side) {
+      var Q = P.map(function (p, i) {
+        var u = P[(i + 1) % P.length], v = P[(i + P.length - 1) % P.length], dx = u[0] - v[0], dy = u[1] - v[1], n = Math.hypot(dx, dy) || 1;
+        return { x: p[0] + side * th * dy / n, y: p[1] - side * th * dx / n, ang: Math.atan2(side * dx / n, -side * dy / n) };
+      }), L0 = 0, seg2 = Q.map(function (q, i) { var w = Q[(i + 1) % Q.length], d = Math.hypot(w.x - q.x, w.y - q.y); L0 += d; return d; });
+      var N = Math.max(8, Math.round(L0 / gap)), step = L0 / N, k = 0, acc = 0;
+      for (var j = 0; j < N; j++) {
+        var want = j * step; while (acc + seg2[k] < want && k < Q.length - 1) { acc += seg2[k]; k += 1; }
+        var fr = seg2[k] ? (want - acc) / seg2[k] : 0, q0 = Q[k], q1 = Q[(k + 1) % Q.length];
+        out.push({ x: lerp(q0.x, q1.x, fr), y: lerp(q0.y, q1.y, fr), ang: q0.ang });
+      }
+    });
+    return out;
+  }
+  function membraneOf(c, P, th, gap, r) { lipidsOf(P, th, gap).forEach(function (q) { fattyAcid(c, q.x, q.y, q.ang, th * .92, r); }); }
+  function poreIn(c, zoom) {   /* inside one pore: the mineral rock at the edge, the warm water within */
+    c.fillStyle = '#5E5A52'; c.fillRect(0, 0, 560, 400);
+    var R = rng(23); for (var i = 0; i < 150; i++) { c.fillStyle = ['#8C7A3C', '#6F6A60', '#A08C4A'][i % 3]; c.beginPath(); c.arc(R() * 560, R() * 400, 2 + R() * 2.4, 0, TAU); c.fill(); }
+    var g = c.createRadialGradient(280, 190, 40, 280, 200, 320); g.addColorStop(0, '#16385C'); g.addColorStop(1, '#0E2238'); c.fillStyle = g;
+    c.beginPath(); c.ellipse(280, 200, 268 * zoom, 190 * zoom, 0, 0, TAU); c.fill();
+  }
+  function cluster(c, x, y) {   /* four iron and four sulfur atoms, at alternate corners of a cube, seen small, held by four amino acids */
+    [[-13, -7, '#6FA8EC'], [15, -13, '#F472B6'], [14, 8, '#6FA8EC'], [-9, 11, '#F472B6']].forEach(function (a) { D.ball(c, x + a[0], y + a[1], 4.4, a[2] === '#6FA8EC' ? ['#CFE4FF', '#6FA8EC', '#2E62A8'] : ['#FFD0E6', '#F472B6', '#A82F72']); });
+    [[-4, -4, 'Fe'], [4, -4, 'S'], [-4, 4, 'S'], [4, 4, 'Fe'], [-1, -7, 'S'], [7, -7, 'Fe'], [7, 1, 'S'], [-1, 1, 'Fe']].forEach(function (a) { D.ball(c, x + a[0], y + a[1], 4.2, ATOM[a[2]][0]); });
+  }
+  var FREE = [86, 120];   /* the free fatty acid that step 5 names */
+  var MEMB = lipidsOf(circlePts(320, 200, 84), 18, 11), RM = rng(77);
+  var LSTART = MEMB.map(function () { var a = RM() * TAU, r = Math.sqrt(RM()); return { x: 280 + Math.cos(a) * r * 232, y: 200 + Math.sin(a) * r * 158, ang: RM() * TAU, w: RM(), ph: RM() * TAU }; });
+  var STRAY = [[FREE[0], FREE[1], 1.2], [470, 120, 2.2], [490, 262, .4], [150, 250, 3.4], [428, 330, 5.2], [196, 70, 4.1]];
+  var DOTS = []; for (var dk = 0; dk < 34; dk++) { var da = RM() * TAU, dr = Math.sqrt(RM()); DOTS.push([280 + Math.cos(da) * dr * 240, 200 + Math.sin(da) * dr * 165, RM() * TAU]); }
+  for (dk = 0; dk < 9; dk++) DOTS.push([320 + Math.cos(dk * 2.4) * 8 * Math.sqrt(dk) * 2.2, 200 + Math.sin(dk * 2.4) * 8 * Math.sqrt(dk) * 2.2, dk]);
+  var RNA = ['G', 'A', 'C', 'U', 'G', 'C', 'A', 'U'], PAIR = { G: 'C', C: 'G', A: 'U', U: 'A' }, BASE = { A: '#4C8FE8', U: '#EF5B5B', G: '#34C281', C: '#FBCB2E' };
+  function baseBox(c, x, y, b, a) {
+    c.globalAlpha = a; c.fillStyle = BASE[b]; D.rr(c, x - 10, y - 10, 20, 20, 5); c.fill();
+    c.fillStyle = b === 'C' ? '#1A1A1A' : '#FFFFFF'; c.font = '700 13px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b, x, y + .5); c.globalAlpha = 1;
+  }
+  function backbone(c, x0, x1, y, a) { if (x1 - x0 < 2) return; c.globalAlpha = a; c.strokeStyle = '#C9D6E4'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); c.globalAlpha = 1; }
+  function protoSteps(c, t, T, lab) {
+    /* step 5: in one pore, fatty acids arrange themselves in a membrane, which closes */
+    if (t >= 28 && t < 38) onLayer(c, seg(t, 28, 29), function (q) {
+      poreIn(q, 1);
+      DOTS.forEach(function (d, i) { q.fillStyle = '#FFC95C'; q.beginPath(); q.arc(d[0] + 4 * Math.sin(T * .9 + d[2]), d[1] + 4 * Math.cos(T * .8 + d[2] + i), 2.6, 0, TAU); q.fill(); });
+      STRAY.forEach(function (l, i) { fattyAcid(q, l[0] + (i ? 5 * Math.sin(T * .5 + i) : 0), l[1] + (i ? 5 * Math.cos(T * .6 + i) : 0), l[2] + .3 * Math.sin(T * .6 + i), 19, 4.6); });
+      MEMB.forEach(function (m, i) {
+        var s0 = LSTART[i], u = ease(seg(t, 29.8 + s0.w * 2.6, 32.2 + s0.w * 2.8)), dx = 6 * (1 - u) * Math.sin(T * .7 + s0.ph), dy = 6 * (1 - u) * Math.cos(T * .6 + s0.ph);
+        var d = ((m.ang - s0.ang) % TAU + TAU * 1.5) % TAU - Math.PI;
+        fattyAcid(q, lerp(s0.x, m.x, u) + dx + u * .8 * Math.sin(T * 1.4 + s0.ph), lerp(s0.y, m.y, u) + dy + u * .8 * Math.cos(T * 1.3 + s0.ph), s0.ang + d * u + .2 * (1 - u) * Math.sin(T + s0.ph), 17, 4.6);
+      });
+      /* one fatty acid, larger: which end mixes with water */
+      q.fillStyle = 'rgba(12,26,42,.94)'; q.strokeStyle = 'rgba(255,233,179,.75)'; q.lineWidth = 1.5; D.rr(q, 16, 292, 178, 92, 10); q.fill(); q.stroke();
+      fattyAcid(q, 48, 330, 0, 118, 13);
+      q.fillStyle = '#EAF2F8'; q.font = '600 12px Inter, system-ui, sans-serif'; q.textBaseline = 'middle'; q.textAlign = 'left';
+      q.fillText('mixes', 30, 356); q.fillText('with water', 30, 371); q.fillText('does not mix', 102, 356); q.fillText('with water', 102, 371);
+    });
+    /* step 6: the protocell grows and divides; its clusters of iron and sulfur atoms go to both new protocells */
+    if (t >= 37 && t < 47) onLayer(c, seg(t, 37, 38), function (q) {
+      poreIn(q, 1.04);
+      var gr = ease(seg(t, 38.2, 41.6)), e = ease(seg(t, 41.8, 43.9)), sp2 = ease(seg(t, 43.9, 45.4)), R = lerp(64, 86, gr), cx = 280, cy = 200, two = t >= 43.9;
+      var sh = two ? lerp(.95, 1.24, sp2) * R : 0, r2 = R * .7071;
+      var at = [[-.5, -.22], [.5, -.16], [-.44, .34], [.46, .36]].map(function (p) { var sgn = p[0] < 0 ? -1 : 1, x0 = p[0] * R, x1 = sgn * .95 * R + (Math.abs(p[0]) - .48) * R, x = lerp(x0, x1, e) + (two ? sgn * (sh - .95 * R) : 0); return [cx + x + 2 * Math.sin(T + p[1] * 9), cy + p[1] * R * lerp(1, .8, e) + 2 * Math.cos(T * .9 + p[0] * 9)]; });
+      if (two) { membraneOf(q, circlePts(cx - sh, cy, r2), 11, 8.6, 3.5); membraneOf(q, circlePts(cx + sh, cy, r2), 11, 8.6, 3.5); }
+      else membraneOf(q, ovalPts(cx, cy, R, e), 11, 8.6, 3.5);
+      /* the molecules inside */
+      for (var m = 0; m < 14; m++) { var sg = m % 2 ? 1 : -1, ma = m * 2.4, mr = 6 + (m % 5) * 6; q.fillStyle = '#FFC95C'; q.beginPath(); q.arc(cx + sg * (two ? sh : lerp(.2, .95, e) * R) + Math.cos(ma + T * .2) * mr, cy + Math.sin(ma + T * .2) * mr, 2.4, 0, TAU); q.fill(); }
+      at.forEach(function (p) { cluster(q, p[0], p[1]); });
+      /* new fatty acids, made near a cluster, join the membrane: it grows */
+      for (var k = 0; k < 12; k++) {
+        var t0 = 38.1 + k * .28, u = seg(t, t0, t0 + 1.1); if (u <= 0 || u >= 1) continue;
+        var p0 = at[k % 4], an = Math.atan2(p0[1] - cy, p0[0] - cx) + ((k * 1.7) % 1 - .5) * 1.1, ex = cx + Math.cos(an) * (R - 8), ey = cy + Math.sin(an) * (R - 8), v = ease(u);
+        fattyAcid(q, lerp(p0[0], ex, v), lerp(p0[1], ey, v), an, 10, 3.5);
+      }
+      lab.pc = two ? [cx - sh, cy - r2 - 10] : [cx - R * lerp(.1, .95, e), cy - R * lerp(1, .72, e) - 8]; lab.cl = at[2];
+    });
+    /* step 7: inside one protocell, an RNA strand is copied by base pairing; amino acids join in a short protein */
+    if (t >= 46 && t < 57.2) onLayer(c, seg(t, 46, 47), function (q) {
+      poreIn(q, 1.5);
+      membraneOf(q, circlePts(280, 200, 158), 15, 11, 4.4);
+      var x0 = 196, dx = 24, y = 156, ap = ease(seg(t, 51.8, 53)), py = lerp(y + 25, y + 72, ap);
+      backbone(q, x0 - 8, x0 + 7 * dx + 8, y - 14, 1);
+      RNA.forEach(function (b, i) { baseBox(q, x0 + i * dx, y, b, 1); });
+      var n = 0;
+      RNA.forEach(function (b, i) {
+        var t0 = 47.4 + i * .46, u = ease(seg(t, t0, t0 + .8));
+        var sx = x0 + i * dx + ((i * 37) % 60) - 30, sy = 262 + ((i * 53) % 34);
+        if (u < 1) baseBox(q, lerp(sx, x0 + i * dx, u) + (1 - u) * 3 * Math.sin(T + i), lerp(sy, y + 25, u) + (1 - u) * 3 * Math.cos(T + i), PAIR[b], 1);
+        else { n = i + 1; baseBox(q, x0 + i * dx, py, PAIR[b], 1); }
+        if (u >= 1 && ap === 0) { q.strokeStyle = 'rgba(214,240,255,.9)'; q.lineWidth = 1.6; q.setLineDash([2.5, 2.5]); q.beginPath(); q.moveTo(x0 + i * dx, y + 10); q.lineTo(x0 + i * dx, y + 15); q.stroke(); q.setLineDash([]); }
+      });
+      if (n) { backbone(q, x0 - 8, x0 + (n - 1) * dx + 8, py + 14, 1); lab.ps = [x0 + 10, py + 14]; }
+      var COLS = [['#CFE4FF', '#6FA8EC', '#2E62A8'], ['#FFE9A8', '#FBBF24', '#A97908'], ['#FFD0E6', '#F472B6', '#A82F72']];
+      for (var k = 0; k < 6; k++) {
+        var ua = ease(seg(t, 53 + k * .25, 53.9 + k * .25)), ax = lerp(196 + ((k * 61) % 170), 262 + k * 17, ua), ay = lerp(276 - ((k * 29) % 34), 288 + 4 * Math.sin(k * 1.4), ua);
+        if (k && ua >= 1) { q.strokeStyle = 'rgba(234,242,248,.8)'; q.lineWidth = 2.4; q.beginPath(); q.moveTo(ax - 17, 288 + 4 * Math.sin((k - 1) * 1.4)); q.lineTo(ax, ay); q.stroke(); }
+      }
+      for (k = 0; k < 6; k++) {
+        ua = ease(seg(t, 53 + k * .25, 53.9 + k * .25)); ax = lerp(196 + ((k * 61) % 170), 262 + k * 17, ua); ay = lerp(276 - ((k * 29) % 34), 288 + 4 * Math.sin(k * 1.4), ua);
+        D.ball(q, ax, ay, 8, COLS[k % 3]);
+      }
+      cluster(q, 178, 274);
+    });
+  }
+  function firstCells(c, t, T, lab) {   /* cells rise out of the pores into the ocean: drawn much larger than true */
+    [[110, 0, -30], [285, .9, 34], [452, 1.8, -46], [285, 3, -44], [110, 3.8, 44]].forEach(function (k, i) {
+      var u = ease(seg(t, 64.6 + k[1], 67.6 + k[1])); if (u <= 0) return;
+      var x = k[0] + k[2] * Math.max(0, u - .5) * 2 + 3 * Math.sin(T * .8 + i), y = lerp(150, 56 + (i % 3) * 14, u) + 2 * Math.cos(T * .7 + i), an = Math.PI / 2 * (1 - u) + .2 * Math.sin(T * .5 + i);
+      c.save(); c.translate(x, y); c.rotate(an);
+      c.fillStyle = '#1D5A73'; c.strokeStyle = '#E9B66D'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, 21, 12, 0, 0, TAU); c.fill(); c.stroke();
+      c.strokeStyle = '#FFE9C4'; c.lineWidth = 1; c.beginPath(); c.ellipse(0, 0, 18.4, 9.6, 0, 0, TAU); c.stroke();
+      c.strokeStyle = '#C9D6E4'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, 1); c.bezierCurveTo(-5, -7, -1, 7, 3, 0); c.bezierCurveTo(6, -5, 8, 5, 10, 0); c.stroke();
+      [[-4, 5], [5, -5], [12, 2]].forEach(function (p) { c.fillStyle = '#E2A242'; c.beginPath(); c.arc(p[0], p[1], 2.1, 0, TAU); c.fill(); });
+      c.restore();
+      if (i === 1) lab.fc = [x, y - 10];
+    });
+  }
   L.add('ventfilm', Film({
-    title: 'The first catalysts? A hypothesis',
-    aria: 'The Lost City vents on the floor of the Atlantic Ocean. Then a vent of 4 billion years ago, in section: rock full of tiny pores, warm alkaline water rising through them, the cold, slightly acidic ocean outside. Zoomed in: hydrogen and carbon dioxide meet on the surface of a mineral of iron, nickel and sulfur and react faster, making a small carbon molecule. The new molecules collect in the pores. Much later, enzymes do this work; some still hold clusters of iron and sulfur atoms like the minerals. It is a hypothesis.',
-    key: [['h2', 'hydrogen', [2]], ['co2', 'carbon dioxide', [2]], ['formate', 'formate, a small molecule that contains carbon', [2]], ['feAtom', 'iron', [2, 4]], ['niAtom', 'nickel', [2]], ['sAtom', 'sulfur', [2, 4]]],
-    M: [0, 6, 13, 21, 27, 34],
-    notes: [['Photograph: Lost City, Ifremer, ROV Victor 6000, 2005, CC BY 4.0; its chimneys today are carbonate rock. Steps 2 to 5 show a vent of about 4 billion years ago, as the hypothesis describes it. Not to scale: the pores are a fraction of a millimetre across; step 3 zooms in about 100,000 times, its atoms at their true sizes; the enzyme in step 5 is drawn. Sources: Altair et al., Journal of the American Chemical Society, 2025; Understanding Evolution, UC Berkeley; Nick Lane, The Vital Question, 2015.']],
+    title: 'How might life have begun? The first catalysts',
+    aria: 'The Lost City vents on the floor of the Atlantic Ocean. Then a vent of more than 4 billion years ago, in section: rock full of tiny pores, warm alkaline water rising through them, the cold, slightly acidic ocean outside. Zoomed in on the floor of one pore: hydrogen and carbon dioxide meet on the surface of a mineral of iron, nickel and sulfur and react faster, making formate. The new molecules collect in the pores and form larger molecules. In a pore, fatty acids arrange themselves in two layers, a membrane around a tiny bag, a protocell. Clusters of iron and sulfur atoms, held by amino acids inside, may help to make more fatty acids: the protocell grows and divides into two. Inside a protocell a partner strand forms on an RNA strand by base pairing, and amino acids join in a short protein. Then an enzyme, with a cluster like the minerals of the vent. Last, the first cells leave the vent. It is a hypothesis.',
+    key: [['h2', 'hydrogen (H₂)', [2]], ['co2', 'carbon dioxide (CO₂)', [2]], ['feAtom', 'iron', [2, 5, 6, 7]], ['formate', 'formate (contains carbon)', [2]], ['niAtom', 'nickel', [2, 7]], ['sAtom', 'sulfur', [2, 5, 6, 7]], ['molDot', 'small molecules that contain carbon', [3, 4, 5, 8]], ['amino', 'amino acids', [3, 5, 6, 8]], ['fattyA', 'fatty acid', [3, 4, 5, 6, 8]]],
+    M: [0, 6, 13, 21, 28, 37, 46, 56, 64, 72],
+    notes: [['Photograph: Lost City, Ifremer, ROV Victor 6000, 2005, CC BY 4.0; its chimneys today are carbonate rock. Steps 2 to 9 show a vent of more than 4 billion years ago, as the hypothesis describes it. Not to scale: the pores are a fraction of a millimetre across; step 3 is magnified about 100,000 times, its atoms at their true sizes; the orange dots are the warm water; the molecules, protocells, enzyme and cells of steps 5 to 9 are drawn, and a real membrane has many thousands of molecules. Sources: Altair et al., Journal of the American Chemical Society, 2025; Barge et al., PNAS, 2019; McCollom et al., Origins of Life, 1999; Jordan et al., Nature Ecology & Evolution, 2019, and Nature Communications, 2021; Zhu and Szostak, Journal of the American Chemical Society, 2009; Harrison et al., Annual Review of Ecology, Evolution, and Systematics, 2023; Nunes Palmeira et al., PLOS Biology, 2026; Gianni et al., Science, 2026; Moody et al., Nature Ecology & Evolution, 2024; Understanding Evolution, UC Berkeley; Nick Lane, The Vital Question, 2015.']],
     steps: [
-      { t: 0, still: 5.8, h: 'A vent today', p: [['bey', '**Lost City**: white chimneys about 800 metres deep in the Atlantic Ocean. Warm water flows out of the sea floor through them. Some scientists think life began at vents like these, about 4 billion years ago.']] },
-      { t: 6, still: 12.8, h: '4 billion years ago', p: [['bey', 'Now go back about 4 billion years. This is a section through a chimney wall of that time: rock full of tiny holes, or **pores**, with minerals of the metals **iron and nickel**, with sulfur. Warm, alkaline water, rich in hydrogen gas, rises through the pores. The ocean outside is cold, slightly acidic and rich in carbon dioxide.']] },
-      { t: 13, still: 20.8, h: 'Metal minerals as catalysts', p: [['bey', 'On the surface of these minerals, hydrogen and carbon dioxide react faster: the minerals are **catalysts**, not made by living things. Small molecules that contain carbon form.'], ['bey', 'In 2025 a laboratory did this with these minerals, and **no enzymes**, in a model of a vent.']] },
-      { t: 21, still: 26.8, h: 'Held in the pores', p: [['bey', 'The new molecules stay in the pores and collect there. More molecules in a small space **collide more often**, so they may react again and make larger molecules.']] },
-      { t: 27, still: 34, h: 'Then came enzymes', p: [['bey', 'Much later, living cells made enzymes, **biological catalysts**, which catalyse the same reactions much faster. Some enzymes today hold a tiny cluster of iron and sulfur atoms at their active site, similar to the minerals of the vent.'], ['bey', 'This is a **hypothesis**, not a fact: scientists are still testing it, and warm pools on land are another idea with evidence.']] }
+      { t: 0, still: 5.8, h: 'A vent today', p: [['bey', '**Lost City**: white chimneys about 800 metres deep in the Atlantic Ocean. Warm water flows out of the sea floor through them. Some scientists think life began at vents like these, more than 4 billion years ago.']] },
+      { t: 6, still: 12.8, h: 'More than 4 billion years ago', p: [['bey', 'This is a section through a chimney wall of that time: rock full of tiny holes, or **pores**, with minerals that contain **iron, nickel** and sulfur. Warm, alkaline water, rich in hydrogen gas, rises through the pores. The ocean outside is cold, slightly acidic and rich in carbon dioxide.']] },
+      { t: 13, still: 20.8, h: 'Metal minerals as catalysts', p: [['bey', 'Vent water and ocean water are close together here, so both gases reach the minerals; the difference in pH may help them to react. On the surface of the minerals they react faster: the minerals are **catalysts**, not made by living things. Small molecules that contain carbon form.'], ['bey', '**In the laboratory (2025):** this reaction happened on these minerals, with **no enzymes**, in a model of a vent.']] },
+      { t: 21, still: 27.8, h: 'Larger molecules', p: [['bey', 'The new molecules may collect in the pores. In a small space they **collide more often**, so they may react again and form larger molecules: **amino acids** (the parts of proteins) and **fatty acids** (parts of fats).'], ['bey', '**In the laboratory:** an amino acid formed from two smaller molecules on an iron mineral, in warm, alkaline water (2019). Fatty acids formed at 175 °C, in steel vessels (1999); how they could form at a vent is not known yet.']] },
+      { t: 28, still: 36.8, h: 'The first membranes', p: [['bey', 'One end of a fatty acid mixes with water; its long tail does not. In water, fatty acids can arrange themselves in **two layers**, tails inside: a **membrane** around a tiny bag of water and other molecules. This is a **protocell**, like a cell but not alive.'], ['bey', '**In the laboratory (2019):** a mixture of fatty acids and similar molecules formed these bags at 70 °C in salty, alkaline water, as in a vent.']] },
+      { t: 37, still: 45.8, h: 'Growth before genes', p: [['bey', 'Inside, amino acids may have held iron and sulfur atoms in tiny **clusters**: perhaps new catalysts. If these helped to make more fatty acids, the protocell **grew** and **divided**. Each new protocell had some of the clusters: a kind of inheritance, with **no genes**.'], ['bey', '**In the laboratory:** these clusters form with an amino acid (2021), but that they make fatty acids has not been shown. Bags of fatty acids, given more fatty acids, grew and divided (2009). In a computer model (2026), growth had to come before genes.']] },
+      { t: 46, still: 55.8, h: 'RNA and the first genes', p: [['bey', 'Other small molecules may have joined in chains of **RNA**, a molecule similar to DNA. Its parts, called **bases**, pair: one strand is the pattern for a partner strand, and the partner is the pattern for a **copy**. RNA may have helped amino acids to join in short **proteins**. Protocells with useful RNA would grow faster and divide more often: **natural selection** could act on these first **genes**.'], ['bey', '**In the laboratory (2026):** an RNA of 45 bases, in ice and very slowly, made its partner strand and, in a separate reaction, a copy of itself. RNA chains that form inside a protocell have not been shown yet.']] },
+      { t: 56, still: 64, h: 'The first enzymes', p: [['bey', 'Short proteins can hold these clusters too. Some may have been better catalysts than the minerals: the first **enzymes**, or **biological catalysts**. Some enzymes today hold a tiny cluster of iron and sulfur atoms at their active site, similar to the minerals of the vent.']] },
+      { t: 64, still: 72, h: 'The first cells', p: [['bey', 'With genes, enzymes and a membrane, **cells** could make what they needed, and they could leave the vent. All living things today are descended from cells that lived about **4.2 billion years ago** (an estimate, 2024), which were probably not the very first cells.'], ['bey', 'This is a **hypothesis**, not a fact: scientists are still testing each step, and warm pools on land are another idea with evidence.']] }
     ],
     make: function () {
-      var W = 560, H = 400, lab = {}, ZX = 321, ZY = 162, CX = 382, CY = 212, CR = 138;
+      var W = 560, H = 400, lab = {}, ZX = 110, ZY = 194, ZR = 9, CX = 382, CY = 212, CR = 138;
       return scene(W, H, {
         draw: function (c, t, amb) {
           var T = t + amb; lab = {};
@@ -1433,18 +1583,21 @@
             c.restore();
           }
           /* steps 2 to 4: the wall; in step 4 the new molecules collect in its pores */
-          if (t >= 7.2 && t < 27.6) wall(c, T, t < 21 ? 0 : ease(seg(t, 22, 26.4)));
+          if (t >= 7.2 && t < 29) wall(c, T, t < 21 ? 0 : ease(seg(t, 22, 26.4)));
           if (t >= 6 && t < 13) lab.wall = true;
-          /* step 3: zoom into one pore's wall: the molecules at their true sizes */
+          /* step 3: zoom in on the FLOOR of one pore (Daniel, 29 Nov 2026: a zoom at a pore's side opened on a floor), so the small circle
+             and the large one show the same thing: water above, mineral below. The molecules are at their true sizes */
+          var mk = seg(t, 12.2, 12.8) * (1 - seg(t, 21, 22));
+          if (mk > 0) { c.strokeStyle = 'rgba(255,233,179,' + mk + ')'; c.lineWidth = 2; c.beginPath(); c.arc(ZX, ZY, ZR, 0, TAU); c.stroke(); }
           var zo = seg(t, 13, 14.4) * (1 - seg(t, 21, 22));
           if (zo > 0 && t < 22) {
-            var r = lerp(6, CR, ease(zo)), cx = lerp(ZX, CX, ease(zo)), cy = lerp(ZY, CY, ease(zo));
+            var r = lerp(ZR, CR, ease(zo)), cx = lerp(ZX, CX, ease(zo)), cy = lerp(ZY, CY, ease(zo));
             c.strokeStyle = 'rgba(255,233,179,.7)'; c.lineWidth = 1.5;
-            c.beginPath(); c.moveTo(ZX, ZY); c.lineTo(cx - r * .7, cy - r * .7); c.moveTo(ZX, ZY); c.lineTo(cx - r * .7, cy + r * .7); c.stroke();
+            c.beginPath(); c.moveTo(ZX + 2, ZY - ZR); c.lineTo(cx - r * .42, cy - r * .9); c.moveTo(ZX + 2, ZY + ZR); c.lineTo(cx - r * .42, cy + r * .9); c.stroke();
             c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.clip();
             c.fillStyle = '#123050'; c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
             var base = cy + r * .36, k = r / CR;
-            lattice(c, cx - r - 10, base, 16, 4, 21 * k, 1);
+            lattice(c, cx - r - 10, base, 16, 7, 21 * k, 1);   /* to the circle's edge: the floor is rock all the way */
             if (zo > .98) {
               /* pair A comes down, meets the surface and reacts; pair B arrives as the step ends */
               var ua = ease(seg(t, 14.6, 16.4)), react = t >= 17.4, ub = ease(seg(t, 18.2, 20.4));
@@ -1454,21 +1607,22 @@
                 lab.h2 = [lerp(cx - 90, cx - 18, ua), lerp(cy - 100, base - 22, ua)]; lab.co2 = [lerp(cx + 80, cx + 16, ua), lerp(cy - 110, base - 24, ua)];
                 if (t > 16.6) { c.strokeStyle = 'rgba(255,233,179,' + (.5 + .5 * Math.sin(T * 9)) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(cx, base - 22, 30, 0, TAU); c.stroke(); }
               } else {
-                var uf = ease(seg(t, 17.4, 20.6)), fx = lerp(cx, cx - 40, uf), fy = lerp(base - 24, cy - 80, uf);
+                var uf = ease(seg(t, 17.4, 20.6)), fx = lerp(cx, cx - 88, uf), fy = lerp(base - 24, cy - 34, uf);
                 mol(c, 'formate', fx, fy, .2 * T, 1); lab.f = [fx, fy];
-                mol(c, 'h2', lerp(cx - 120, cx - 40, ub), lerp(cy - 110, cy - 40, ub), T * .6, ub > 0 ? 1 : 0);
+                mol(c, 'h2', lerp(cx - 70, cx - 22, ub), lerp(cy - 118, cy - 40, ub), T * .6, ub > 0 ? 1 : 0);
                 mol(c, 'co2', lerp(cx + 110, cx + 50, ub), lerp(cy - 120, cy - 50, ub), .3 + T * .3, ub > 0 ? 1 : 0);
-                if (ub > 0) { lab.h2 = [lerp(cx - 120, cx - 40, ub), lerp(cy - 110, cy - 40, ub)]; lab.co2 = [lerp(cx + 110, cx + 50, ub), lerp(cy - 120, cy - 50, ub)]; }
+                if (ub > 0) { lab.h2 = [lerp(cx - 70, cx - 22, ub), lerp(cy - 118, cy - 40, ub)]; lab.co2 = [lerp(cx + 110, cx + 50, ub), lerp(cy - 120, cy - 50, ub)]; }
               }
               lab.min = [cx + 30, base + 10];
             }
             c.restore();
             c.strokeStyle = 'rgba(255,233,179,.85)'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
-            if (zo > .98) { c.fillStyle = '#EAF2F8'; c.font = '600 13px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('the circle: zoomed in about 100,000 times', 14, 14); }   /* clear of every name's line */
+            if (zo > .98) { c.fillStyle = '#EAF2F8'; c.font = '600 13px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('the circle: the floor of a pore,', 14, 14); c.fillText('magnified about 100,000 times', 14, 31); }   /* clear of every name's line */
           }
-          if (t >= 21 && t < 27) lab.pores = true;
-          /* step 5: a mineral of the vent, and a drawn enzyme with the same kind of cluster at its active site */
-          var en = seg(t, 27, 28.2);
+          if (t >= 21 && t < 28) lab.pores = true;
+          protoSteps(c, t, T, lab);
+          /* step 8: a mineral of the vent, and a drawn enzyme with the same kind of cluster at its active site */
+          var en = t < 65 ? seg(t, 56, 57.2) : 0;
           if (en > 0) {
             c.globalAlpha = en; c.fillStyle = '#101C28'; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
             lattice(c, 50, 190, 7, 5, 22, en);
@@ -1479,28 +1633,49 @@
             c.bezierCurveTo(540, 150, 545, 260, 500, 310); c.bezierCurveTo(460, 345, 360, 340, 330, 300); c.closePath(); c.fill(); c.stroke();
             c.globalAlpha = 1;
             feCube(c, 430, 172, en);
-            c.strokeStyle = 'rgba(255,233,179,' + (.8 * seg(t, 29, 30)) + ')'; c.lineWidth = 1.6; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(150, 200); c.quadraticCurveTo(290, 110, 408, 168); c.stroke(); c.setLineDash([]);
+            c.strokeStyle = 'rgba(255,233,179,' + (.8 * seg(t, 58, 59)) + ')'; c.lineWidth = 1.6; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(150, 200); c.quadraticCurveTo(290, 110, 408, 168); c.stroke(); c.setLineDash([]);
             lab.five = true;
           }
+          /* step 9: the first cells leave the vent */
+          if (t >= 64) onLayer(c, seg(t, 64, 65), function (q) { wall(q, T, 1); firstCells(q, t, T, lab); });
         },
         labels: function (t) {
           var it = [];
           if (t >= 6 && t < 13 && lab.wall) {
             it.push({ id: 'ocean', text: 'cold ocean: carbon dioxide', x: 470, y: 60, side: 'T' });
-            it.push({ id: 'pore', text: 'a pore', x: 285, y: 160, side: 'T' });
-            it.push({ id: 'rock', text: 'rock with metal minerals', x: 150, y: 120, side: 'T' });
+            it.push({ id: 'pore', text: 'a pore', x: 110, y: 172, side: 'T' });   /* the pore that step 3 zooms into */
+            it.push({ id: 'rock', text: 'rock with metal minerals', x: 244, y: 122, side: 'T' });
             it.push({ id: 'warm', text: 'warm alkaline water: hydrogen gas', x: 300, y: 350, side: 'B' });
           }
           if (t >= 14.4 && t < 21) {
+            if (lab.f) it.push({ id: 'f', text: 'formate', x: lab.f[0], y: lab.f[1] - 10, side: 'T' });
             if (lab.h2) it.push({ id: 'h2', text: 'hydrogen', x: lab.h2[0], y: lab.h2[1] - 8, side: 'T' });
             if (lab.co2) it.push({ id: 'co2', text: 'carbon dioxide', x: lab.co2[0], y: lab.co2[1] - 10, side: 'T' });
             if (lab.min) it.push({ id: 'min', text: 'mineral: a catalyst', x: lab.min[0], y: lab.min[1], side: 'B' });
           }
-          if (t >= 21 && t < 27 && lab.pores) it.push({ id: 'col', text: 'new molecules collect in the pores', x: 200, y: 232, side: 'B' });
-          if (t >= 27 && lab.five) {
-            it.push({ id: 'm5', text: 'a mineral of the vent', x: 120, y: 290, side: 'B' });
+          if (t >= 21 && t < 28 && lab.pores) it.push({ id: 'col', text: 'new molecules collect in the pores', x: 200, y: 232, side: 'B' });
+          if (t >= 56 && t < 64 && lab.five) {
+            it.push({ id: 'm5', text: 'a mineral of the vent', x: 120, y: 268, side: 'B' });
             it.push({ id: 'e5', text: 'an enzyme (drawn)', x: 500, y: 300, side: 'B' });
             it.push({ id: 'c5', text: 'iron and sulfur atoms, in both', x: 430, y: 150, side: 'T' });
+          }
+          if (t >= 28 && t < 37) {
+            it.push({ id: 'fa', text: 'a fatty acid', x: FREE[0], y: FREE[1] - 4, side: 'T' });
+            if (t >= 35.2) { it.push({ id: 'mem', text: 'membrane: two layers', x: 366, y: 112, side: 'T' }); it.push({ id: 'pc', text: 'protocell', x: 320, y: 200, side: 'B' }); }
+          }
+          if (t >= 37 && t < 46 && lab.pc) {
+            it.push({ id: 'pc', text: 'protocell', x: lab.pc[0], y: lab.pc[1], side: 'T' });
+            it.push({ id: 'cl', text: 'cluster of iron and sulfur atoms', x: lab.cl[0], y: lab.cl[1], side: 'B' });
+          }
+          if (t >= 46 && t < 56) {
+            it.push({ id: 'rna', text: 'RNA', x: 196, y: 146, side: 'T' });
+            if (t >= 48.5) it.push({ id: 'ps', text: 'its partner strand', x: lab.ps ? lab.ps[0] : 208, y: lab.ps ? lab.ps[1] : 182, side: 'B' });
+            if (t >= 54.6) it.push({ id: 'sp', text: 'a short protein', x: 322, y: 292, side: 'B' });
+            it.push({ id: 'pm', text: 'membrane of a protocell', x: 372, y: 84, side: 'T' });
+          }
+          if (t >= 64) {
+            it.push({ id: 'fc', text: 'the first cells', x: lab.fc ? lab.fc[0] : 300, y: lab.fc ? lab.fc[1] : 60, side: 'T' });
+            it.push({ id: 'v9', text: 'rock of the vent', x: 330, y: 280, side: 'B' });
           }
           return it;
         }

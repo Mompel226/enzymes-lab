@@ -594,14 +594,16 @@
     var wrap = document.createElement('div'); wrap.className = 'vpop__open';
     if (global.EnzDraw && global.EnzDraw.ventImg) global.EnzDraw.ventImg();   /* the photograph loads before the window opens */
     var b = document.createElement('button'); b.type = 'button'; b.className = 'vpop__btn';
-    b.innerHTML = '<span aria-hidden="true">\u25B6</span> Open the story: the first catalysts';
+    /* a picture to press, not a line of words (Daniel, 29 Nov 2026: "make sure that the students click … make it interesting") */
+    b.innerHTML = '<span class="vpop__play" aria-hidden="true">\u25B6</span><span class="vpop__w"><span class="vpop__t">How might life have begun?</span><span class="vpop__s">No cells and no enzymes yet: only rock, metals and warm water. Open the story.</span></span>';
     wrap.appendChild(b);
+    wrap.insertAdjacentHTML('beforeend', '<p class="vpop__cr">Photograph: the Lost City vents, Atlantic Ocean. Ifremer, ROV Victor 6000, 2005, CC BY 4.0.</p>');
     b.addEventListener('click', function () {
-      var d = document.createElement('dialog'); d.className = 'vpop'; d.setAttribute('aria-label', 'The first catalysts? A hypothesis');
-      d.innerHTML = '<div class="vpop__bar"><p class="vpop__h">The first catalysts? <span>A hypothesis, beyond the syllabus</span></p><button type="button" class="vpop__x" aria-label="Close the story">\u2715</button></div>';
-      var film = global.Widgets.widget({ type: 'ventfilm', title: 'The first catalysts? A hypothesis' }, {});
+      var d = document.createElement('dialog'); d.className = 'vpop'; d.setAttribute('aria-label', 'How might life have begun? The first catalysts: a hypothesis');
+      d.innerHTML = '<div class="vpop__bar"><p class="vpop__h">How might life have begun? <span>The first catalysts: a hypothesis, beyond the syllabus</span></p><button type="button" class="vpop__x" aria-label="Close the story">\u2715</button></div>';
+      var film = global.Widgets.widget({ type: 'ventfilm', title: 'How might life have begun? The first catalysts' }, {});
       d.appendChild(film);
-      d.insertAdjacentHTML('beforeend', '<p class="vpop__src">Read more: <a href="https://evolution.berkeley.edu/the-origin-of-life/the-hydrothermal-vent-hypothesis/" target="_blank" rel="noopener">The hydrothermal vent hypothesis, UC Berkeley \u2197</a> \u00b7 <a href="https://nlcsbiology.com/life-on-earth-hub/#story-1" target="_blank" rel="noopener">the story of the first cell, Life on Earth Hub \u2197</a> \u00b7 Nick Lane, <i>The Vital Question</i> (2015)</p>');
+      d.insertAdjacentHTML('beforeend', '<p class="vpop__src">Read more: <a href="https://evolution.berkeley.edu/the-origin-of-life/the-hydrothermal-vent-hypothesis/" target="_blank" rel="noopener">the vent hypothesis, UC Berkeley \u2197</a> \u00b7 <a href="https://nlcsbiology.com/life-on-earth-hub/#story-1" target="_blank" rel="noopener">the evidence for and against, Life on Earth Hub \u2197</a> \u00b7 <a href="https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3003544" target="_blank" rel="noopener">Nick Lane\u2019s laboratory, 2026 \u2197</a> \u00b7 his book <i>The Vital Question</i> (2015)</p>');
       document.body.appendChild(d);
       function shut() { if (d.open) d.close(); }
       d.querySelector('.vpop__x').addEventListener('click', shut);

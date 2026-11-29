@@ -199,6 +199,7 @@
     nitrate: '<circle fill="#FF7468" cx="14" cy="3.3" r="2.9"/><circle fill="#FF7468" cx="9.8" cy="9.8" r="2.9"/><circle fill="#FF7468" cx="18.2" cy="9.8" r="2.9"/><circle fill="#6FA5FF" cx="14" cy="7.3" r="2.6"/>',
     mg: '<circle fill="#7EDB6B" cx="14" cy="7" r="3.6"/>',
     ion: '<circle fill="#7EDB6B" cx="14" cy="7" r="3.6"/>',
+    fattyA: '<circle fill="#E9B66D" cx="6" cy="7" r="4.2"/><path stroke="#F7E7C4" stroke-width="1.7" fill="none" stroke-linecap="round" d="M10 7C14 4.4 18 9.6 25 7"/>',
     lipid: '<circle fill="#E9B66D" cx="6" cy="7" r="4.2"/><path stroke="#F7E7C4" stroke-width="1.4" fill="none" d="M9.5 5.3C14 4 18 6.6 25 5.4M9.5 8.7C14 10.2 18 7.6 25 9.3"/>',
     carrier: '<path fill="#37D3B0" d="M4 7C4 3.2 9 1.5 14 1.5S24 3.2 24 7c-3.5-.9-6.5-1.1-10-1.1S7.5 6.1 4 7z"/><path fill="#22A98D" d="M4 7c0 3.8 5 5.5 10 5.5S24 10.8 24 7c-3.5.9-6.5 1.1-10 1.1S7.5 7.9 4 7z"/>',
     energy: '<circle fill="#FFE680" cx="14" cy="7" r="5"/><circle fill="#FFF7CF" cx="14" cy="7" r="2.3"/>',

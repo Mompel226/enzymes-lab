@@ -145,7 +145,7 @@
       },
       labels: function () { return mode === 'pt' ? [{ id: 'pt', text: 'platinum atoms, unchanged', x: W / 2 + a / 4, y: surf + rad, side: 'B' }] : []; }
     };
-    var KC = 'catalase, an enzyme', KP = 'platinum, a metal', KH = 'hydrogen peroxide', KWt = 'water', KO = 'oxygen';
+    var KC = 'catalase, an enzyme', KP = 'platinum, a metal', KH = 'hydrogen peroxide (H₂O₂)', KWt = 'water (H₂O)', KO = 'oxygen (O₂)';
     var V = MV({ scene: scene, aria: 'Two catalysts that break down hydrogen peroxide. Catalase, a real enzyme, measured by X-ray crystallography: drag to turn it. Platinum, a metal: hydrogen peroxide molecules meet its surface and leave as water and oxygen, and its atoms do not change.',
                  barLabel: 'The catalyst', buttons: [['cat', 'Catalase, an enzyme'], ['pt', 'Platinum, a metal']], bands: 'B', liveNames: true,
                  key: { all: [['catSurf', KC], ['ptAtom', KP], ['h2o2', KH], ['water', KWt], ['oxygen', KO]], sets: [[KC], [KP, KH, KWt, KO]], now: function () { return mode === 'pt' ? [KP, KH, KWt, KO] : [KC]; } },
