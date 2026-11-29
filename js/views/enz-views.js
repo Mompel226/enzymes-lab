@@ -55,6 +55,8 @@
     enable(true);
     return { enable: enable };
   }
+
+
   /* a title for a whole molecule: a heading, never a line to one part */
   function title(c, text, W, e) {
     c.fillStyle = '#EAF2F8'; c.font = '600 15px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, 18, 20 - (e || 0));
@@ -347,9 +349,9 @@
       labels: function () { return []; }
     };
     var V = MV({ scene: scene, aria: 'The pH scale from 1 to 14. Pepsin works best at about pH 2 in the stomach, salivary amylase at about pH 6.8 in the mouth, trypsin at about pH 8 in the small intestine.',
-                 barLabel: 'The enzyme', buttons: [['all', 'All three'], ['pepsin', 'Pepsin'], ['amylase', 'Salivary amylase'], ['trypsin', 'Trypsin']], bands: '',
-                 onButton: function (id) { pick = id === 'all' ? null : id; V.press(id); V.paint(); } });
-    V.press('all');   /* a switch always has one tab chosen: all three at first */
+                 barLabel: 'The enzyme', buttons: [['pepsin', 'Pepsin'], ['amylase', 'Salivary amylase'], ['trypsin', 'Trypsin']], bands: '',
+                 onButton: function (id) { pick = pick === id ? null : id; V.press(pick); V.paint(); } });
+    V.press(null);   /* each enzyme's button is a switch: a screen reader hears "not pressed" before the first press */
     return {
       el: V.el, tight: V.el.querySelector('.memv__fig'), start: function () { V.start(); V.paint(); }, stop: V.stop,
       credit: 'Optimum pH values: pepsin about 2, salivary amylase about 6.8 (as in the Digestion Lab), trypsin about 8.',
