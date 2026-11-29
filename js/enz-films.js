@@ -638,12 +638,40 @@
      Above about 45 °C each enzyme's chain loosens (denatured): its teal amino acids drift apart and nothing binds again, also
      when it is cooled. The speeds are drawn larger than the real change, so that the difference can be seen (said under the i).
      A pure function of (time, temperature schedule): the state is played forward from 0 at 30 steps a second. */
+  var BODY = {};
   function TempSim(seed) {
     var W = 380, H = 400, NE = 4, NS = 16, R = rng(seed), en = [], su = [], made = [], dt = 1 / 30;
     var homes = [[84, 96], [262, 104], [150, 268], [300, 300]];
-    for (var e = 0; e < NE; e++) { var a0 = R() * TAU; en.push({ x: homes[e][0], y: homes[e][1], a: a0, site: siteOffset(a0, 12), ph: R() * TAU, den: 0, busy: 0 }); }
-    function newSub(i) { return { x: 30 + R() * (W - 60), y: 30 + R() * (H - 60), vx: R() - .5, vy: R() - .5, a: R() * TAU, bound: -1, t: 0, gone: false, i: i }; }
+    for (var e = 0; e < NE; e++) { var a0 = R() * TAU; en.push({ x: homes[e][0], y: homes[e][1], a: a0, cs: Math.cos(a0), sn: Math.sin(a0), site: siteOffset(a0, 12), ph: R() * TAU, den: 0, busy: 0 }); }
+    function newSub(i) {
+      var th = R() * TAU, o = { x: 0, y: 0, vx: Math.cos(th), vy: Math.sin(th), a: R() * TAU, spin: (R() - .5) * 1.6, bound: -1, t: 0, gone: false, i: i };
+      /* none starts inside an enzyme, or on another starch molecule */
+      for (var tr = 0; tr < 60; tr++) {
+        o.x = 30 + R() * (W - 60); o.y = 30 + R() * (H - 60);
+        if (en.every(function (q) { return Math.hypot(q.x - o.x, q.y - o.y) > 72; }) && su.every(function (q) { return Math.hypot(q.x - o.x, q.y - o.y) > 24; })) break;
+      }
+      return o;
+    }
     for (var k = 0; k < NS; k++) su.push(newSub(k));
+    /* what a molecule can hit (Daniel, 29 Nov 2026: a molecule that turns where there is nothing to hit is false): the enzyme's own
+       beads, as drawn, and the wall of the window. A starch molecule is three discs along its length; a maltose molecule is one */
+    function body(q) {
+      var key = q.den < .02 ? 0 : Math.min(20, Math.round(q.den * 20)), list = BODY[key];
+      if (!list) { var P = loose(key / 20), S = siteAA(); list = BODY[key] = P ? P.map(function (p0, i0) { var t0 = D.turn(p0, 0, .15, 0); return [t0[0] * 12, t0[1] * 12, !!S[i0]]; }) : []; }
+      return list;
+    }
+    /* the deepest contact of the point (x, y) with the enzyme q: [depth, normal x, normal y] or null */
+    function touch(q, x, y, r) {
+      var dx = x - q.x, dy = y - q.y;
+      if (dx * dx + dy * dy > 112 * 112) return null;
+      var lst = body(q), best = null, bd = r;
+      for (var j = 0; j < lst.length; j++) {
+        var bx = lst[j][0] * q.cs - lst[j][1] * q.sn, by = -(lst[j][0] * q.sn + lst[j][1] * q.cs), ex = dx - bx, ey = dy - by, d = Math.sqrt(ex * ex + ey * ey);
+        if (d < bd) { bd = d; best = [r - d, d ? ex / d : 1, d ? ey / d : 0]; }
+      }
+      return best;
+    }
+    function bounceOff(q, n) { var v = q.vx * n[1] + q.vy * n[2]; if (v < 0) { q.vx -= 2 * v * n[1]; q.vy -= 2 * v * n[2]; } }
     var time = 0, events = [], refused = [];   /* refused: where a denatured enzyme turned a substrate away (no active site to fit) */
     function speed(T) { return .55 + .5 * clamp((T - 5) / 55); }            /* cold 0.55 … 60 °C 1.05 (drawn larger than the real change) */
     function effective(T) { return clamp(.02 + .98 * Math.pow(clamp((T - 5) / 32), 3)); }   /* the share of meetings that are effective: rises to the optimum */
@@ -660,29 +688,43 @@
           q.t += dt;
           if (q.t > 1.2) {                                     /* split: three maltose molecules leave the active site (bound 1.2 s, so it can be seen) */
             var e0 = en[q.bound]; e0.busy = 0; q.gone = true;
-            for (var m = 0; m < 3; m++) made.push({ x: e0.x + e0.site[0], y: e0.y + e0.site[1], vx: Math.cos(m * 2.1 + q.i) , vy: Math.sin(m * 2.1 + q.i), a: R() * TAU });
+            for (var m = 0; m < 3; m++) made.push({ x: e0.x + e0.site[0], y: e0.y + e0.site[1], vx: Math.cos(m * 2.1 + q.i), vy: Math.sin(m * 2.1 + q.i), a: R() * TAU, spin: (R() - .5) * 1.6, age: 0 });
             events.push(time);
           }
           return;
         }
-        var n = Math.hypot(q.vx, q.vy) || 1; q.vx += (R() - .5) * .9; q.vy += (R() - .5) * .9; n = Math.hypot(q.vx, q.vy) || 1;
-        q.x += q.vx / n * sp * dt; q.y += q.vy / n * sp * dt; q.a += (R() - .5) * .2;
+        /* a straight path at one speed, until it hits something: the wall, an enzyme, another starch molecule */
+        var n = Math.hypot(q.vx, q.vy) || 1; q.vx /= n; q.vy /= n;
+        q.x += q.vx * sp * dt; q.y += q.vy * sp * dt; q.a += q.spin * dt;
         if (q.x < 16 || q.x > W - 16) { q.vx = -q.vx; q.x = Math.max(16, Math.min(W - 16, q.x)); }
         if (q.y < 16 || q.y > H - 16) { q.vy = -q.vy; q.y = Math.max(16, Math.min(H - 16, q.y)); }
-        en.forEach(function (e1, ei) {
-          var px = e1.x + e1.site[0], py = e1.y + e1.site[1], d = Math.hypot(q.x - px, q.y - py);
-          if (d < 42 && q.bound < 0) {
-            /* a meeting: effective, or the substrate bounces away */
-            if (!e1.busy && e1.den < .3 && R() < effective(T) * dt * 30 * .6) { q.bound = ei; e1.busy = 1; q.t = 0; q.x = px; q.y = py; }
-            else {
-              if (e1.den >= .6 && !(e1.lastNo > time - 1.6)) { e1.lastNo = time; refused.push({ x: q.x, y: q.y, t: time }); if (refused.length > 40) refused.splice(0, refused.length - 40); }
-              q.vx = (q.x - px) / (d || 1); q.vy = (q.y - py) / (d || 1);
-            }
+        for (var o2 = 0; o2 < su.length; o2++) {
+          var w = su[o2]; if (w === q || w.gone || w.bound >= 0 || w.i < q.i) continue;
+          var hx = w.x - q.x, hy = w.y - q.y, hd = Math.hypot(hx, hy);
+          if (hd < 18 && hd > 0) { var m1 = [0, hx / hd, hy / hd], pu = (18 - hd) / 2; q.x -= m1[1] * pu; q.y -= m1[2] * pu; w.x += m1[1] * pu; w.y += m1[2] * pu; bounceOff(q, [0, -m1[1], -m1[2]]); bounceOff(w, m1); }
+        }
+        for (var ei = 0; ei < en.length && q.bound < 0; ei++) {
+          var e1 = en[ei], hit = null, hx1 = 0, hy1 = 0;
+          for (var pt = -1; pt <= 1; pt++) {
+            var px1 = q.x + Math.cos(q.a) * 9 * pt, py1 = q.y + Math.sin(q.a) * 9 * pt, tc = touch(e1, px1, py1, 7.5);
+            if (tc && (!hit || tc[0] > hit[0])) { hit = tc; hx1 = px1; hy1 = py1; }
           }
-        });
+          if (!hit) continue;
+          var sx = e1.x + e1.site[0], sy = e1.y + e1.site[1];
+          /* a meeting at the active site (the place near its teal amino acids): effective, or the substrate bounces off */
+          if (Math.hypot(hx1 - sx, hy1 - sy) < 34 && e1.den < .3 && !e1.busy && R() < Math.min(1, effective(T) * 1.0)) { q.bound = ei; e1.busy = 1; q.t = 0; q.x = sx; q.y = sy; break; }
+          if (e1.den >= .6 && Math.hypot(hx1 - sx, hy1 - sy) < 50 && !(e1.lastNo > time - 1.6)) { e1.lastNo = time; refused.push({ x: hx1, y: hy1, t: time }); if (refused.length > 40) refused.splice(0, refused.length - 40); }
+          q.x += hit[1] * hit[0]; q.y += hit[2] * hit[0]; bounceOff(q, hit);
+        }
       });
-      made.forEach(function (q) { q.vx += (R() - .5) * .9; q.vy += (R() - .5) * .9; var n = Math.hypot(q.vx, q.vy) || 1; q.x += q.vx / n * sp * 1.3 * dt; q.y += q.vy / n * sp * 1.3 * dt;
-        if (q.x < 10 || q.x > W - 10) q.vx = -q.vx; if (q.y < 10 || q.y > H - 10) q.vy = -q.vy; });
+      made.forEach(function (q) {
+        q.age += dt;
+        q.x += q.vx * sp * 1.3 * dt; q.y += q.vy * sp * 1.3 * dt; q.a += q.spin * dt;
+        if (q.x < 10 || q.x > W - 10) { q.vx = -q.vx; q.x = Math.max(10, Math.min(W - 10, q.x)); }
+        if (q.y < 10 || q.y > H - 10) { q.vy = -q.vy; q.y = Math.max(10, Math.min(H - 10, q.y)); }
+        /* a product leaves the active site it was made in (1.2 s), and then bounces off what it meets */
+        if (q.age > 1.2) en.forEach(function (e2) { var t2 = touch(e2, q.x, q.y, 6); if (t2) { q.x += t2[1] * t2[0]; q.y += t2[2] * t2[0]; bounceOff(q, t2); } });
+      });
     }
     return {
       W: W, H: H, en: en, su: su, made: made, refused: refused, step: step, time: function () { return time; },
@@ -769,6 +811,9 @@
           /* a red cross, for a moment, where a denatured enzyme turned a starch molecule away: it no longer fits */
           var now = sim.time();
           EnzDraw.cut.marks(c, sim.refused.filter(function (q) { return now - q.t < .9; }).map(function (q) { return [q.x, q.y]; }), 1);
+          /* the window of water ends here: a molecule that comes to it meets a drawn wall, and the instruments stand beyond it */
+          c.fillStyle = 'rgba(10,22,34,.5)'; c.fillRect(381, -60, W - 381 + 60, H + 120);
+          c.strokeStyle = 'rgba(201,214,228,.75)'; c.lineWidth = 2; c.beginPath(); c.moveTo(381, -60); c.lineTo(381, H + 60); c.stroke();
           var den = sim.en.every(function (q) { return q.den > .9; });
           sketch(c, 408, 30, 132, 92, T, den);
           thermometer(c, 422, 186, 150, T);

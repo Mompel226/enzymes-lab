@@ -93,16 +93,26 @@
   Views.add('catv', function (spec, ctx) {
     var W = 560, H = 400, yaw = .5, pitch = .25, s = 30, mode = 'cat', amb = 0;
     var PS = 62, R = D.rng(5), surf = 292, a = .277 * PS, rad = .139 * PS, mols = [], prods = [];
-    function fresh(top) { return { x: 30 + R() * (W - 60), y: top ? 24 : 40 + R() * 200, vx: R() - .5, vy: R() - .5, ang: R() * 6.3, stuck: -1 }; }
+    function fresh(top) { var th = R() * 6.3; return { x: 30 + R() * (W - 60), y: top ? 24 : 40 + R() * 200, vx: Math.cos(th), vy: Math.sin(th), ang: R() * 6.3, spin: (R() - .5) * 1.4, stuck: -1 }; }
     for (var i = 0; i < 9; i++) mols.push(fresh(false));
     function tickPt(dt) {
       var sp = 46, stuck = [];
       mols.forEach(function (m) {
         if (m.stuck >= 0) { m.stuck += dt; stuck.push(m); return; }
-        m.vx += (R() - .5) * .8; m.vy += (R() - .5) * .8 + .05; var n = Math.hypot(m.vx, m.vy) || 1;
-        m.x += m.vx / n * sp * dt; m.y += m.vy / n * sp * dt; m.ang += (R() - .5) * .2;
+        /* a straight path at one speed, until it hits the edge, another molecule or the platinum (29 Nov 2026: no turn with nothing there) */
+        var n = Math.hypot(m.vx, m.vy) || 1; m.vx /= n; m.vy /= n;
+        m.x += m.vx * sp * dt; m.y += m.vy * sp * dt; m.ang += m.spin * dt;
         if (m.x < 16 || m.x > W - 16) { m.vx = -m.vx; m.x = Math.max(16, Math.min(W - 16, m.x)); }
         if (m.y < 18) { m.vy = Math.abs(m.vy); m.y = 18; }
+        mols.forEach(function (o) {
+          if (o === m || o.stuck >= 0) return;
+          var ox = o.x - m.x, oy = o.y - m.y, od = Math.hypot(ox, oy);
+          if (od >= 26 || !od) return;
+          var nx1 = ox / od, ny1 = oy / od, pd = (26 - od) / 2, va = m.vx * nx1 + m.vy * ny1, vb = o.vx * nx1 + o.vy * ny1;
+          m.x -= nx1 * pd; m.y -= ny1 * pd; o.x += nx1 * pd; o.y += ny1 * pd;
+          if (va > 0) { m.vx -= 2 * va * nx1; m.vy -= 2 * va * ny1; }
+          if (vb < 0) { o.vx -= 2 * vb * nx1; o.vy -= 2 * vb * ny1; }
+        });
         if (m.y > surf - 14) { m.y = surf - 12; m.stuck = 0; }   /* it meets the platinum and stays on its surface */
       });
       /* two on the surface react: two water molecules and one oxygen molecule leave; the platinum is as it was */
