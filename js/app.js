@@ -203,6 +203,11 @@
     /* which tab is open, for a picture that must change on Practise (a picture's names hide there when they would
        answer a question), 25 Oct 2026 */
     document.documentElement.setAttribute('data-lab-tab', tab);
+    /* what this station's picture keeps (practise.show) and hides (practise.hide) on Practise, where its words would answer a question (30 Nov 2026) */
+    var prac = (st && st.practise) || {};
+    document.documentElement.setAttribute('data-prac-show', prac.show || '');
+    document.documentElement.setAttribute('data-prac-hide', prac.hide || '');
+    document.dispatchEvent(new CustomEvent('lab:tab'));   /* a picture that draws its words repaints them, or leaves them out */
     var host = document.getElementById('panelInner'), sc = stationScore(current);
     parkSim();                                      /* out of the panel before it is emptied */
     if (window.CircLearn && CircLearn.dropPlateHold) CircLearn.dropPlateHold();   /* a part pressed on the old panel lets go */
@@ -370,7 +375,7 @@
     if (btn && !onBench) {
       btn.hidden = false;
       btn.textContent = open ? '▲ Back to the picture'
-        : (sims.length > 1 ? '⚗ Try the ' + sims.length + ' simulations' : '⚗ ' + simName(sims[0]));
+        : (sims.length > 1 ? '⚗ Try the ' + sims.length + ' simulations' : tab === 'do' ? '⚗ Try the simulation' : '⚗ ' + simName(sims[0]));   /* on Practise its name could answer a question (30 Nov 2026) */
       btn.setAttribute('aria-label', open ? 'Show the picture again' : 'Open it beside the questions and try it while you answer');
       btn.setAttribute('aria-pressed', open ? 'true' : 'false');
     }
@@ -1850,7 +1855,9 @@
     var stale = reconcile();
     if (stale) console.info('Enzymes Lab: ' + stale + ' station record(s) reset — the questions there have changed since they were answered.');
 
-    if (window.Plate) window.Plate.init({ onPick: openGroup });
+    /* on Practise a press on the picture changes the picture and nothing else: it must never take the reader away from the
+       question (30 Nov 2026: in four labs it opened the card on Learn, and the question was gone) */
+    if (window.Plate) window.Plate.init({ onPick: function () { if (tab === 'do') { if (window.Plate) window.Plate.focus(arguments[0]); return; } return openGroup.apply(null, arguments); } });
     document.getElementById('btnSubmit').addEventListener('click', openSaveDialog);
     wireTermClicks(document.getElementById('panel'));
     wireGoto(document.getElementById('panel'));

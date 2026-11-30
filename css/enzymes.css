@@ -224,15 +224,15 @@ svg .lb__lead,svg .lb__halo{vector-effect:non-scaling-stroke}
   .platecol.is-folded{height:auto}
   .platecol.is-folded .viewhost,.platecol.is-folded .said{display:none}
   /* the town, the defences and the photographs are working pictures: they scroll with the page at full width */
-  .platecol[data-kind="figure"],.platecol[data-kind="atomsv"],.platecol[data-kind="carbv"],.platecol[data-kind="fatv"],.platecol[data-kind="protv"],.platecol[data-kind="dnav"],.platecol[data-kind="sugarv"],.platecol[data-kind="threev"],.platecol[data-kind="benchv"]{position:relative;height:auto;box-shadow:none}
+  .platecol[data-kind="figure"],.platecol[data-kind="catv"],.platecol[data-kind="lifev"],.platecol[data-kind="sitev"],.platecol[data-kind="specv"],.platecol[data-kind="tempv"],.platecol[data-kind="phv"]{position:relative;height:auto;box-shadow:none}
   .platecol .memv{padding-bottom:4px}
 
 }
 /* the working pictures on a phone, upright or on its side: the column is as tall as the picture, its counters and its key, so nothing is cut or pushed under the buttons */
 @media (max-width:1000px){
   .stage{grid-template-rows:max-content minmax(0,1fr)}
-  .platecol[data-kind="figure"],.platecol[data-kind="atomsv"],.platecol[data-kind="carbv"],.platecol[data-kind="fatv"],.platecol[data-kind="protv"],.platecol[data-kind="dnav"],.platecol[data-kind="sugarv"],.platecol[data-kind="threev"],.platecol[data-kind="benchv"]{height:auto}
-  .platecol[data-kind="figure"] > .viewhost,.platecol[data-kind="atomsv"] > .viewhost,.platecol[data-kind="carbv"] > .viewhost,.platecol[data-kind="fatv"] > .viewhost,.platecol[data-kind="protv"] > .viewhost,.platecol[data-kind="dnav"] > .viewhost,.platecol[data-kind="sugarv"] > .viewhost,.platecol[data-kind="threev"] > .viewhost,.platecol[data-kind="benchv"] > .viewhost,.platecol[data-kind="figure"] .memv,.platecol[data-kind="atomsv"] .memv,.platecol[data-kind="carbv"] .memv,.platecol[data-kind="fatv"] .memv,.platecol[data-kind="protv"] .memv,.platecol[data-kind="dnav"] .memv,.platecol[data-kind="sugarv"] .memv,.platecol[data-kind="threev"] .memv,.platecol[data-kind="benchv"] .memv .memv .memv{flex:none}
+  .platecol[data-kind="figure"],.platecol[data-kind="catv"],.platecol[data-kind="lifev"],.platecol[data-kind="sitev"],.platecol[data-kind="specv"],.platecol[data-kind="tempv"],.platecol[data-kind="phv"]{height:auto}
+  .platecol[data-kind="figure"] > .viewhost,.platecol[data-kind="catv"] > .viewhost,.platecol[data-kind="lifev"] > .viewhost,.platecol[data-kind="sitev"] > .viewhost,.platecol[data-kind="specv"] > .viewhost,.platecol[data-kind="tempv"] > .viewhost,.platecol[data-kind="phv"] > .viewhost,.platecol[data-kind="figure"] .memv,.platecol[data-kind="catv"] .memv,.platecol[data-kind="lifev"] .memv,.platecol[data-kind="sitev"] .memv,.platecol[data-kind="specv"] .memv,.platecol[data-kind="tempv"] .memv,.platecol[data-kind="phv"] .memv{flex:none}
 }
 
 /* "Check yourself": a yellow highlighter under red-brown words, the same in both versions (a highlighter does not
@@ -629,3 +629,26 @@ p,li,dd,figcaption{text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){.eag__g{transition:none}.eag__g.is-now .eag__draw{animation:none}}
 .eag__say{margin:6px 0 4px;font-size:14px;line-height:1.5;min-height:4.5em}
 
+/* ---------- Practise: the page never prints the answer beside the question (Daniel, 30 Nov 2026: "Fix everything") ----------
+   The picture and its buttons stay beside the questions; the names on it and its caption are hidden, as in the Cells Lab
+   (25 Oct 2026), unless the station says it needs them (practise.show in stations.master.js: names, cap). practise.hide names
+   what else would answer this station's questions: read (the readings), key, bar (the buttons). Hidden, never removed: the picture measures its
+   names, and they must be in their places when Learn opens again. app.js writes the two attributes (paintPanel). */
+html[data-lab-tab="do"] .st-sub{display:none}
+html[data-lab-tab="do"]:not([data-prac-show~="names"]) .viewcol #viewHost .lb,
+html[data-lab-tab="do"]:not([data-prac-show~="names"]) .viewcol #viewHost .pinkey{visibility:hidden}
+html[data-lab-tab="do"]:not([data-prac-show~="cap"]) .viewcol .said .said__name{display:none}
+html[data-lab-tab="do"][data-prac-hide~="read"] .viewcol #viewHost .memv__read{visibility:hidden}
+html[data-lab-tab="do"][data-prac-hide~="key"] .viewcol #viewHost .figkey,
+html[data-lab-tab="do"][data-prac-hide~="bar"] .viewcol #viewHost .vbar{visibility:hidden}
+/* on a phone the picture stays above the questions on Practise: a strip that scrolls inside itself, so its buttons and its
+   readings can be reached; "Hide the picture" folds it, as on Learn */
+@media (max-width:1000px) and (min-height:561px){
+  html[data-lab-tab="do"] .platecol[data-kind]:not(.is-folded){position:sticky;top:0;z-index:4;display:block;height:min(42vh,380px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 2px 10px var(--c176)}
+  html[data-lab-tab="do"] .platecol[data-kind]:not(.is-folded) > .platecol__tools{position:sticky;top:0;background:var(--col-bg);flex-wrap:wrap;row-gap:4px}
+  html[data-lab-tab="do"] .platecol[data-kind]:not(.is-folded) > .viewhost{height:auto;flex:none}
+  html[data-lab-tab="do"] .platecol[data-kind]:not(.is-folded) .memv{height:auto;flex:none}
+}
+/* a graph in a question (js/engine-ext.js, qgraph) */
+.qgraph svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto}
+.qgraph text{font-family:var(--font)}

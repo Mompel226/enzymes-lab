@@ -7,7 +7,7 @@
 [![Open the lab](https://img.shields.io/badge/▶_Open_the_lab-0969DA?style=for-the-badge&logoColor=white)](https://nlcsbiology.com/enzymes-lab/)
 
 ![7 stations](https://img.shields.io/badge/7-stations-0F6B57)
-![48 questions](https://img.shields.io/badge/48-questions-8A5A0E)
+![52 questions](https://img.shields.io/badge/52-questions-8A5A0E)
 ![Marks itself](https://img.shields.io/badge/questions-mark_themselves-0B6A8C)
 ![No sign-up](https://img.shields.io/badge/students-no_sign--up_needed-6FA287)
 
@@ -28,7 +28,7 @@ the answer.
 |  |  |
 |---|---|
 | 🧭 **7 stations** | catalysts · enzymes in a living organism · the active site · specific enzymes · temperature · pH · your enzyme practical |
-| ✍️ **48 questions** | fill the gaps · multiple choice · put in order · match up · sort into groups |
+| ✍️ **52 questions** | fill the gaps · multiple choice · put in order · match up · sort into groups |
 | 🧬 **Real enzymes** | human salivary amylase, catalase and glucokinase, each built from the measured positions of its atoms: turn them, see the active site, and see starch where a sugar chain really sits |
 | 🎬 **Step by step** | a catalyst at work, an enzyme–substrate complex forming and its products leaving, why only one substrate fits, enzymes at different temperatures and pH values, and a real enzyme losing its shape when it is denatured |
 | 🌡️ **Try it yourself** | choose cold, about 37 °C or hot, and watch the enzyme and substrate molecules |

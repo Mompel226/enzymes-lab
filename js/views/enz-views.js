@@ -349,7 +349,9 @@
       draw: function (c) {
         D.frame(c, 0, 0, W, H, 16, function () {
           D.ground(c, 0, 0, W, H);
-          E.phScale(c, 40, 500, 290, E.ENZ_PH, pick);
+          /* on Practise the three marks are numbered, not named: they are a question (30 Nov 2026) */
+          var prac = document.documentElement.getAttribute('data-lab-tab') === 'do';
+          E.phScale(c, 40, 500, 290, prac ? E.ENZ_PH.map(function (m, i) { return { id: m.id, ph: m.ph, row: m.row, align: 'center', name: String(i + 1), where: '' }; }) : E.ENZ_PH, prac ? null : pick);
           c.fillStyle = '#EAF2F8'; c.font = '600 15px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText('Where each enzyme works best: its optimum pH', W / 2, 30);
           c.fillStyle = '#9FB3C6'; c.font = '500 12px Inter, system-ui, sans-serif';
@@ -362,6 +364,7 @@
                  barLabel: 'The enzyme', buttons: [['pepsin', 'Pepsin'], ['amylase', 'Salivary amylase'], ['trypsin', 'Trypsin']], bands: '',
                  onButton: function (id) { pick = pick === id ? null : id; V.press(pick); V.paint(); } });
     V.press(null);   /* each enzyme's button is a switch: a screen reader hears "not pressed" before the first press */
+    document.addEventListener('lab:tab', function () { V.paint(); });
     return {
       el: V.el, tight: V.el.querySelector('.memv__fig'), start: function () { V.start(); V.paint(); }, stop: V.stop,
       credit: 'Optimum pH values: pepsin about 2, salivary amylase about 6.8 (as in the Digestion Lab), trypsin about 8.',

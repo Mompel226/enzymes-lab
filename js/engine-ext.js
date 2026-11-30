@@ -143,6 +143,57 @@
   E.register('hotspot', hotspot, 'Find it on the picture');
 
   /* ---------- what a question shows beside its prompt ---------- */
+
+  /* ============================= A GRAPH IN A QUESTION ============================= */
+  /* `graph` on any question (30 Nov 2026, the practice-questions audit: pupils read no graph in 442 questions):
+     { kind: 'line' | 'bar' | 'hist', x: { label, min, max, step } or { label, names: [...] }, y: { label, min, max, step },
+       series: [{ name, pts: [[x, y] …], curve: true }], bars: [numbers], fig: 'Figure 1. …', alt: '…' }
+     The ink is the page's own, so it reads in the bright and the dark version. Lines are straight from point to point (ruled,
+     as 0610 asks) unless `curve`; a histogram's bars touch. */
+  function qgraph(g) {
+    var W = 470, left = 78, right = W - 18, top = 16, base = 250, s = '', ink = 'fill:var(--ink)', soft = 'fill:var(--muted)';
+    var DASH = ['', '7 5', '2 5'], MARK = ['circle', 'square', 'cross'];
+    var yv = g.y, xv = g.x, hist = g.kind === 'hist', names = xv.names;
+    function Y(n) { return base - (n - yv.min) * (base - top) / (yv.max - yv.min); }
+    function X(n) { return names ? left + (right - left) * (n + .5) / names.length : left + (n - xv.min) * (right - left) / (xv.max - xv.min); }
+    function num(v) { return String(Math.round(v * 1000) / 1000); }
+    var v, i;
+    for (v = yv.min; v <= yv.max + 1e-9; v += yv.step) {
+      s += '<line x1="' + left + '" x2="' + right + '" y1="' + Y(v) + '" y2="' + Y(v) + '" style="stroke:var(--line);stroke-width:1"/>' +
+           '<text x="' + (left - 8) + '" y="' + (Y(v) + 4.5) + '" text-anchor="end" font-size="13" style="' + soft + '">' + num(v) + '</text>';
+    }
+    if (names) names.forEach(function (n, k) { s += '<text x="' + X(k) + '" y="' + (base + 19) + '" text-anchor="middle" font-size="' + (names.length > 6 ? 11 : 13) + '" style="' + ink + '">' + esc(n) + '</text>'; });
+    else for (v = xv.min; v <= xv.max + 1e-9; v += xv.step) s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + base + '" y2="' + (base + 5) + '" style="stroke:var(--ink);stroke-width:1.4"/><text x="' + X(v) + '" y="' + (base + 19) + '" text-anchor="middle" font-size="13" style="' + soft + '">' + num(v) + '</text>';
+    if (g.bars) {
+      var slot = (right - left) / g.bars.length, w = hist ? slot : slot * .6;
+      g.bars.forEach(function (n, k) { s += '<rect x="' + (left + slot * (k + .5) - w / 2) + '" y="' + Y(n) + '" width="' + w + '" height="' + (base - Y(n)) + '" style="fill:var(--accent-tint);stroke:var(--accent);stroke-width:1.6"/>'; });
+    }
+    (g.series || []).forEach(function (se, k) {
+      var p = se.pts.map(function (q) { return [X(q[0]), Y(q[1])]; }), d = 'M' + p[0][0] + ' ' + p[0][1];
+      for (i = 1; i < p.length; i++) {
+        if (se.curve) { var a0 = p[Math.max(0, i - 2)], a1 = p[i - 1], a2 = p[i], a3 = p[Math.min(p.length - 1, i + 1)];
+          d += 'C' + (a1[0] + (a2[0] - a0[0]) / 6) + ' ' + (a1[1] + (a2[1] - a0[1]) / 6) + ' ' + (a2[0] - (a3[0] - a1[0]) / 6) + ' ' + (a2[1] - (a3[1] - a1[1]) / 6) + ' ' + a2[0] + ' ' + a2[1]; }
+        else d += 'L' + p[i][0] + ' ' + p[i][1];
+      }
+      s += '<path d="' + d + '" fill="none" style="stroke:var(--accent);stroke-width:2.2" stroke-dasharray="' + DASH[k % 3] + '"/>';
+      if (!se.plain) p.forEach(function (q) {
+        s += MARK[k % 3] === 'circle' ? '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3.6" style="fill:var(--accent)"/>'
+           : MARK[k % 3] === 'square' ? '<rect x="' + (q[0] - 3.4) + '" y="' + (q[1] - 3.4) + '" width="6.8" height="6.8" style="fill:var(--accent)"/>'
+           : '<path d="M' + (q[0] - 4) + ' ' + (q[1] - 4) + 'l8 8m0-8l-8 8" style="stroke:var(--accent);stroke-width:2"/>';
+      });
+      if (se.name) { var at = se.at || se.pts[se.pts.length - 1]; s += '<text x="' + (X(at[0]) + (se.dx || 0)) + '" y="' + (Y(at[1]) + (se.dy == null ? -10 : se.dy)) + '" text-anchor="' + (se.anchor || 'end') + '" font-size="14" font-weight="700" style="' + ink + ';paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">' + esc(se.name) + '</text>'; }
+    });
+    s += '<path d="M' + left + ' ' + top + 'V' + base + 'H' + right + '" fill="none" style="stroke:var(--ink);stroke-width:1.6"/>' +
+         '<text x="' + ((left + right) / 2) + '" y="' + (base + 42) + '" text-anchor="middle" font-size="14" font-weight="600" style="' + ink + '">' + esc(xv.label) + '</text>' +
+         '<text transform="translate(18 ' + ((top + base) / 2) + ') rotate(-90)" text-anchor="middle" font-size="14" font-weight="600" style="' + ink + '">' +
+           String(yv.label).split('|').map(function (t, k, l) { return '<tspan x="0" dy="' + (k ? 17 : l.length > 1 ? -2 : 5) + '">' + esc(t) + '</tspan>'; }).join('') + '</text>';
+    var lines = [], cur = '';
+    String(g.fig || '').split(' ').forEach(function (wd) { if ((cur + ' ' + wd).length > 62) { lines.push(cur); cur = wd; } else cur = cur ? cur + ' ' + wd : wd; });
+    if (cur) lines.push(cur);
+    s += lines.map(function (t, k) { return '<text x="10" y="' + (base + 70 + k * 18) + '" font-size="13.5" font-style="italic" style="' + ink + '">' + esc(t) + '</text>'; }).join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + (base + 62 + lines.length * 18) + '" role="img" aria-label="' + esc(g.alt || g.fig || 'a graph') + '">' + s + '</svg>';
+  }
+
   var render = E.render;
   E.render = function (a, idx, id, draft) {
     var card = render(a, idx, id, draft);
@@ -150,6 +201,7 @@
     var after = card.querySelector('.act__prompt') || card.querySelector('.act__top');
     var shows = [];
     if (a.svg && a.type !== 'hotspot' && L) { var sb = h('div', 'svgbox'); sb.innerHTML = L.svgFor(a.svg); shows.push(sb); }
+    if (a.graph) { var gb = h('div', 'svgbox qgraph'); gb.innerHTML = qgraph(a.graph); shows.push(gb); }
     shows.reverse().forEach(function (el) {
       var box = h('div', 'qshow'); box.appendChild(el);
       after.parentNode.insertBefore(box, after.nextSibling);

@@ -489,10 +489,13 @@
     c.save();
     c.fillStyle = 'rgba(10,22,34,.92)'; D.rr(c, bx, by, bw, bh, 12); c.fill(); c.strokeStyle = 'rgba(255,233,179,.6)'; c.lineWidth = 1.4; c.stroke();
     var st = live ? (t < 6 ? 0 : t < 10 ? 1 : t < 14 ? 2 : t < 19.5 ? 3 : 4) : (t < 6 ? 1 : 2), S = STAGES[st];
+    var quiet = !live && document.documentElement.getAttribute('data-lab-tab') === 'do';   /* on Practise the still's words would answer its questions (30 Nov 2026) */
     c.fillStyle = '#FFE9B3'; c.font = '700 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
     var two = c.measureText(S[0]).width > bw - 20;   /* a long stage name takes two lines, never past the box */
-    wrap(c, S[0], bx + 10, by + 9, bw - 20, 17);
-    c.fillStyle = '#C9D6E4'; c.font = '500 11.5px Inter, system-ui, sans-serif'; wrap(c, S[1], bx + 10, by + (two ? 45 : 28), bw - 20, 14);
+    if (!quiet) {
+      wrap(c, S[0], bx + 10, by + 9, bw - 20, 17);
+      c.fillStyle = '#C9D6E4'; c.font = '500 11.5px Inter, system-ui, sans-serif'; wrap(c, S[1], bx + 10, by + (two ? 45 : 28), bw - 20, 14);
+    }
     /* the enzyme, its active site a notch: a square beside a triangle */
     c.beginPath(); c.moveTo(bx + 22, top + 42); c.lineTo(bx + 22, top + 8); c.quadraticCurveTo(bx + 22, top, bx + 30, top); c.lineTo(nx, top);
     c.lineTo(nx, top + 24); c.lineTo(nx + 24, top + 24); c.lineTo(nx + 24, top); c.lineTo(nx + 38, top + 24); c.lineTo(nx + 52, top);
@@ -523,8 +526,8 @@
       if (fade > .5 && u > .5) { c.fillStyle = '#FFE9B3'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('product', sx2 + 12, sy2 - 5); c.fillText('product', tx2 + 38, ty2 - 5); }
       if (t >= 21) { var k2 = ease(seg(t, 21, 24)); piece(c, lerp(bx + 128, nx + 34, k2), lerp(by + 70, hov, k2), 'both', seg(t, 21, 21.4)); }
     }
-    if (lbl) { c.fillStyle = '#FFE9B3'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(lbl[0], Math.max(bx + 40, Math.min(lbl[1], bx + bw - 40)), lbl[2]); }
-    if (st === 1 || st === 4) { c.fillStyle = '#7FF0E0'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.fillText('active site', nx - 4, top - 6); }   /* left of the notch, clear of a substrate above it */
+    if (lbl && !quiet) { c.fillStyle = '#FFE9B3'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(lbl[0], Math.max(bx + 40, Math.min(lbl[1], bx + bw - 40)), lbl[2]); }
+    if ((st === 1 || st === 4) && !quiet) { c.fillStyle = '#7FF0E0'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.fillText('active site', nx - 4, top - 6); }   /* left of the notch, clear of a substrate above it */
     c.fillStyle = '#9FB3C6'; c.font = '500 11px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('a simple model', bx + bw - 8, by + bh - 3);
     c.restore();
   }
@@ -820,7 +823,7 @@
           c.fillStyle = '#EAF2F8'; c.font = '600 13px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
           c.fillText(T < 15 ? 'cold' : T < 33 ? 'warm' : T <= 42 ? 'about 37 °C' : 'hot', 444, 214);
           c.font = '500 12px Inter, system-ui, sans-serif'; c.fillStyle = '#C9D6E4';
-          wrap(c, tempWords(T, den), 444, 240, 100, 15);
+          if (document.documentElement.getAttribute('data-lab-tab') !== 'do') wrap(c, tempWords(T, den), 444, 240, 100, 15);   /* not on Practise: it would answer its questions (30 Nov 2026) */
         });
       },
       labels: function () { return []; }
