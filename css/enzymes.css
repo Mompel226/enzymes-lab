@@ -339,8 +339,6 @@ p,li,dd,figcaption{text-wrap:pretty}
 .mf__fig .mm__screen{flex:none}
 .mf__svg{display:block;width:100%;height:auto}
 .mm__screen > svg.mf__svg{height:auto}
-/* in the column, an animation and its key always fit a short laptop window without a scroll */
-@media (min-width:1001px){ #simHost .mm__screen > svg.mf__svg{max-height:calc(100dvh - 238px)} }
 .mf__read{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .mf__pill,.memv__pill{font-size:12.5px;border-radius:var(--r-pill);padding:3px 10px;border:1px solid var(--edge);background:var(--card-2);color:var(--ink)}
 .mf__pill b,.memv__pill b{font-weight:600}
@@ -513,7 +511,11 @@ p,li,dd,figcaption{text-wrap:pretty}
   /* the tool row takes no line while it holds no button (its fold is a phone's) */
   .platecol__tools:not(:has(> .tool:not([hidden]):not(.fold))){display:none}
   .sim{padding:8px 12px 10px}
+  /* an animation and its key always fit the column without a scroll: the key may take one, two or three lines, so the drawing
+     (and only the drawing) gives up what its own key needs (30 Nov 2026) */
   #simHost .mm__screen > svg.mf__svg{max-height:calc(100dvh - 200px)}
+  #simHost > .mf__pack.is-onstage,#simHost .mf__fig,#simHost .mf__fig > .mm__screen{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
+  #simHost .mm__screen > svg.mf__svg{flex:0 1 auto;min-height:0}
 }
 .memv{gap:5px;padding:6px 10px}
 .memv__btn{font-size:12.5px;padding:4px 11px}
