@@ -795,6 +795,8 @@
         toast('Round ' + stationScore(st.id).go + ' of ' + st.name + ' has started. Your record keeps everything you did before.');
       });
       line.appendChild(again);
+      /* homework under the rule of 4 Dec 2026: held while this round is not finished, or the next one is not open yet */
+      if (window.LabHomework && window.LabHomework.guard) window.LabHomework.guard(again, st.id);
     }
     /* Redo the ones you missed (Daniel, 8 Oct 2026): this round's questions answered right, but not at the first try, again
        as practice (Engine.redo): nothing a redo does is recorded or sent */
@@ -899,6 +901,11 @@
       window.Engine.redo(pane, st, redoOf.list, function () { redoOf = null; paintPanel(); });
       return;
     }
+    /* homework under the rule of 4 Dec 2026: its box at the top of the tab, above "Start this station again", which it
+       names: the rule before they start, then where the station's rounds stand (homework.js summary; nothing for a
+       station that is not such homework) */
+    var hwSum = window.LabHomework && window.LabHomework.summary ? window.LabHomework.summary(st.id) : null;
+    if (hwSum) pane.appendChild(hwSum);
     paintGoLine(pane, st);
     var kept = drawnCards(st.id); practiseShown = st.id;
     (st.activities || []).forEach(function (a, i) {
@@ -926,8 +933,11 @@
         rec.tried[i] = true;
         if (e.detail.correct) rec.done[i] = true;
         save(); paintHeader(); paintRail(); refreshTabCount();
+        /* homework under the rule of 4 Dec 2026 (homework.js): its box and its button as they stand now; and when this Check
+           ended a round, the round's result in a message of its own */
+        if (window.LabHomework && window.LabHomework.refresh) window.LabHomework.refresh(st.id);
         var s = stationScore(st.id);
-        if (e.detail.correct && s.done === s.total) toast('Station complete: ' + st.name);
+        if (e.detail.correct && s.done === s.total) if (!(window.LabHomework && window.LabHomework.quiet && window.LabHomework.quiet(st.id))) toast('Station complete: ' + st.name);   /* quiet for a homework station under the rule of 4 Dec 2026 that is not done: its box says where it stands */
       });
       pane.appendChild(card);
     });
@@ -1450,7 +1460,14 @@
     score: function (id) { var s = stationScore(id); return { done: s.best, total: s.total }; },
     name: function (id) { return S[id] ? S[id].name : ''; },
     open: function (id) { open(id); },
-    repaint: function () { paintRail(); } });
+    repaint: function () { paintRail(); },
+    /* the rule of 4 Dec 2026 (homework.js: a station is done at 80% right at the first try of a round): the round on the
+       page of a station, its number and its letters; and "send the work now", asked the moment a round's last question
+       is answered, so the labs script's clock notes the end of the round at once */
+    round: function (id) { var st = S[id], rec = progress[id];
+      if (!st || !rec || !window.LabSync) return null;
+      return { go: window.LabSync.goOf(rec), l: window.LabSync.records(rec, (st.activities || []).length).here }; },
+    save: function () { queueSave(true); } });
   if (SI && SI.passFrom && syncEnabled()) SI.passFrom((window.LAB_CONFIG || {}).submitUrl);   /* the script's pass, when it is due */
   if (signIn && syncEnabled()) {
     claimFor(signIn.email);
@@ -2034,6 +2051,12 @@
        everything, and the first go stays as it was. */
     document.getElementById('btnReset').addEventListener('click', function () {
       var ids = ORDER.filter(function (id) { return stationScore(id).tried > 0; });
+      /* homework under the rule of 4 Dec 2026: a station whose round is not finished, or whose next round is not open yet,
+         is not started again (homework.js hold); every other station is */
+      var hwHeld = [];
+      if (window.LabHomework && window.LabHomework.hold) ids = ids.filter(function (id) { if (window.LabHomework.hold(id)) { hwHeld.push(id); return false; } return true; });
+      /* only held homework stations have answers: nothing starts again, and a message names each one and says why */
+      if (!ids.length && hwHeld.length) { window.LabHomework.told(hwHeld, 0); return; }
       if (!ids.length) {
         toast(ORDER.some(function (id) { return stationScore(id).bestTried > 0; })
           ? 'Every station is already empty.' : 'Nothing to start again yet: answer some questions first.');
@@ -2050,6 +2073,7 @@
       save(); if (typeof queueSave === 'function') queueSave(true);
       paintHeader(); paintRail(); paintPanel();
       toast('Started again: ' + ids.length + ' station' + (ids.length === 1 ? '' : 's') + '. Your record keeps everything you did before.');
+      if (hwHeld.length) window.LabHomework.told(hwHeld, ids.length);   /* the homework stations left alone, each with its reason */
     });
 
     /* a link can name a station or a part of the body */
