@@ -88,7 +88,21 @@
       var lay = null, narrow = false, key = K.pinKey(S);
       var stage = attach(svg), scene = cfg.make();
       /* the film runs in real seconds: the step bar's bands are the seconds each step lasts, then its names' reading time */
-      var TL = K.timeline(cfg.M, 1, null, title, function (m) { return scene.labels(m).map(function (q) { return q.text; }); }), clock = TL.clock;
+      /* a sentence card that only repeated a step is merged into it (Daniel, 27 Nov 2026: "you're not removing information
+         necessarily, you're just kind of merging everything within the animation button"; app.js `inFilm`). spec.cards[i] =
+         { html: [its sentences, marked], head? }: they stand where the step's own line marked 'card' (the words the card
+         said) stood, or first; the step's other lines stay, because they add to the card; with `head` the step takes the
+         card's heading. Without cards the film keeps every line of its own */
+      var steps = !spec.cards ? cfg.steps : cfg.steps.map(function (st, i) {
+        var c = spec.cards[i]; if (!c) return st;
+        var o = {}, k, mine = c.html.map(function (x) { return ['ig', x, 'html']; }), out = [], put = false;
+        for (k in st) o[k] = st[k];
+        (st.p || []).forEach(function (q) { if (q[2] === 'card') { if (!put) { out = out.concat(mine); put = true; } } else out.push(q); });
+        o.p = put ? out : mine.concat(out);
+        if (c.head) o.h = c.head;
+        return o;
+      });
+      var TL = K.timeline(cfg.M, 1, null, title, function (m) { return scene.labels(m).map(function (q) { return q.text; }); }, K.readAt(steps)), clock = TL.clock;
       var itemsAt = K.itemsOf(function () { return lay; }, function (tt) { return scene.labels(clock(tt)); }, true), memo = {};
       var exact = false, raf = null, tsLast = null, sp, clockWas = -1, namesT = 0;
 
@@ -122,20 +136,6 @@
         tsLast = ts;
         raf = requestAnimationFrame(amble);
       }
-      /* a sentence card that only repeated a step is merged into it (Daniel, 27 Nov 2026: "you're not removing information
-         necessarily, you're just kind of merging everything within the animation button"; app.js `inFilm`). spec.cards[i] =
-         { html: [its sentences, marked], head? }: they stand where the step's own line marked 'card' (the words the card
-         said) stood, or first; the step's other lines stay, because they add to the card; with `head` the step takes the
-         card's heading. Without cards the film keeps every line of its own */
-      var steps = !spec.cards ? cfg.steps : cfg.steps.map(function (st, i) {
-        var c = spec.cards[i]; if (!c) return st;
-        var o = {}, k, mine = c.html.map(function (x) { return ['ig', x, 'html']; }), out = [], put = false;
-        for (k in st) o[k] = st[k];
-        (st.p || []).forEach(function (q) { if (q[2] === 'card') { if (!put) { out = out.concat(mine); put = true; } } else out.push(q); });
-        o.p = put ? out : mine.concat(out);
-        if (c.head) o.h = c.head;
-        return o;
-      });
       sp = L.stepper({ steps: K.readerSteps(steps, TL.R), end: TL.end, render: draw, flow: TL.flow, stills: K.stillsOf(steps, TL) });
       var box = K.mount(S, sp, 'mf', cfg.key ? [{ key: cfg.key }].concat(cfg.notes || []) : (cfg.notes || []), function (Dw, nar) {
         narrow = nar;

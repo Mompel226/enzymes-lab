@@ -355,6 +355,19 @@
             : 'Not right yet — check the ones marked in red, and try once more.') +
             (res.help ? '<div class="helpbox"><p class="helpbox__h">Why</p>' + res.help + '</div>' : '');
         }
+        /* §gap-forms (4 Dec 2026): the idea is right and the word is not quite (its ending, or its spelling). The
+           question counts as right at this check; the gap is amber, the words say what to put right, and Check stays
+           so the pupil can check the corrected word. */
+        var nearMsg = res.correct ? nearWords(res.near) : '';
+        if (nearMsg) {
+          nearStyle();
+          check.style.display = '';
+          fb.className = 'feedback near'; fb.style.display = '';
+          fb.innerHTML = nearMsg;
+        } else if (res.correct) { fb.style.display = 'none'; }
+        /* one result for a question once it is right: a check of the corrected word changes nothing in the record */
+        if (card.dataset.settled === '1') return;
+        if (res.correct) card.dataset.settled = '1';
         card.dispatchEvent(new CustomEvent('result', { bubbles:true, detail:res }));
       });
     });
@@ -367,6 +380,31 @@
       fb.style.display = 'none';
     });
     return { check:check, again:again, verdict:verdict, fb:fb };
+  }
+
+  /* §gap-forms (4 Dec 2026; Daniel: "grant it as correct … but highlight it and … a message saying verb subject …
+     agreement"; "accept the answer as correct the first time, but then the spelling needs to be fixed") — the words
+     under a question whose idea is right and whose word is not quite, by what Marking.check found (`near`: gap →
+     'form' | 'spell'). The page holds no answers, so it cannot show the right word: it says what kind of slip it is. */
+  function nearWords(near) {
+    var ks = Object.keys(near || {});
+    if (!ks.length) return '';
+    var form = ks.filter(function (k) { return near[k] === 'form'; }), spell = ks.filter(function (k) { return near[k] === 'spell'; });
+    function gapsOf(list) { return (list.length > 1 ? 'Gaps ' : 'Gap ') + (list.length < 2 ? list[0] : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]); }
+    var out = '<b>Right idea.</b> One thing to put right, in the amber ' + (ks.length > 1 ? 'gaps' : 'gap') + ':';
+    if (form.length) out += '<br>' + (ks.length > 1 ? gapsOf(form) + ': c' : 'C') + 'heck the ending of the word. A verb agrees with its subject (it increase<u>s</u>, they increase), and a noun is one or many as the sentence needs.';
+    if (spell.length) out += '<br>' + (ks.length > 1 ? gapsOf(spell) + ': c' : 'C') + 'heck the spelling of the word.';
+    return out + '<br>Change it and press Check answer.';
+  }
+  var nearStyled = false;
+  function nearStyle() {          /* the lab's own amber tokens (bright and dark versions); written once, by the engine itself */
+    if (nearStyled || !document.head) return;
+    nearStyled = true;
+    var st = document.createElement('style');
+    st.id = 'gap-near-style';
+    st.textContent = 'input.gap.near{border-color:var(--amber) !important;background:var(--amber-tint) !important;box-shadow:0 0 0 2px var(--amber)}' +
+      '.feedback.near{border-left:4px solid var(--amber);background:var(--amber-tint);color:var(--ink);padding:8px 12px;border-radius:8px;margin-top:8px}';
+    document.head.appendChild(st);
   }
 
   /* ============================= BLANK ============================= */
@@ -439,13 +477,15 @@
       Object.keys(inputs).forEach(function (k) { vals[k] = inputs[k].value; });
       return window.Marking.check(a, id, vals).then(function (res) {
         Object.keys(inputs).forEach(function (k) {
-          inputs[k].classList.toggle('ok', !!res.gaps[k]);
+          var nr = !!(res.near && res.near[k]);               /* §gap-forms: right idea, the word to be put right */
+          inputs[k].classList.toggle('ok', !!res.gaps[k] && !nr);
+          inputs[k].classList.toggle('near', nr);
           inputs[k].classList.toggle('no', !res.gaps[k]);
           });
         return res;
       });
     }, function () {
-      Object.keys(inputs).forEach(function (k) { inputs[k].classList.remove('ok', 'no'); });
+      Object.keys(inputs).forEach(function (k) { inputs[k].classList.remove('ok', 'no', 'near'); });
     });
     keepable(card, function () {                                      /* g: gap -> the words in it */
       var g = {};

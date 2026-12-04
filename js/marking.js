@@ -28,6 +28,20 @@
       .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
       .replace(/\s+/g, ' ').replace(/[.,;:!?]+$/, '').replace(/^(the|a|an)\s+/, '');
   }
+  /* §gap-forms (4 Dec 2026; labs-shared/engine/gap-forms.mjs says why, and makes the same texts at build time).
+     squash: hyphens and spaces between two letters do not count ("semi-permeable" = "semipermeable").
+     soundKey: how a word sounds, roughly (its consonants in order, a V where vowels stand); '' = too short to judge.
+     Both MUST give exactly what the functions of the same names in gap-forms.mjs give (the marking gate checks). */
+  var SEP = /([a-zà-öø-ÿµ])[\s\-\u2010\u2011\u2013]+(?=[a-zà-öø-ÿµ])/g;
+  function squash(s) { return String(s == null ? '' : s).replace(SEP, '$1'); }
+  function soundKey(s) {
+    var w = String(s == null ? '' : s).replace(/[^a-z]/g, '');
+    if (w.length < 6) return '';
+    w = w.replace(/ae|oe/g, 'e').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/[cq]/g, 'k').replace(/z/g, 's').replace(/y/g, 'i');
+    w = w.charAt(0) + w.slice(1).replace(/h/g, '');
+    w = w.replace(/[aeiou]+/g, 'V').replace(/([^V])\1+/g, '$1');
+    return w.replace(/V/g, '').length >= 3 ? w : '';
+  }
   function H(parts) {
     var msg = (global.ANSWER_SALT || '') + '|' + parts.join('|');
     return crypto.subtle.digest('SHA-256', enc.encode(msg)).then(function (d) {
@@ -88,13 +102,30 @@
         groups[gi].forEach(function (m) { jobs.push({ g: g, m: m, label: 'grp' + gi + ':' + m }); });
       });
 
+      /* §gap-forms: each answer is tried as typed and with the hyphens and spaces between its letters taken out. A gap
+         that is not one of a list is also tried as "right idea, wrong form": another ending of the word (in k as
+         "f:" + fingerprint) or its sound (as "s:" + fingerprint). Such a gap counts as right, and `near` tells the page
+         which kind, so it can ask the pupil to put the word right. A lab built before §gap-forms has none of these in
+         its k, and marks exactly as it did. */
       return Promise.all(jobs.map(function (j) {
-        return H([id, j.label, norm(response[j.g])]);
+        var t = norm(response[j.g]), q = squash(t), want = [H([id, j.label, t]), q !== t ? H([id, j.label, q]) : null];
+        if (j.m === null) {
+          var sk = soundKey(q);
+          want.push(q ? H([id, j.label + '~f', q]) : null);
+          want.push(sk ? H([id, j.label + '~s', sk]) : null);
+        }
+        return Promise.all(want);
       })).then(function (hs) {
-        var gaps = {}, fits = {};
+        var gaps = {}, fits = {}, near = {};
         jobs.forEach(function (j, i) {
-          if (j.m === null) { gaps[j.g] = a.k[j.g].indexOf(hs[i]) >= 0; return; }
-          (fits[j.g] = fits[j.g] || {})[j.m] = (a.k[j.m] || []).indexOf(hs[i]) >= 0;
+          var list = (j.m === null ? a.k[j.g] : a.k[j.m]) || [], h = hs[i];
+          var hit = list.indexOf(h[0]) >= 0 || (!!h[1] && list.indexOf(h[1]) >= 0);
+          if (j.m === null) {
+            if (!hit && h[2] && list.indexOf('f:' + h[2]) >= 0) { hit = true; near[j.g] = 'form'; }
+            if (!hit && h[3] && list.indexOf('s:' + h[3]) >= 0) { hit = true; near[j.g] = 'spell'; }
+            gaps[j.g] = hit; return;
+          }
+          (fits[j.g] = fits[j.g] || {})[j.m] = hit;
         });
 
         /* Marking a list is a matching, not a lookup: every gap in the group must be paired with
@@ -122,7 +153,9 @@
         });
 
         var right = keys.filter(function (g) { return gaps[g]; }).length;
-        return { correct: right === keys.length, score: right, total: keys.length, gaps: gaps };
+        var out = { correct: right === keys.length, score: right, total: keys.length, gaps: gaps };
+        if (Object.keys(near).length) out.near = near;         /* gap → 'form' | 'spell': right, and to be put right */
+        return out;
       });
     }
     /* A grid of ticks is marked row by row, like the gaps of a cloze: the response is

@@ -43,7 +43,7 @@
      namesAt(m): the names drawn at model time m (none: a short beat of .35 s, so the eye sees the step change). */
   var PACE = 1.6;
   function paceOf(P, i) { return P == null ? PACE : typeof P === 'number' ? P : (P[i] || PACE); }
-  function timeline(M, P, MOTION, title, namesAt) {
+  function timeline(M, P, MOTION, title, namesAt, readAt) {
     var n = M.length - 1, ME = MOTION && title ? MOTION[title] : null, R = [0], mrun = [], run = [], wait = [], was = [], seen = [];
     /* where step i holds, in the model: the end of its motion (just before the next step's start, which is the next
        step's first frame) */
@@ -52,7 +52,9 @@
       var d = M[i + 1] - M[i];
       mrun.push(ME && ME[i] != null ? Math.min(d, ME[i] + .15) : d); run.push(mrun[i] / paceOf(P, i));
       var now = namesAt ? namesAt(stopAt(i)).map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean) : [];
-      wait.push(namesAt ? namesWait(now, was) + .1 : .35); seen.push(now); was = now;
+      /* and the step's words, where the animation gives readAt (WKit.readAt): counted from the step's start, as the words appear with the step */
+      var nw = namesAt ? namesWait(now, was) + .1 : .35;
+      wait.push(readAt ? Math.max(nw, readAt(i) - run[i]) : nw); seen.push(now); was = now;
       R.push(R[i] + run[i] + wait[i]);
     }
     /* Play all's clock: straight through (the reading of the names is part of each step) */
@@ -346,7 +348,21 @@
   }
 
 
+  /* the seconds a step's words need, for Play all (Daniel, 2 Dec 2026, of the Membrane Lab's step animations: "it goes too fast,
+     and there's a lot to read … If it goes too fast, they're not going to be able to read it"; then "Do the same in the other
+     labs"): its IGCSE lines at 120 words a minute (memory animations-wait-for-the-reader), and its IB, IB HL and beyond lines at
+     240 while the IB-and-beyond switch shows them (js/extras.js: html.no-extras hides them). steps[i].p: words, or [[level, words,
+     'html'?], …]. A single step still stops where its motion stops */
+  function readAt(steps) {
+    function words(x) { return String(x).replace(/<[^>]*>/g, ' ').replace(/\*\*/g, '').split(/\s+/).filter(Boolean).length; }
+    return function (i) {
+      var st = steps[i]; if (!st || st.p == null) return 0;
+      if (!Array.isArray(st.p)) return .5 * words(st.p);
+      var extra = !document.documentElement.classList.contains('no-extras');
+      return st.p.reduce(function (a, q) { return a + (q[0] === 'ig' ? .5 * words(q[1]) : extra ? .25 * words(q[1]) : 0); }, 0);
+    };
+  }
   global.WKit = { pinKey: pinKey, names: names, margins: margins, n1: n1, seg: seg, ease: ease, clamp01: clamp01, lerp: lerp, len: len, rng: rng, fitType: fitType,
-                  sw: SW, keyOf: keyOf, swatch: swatch, timeline: timeline, readerSteps: readerSteps, stillsOf: stillsOf, itemsOf: itemsOf, namesWait: namesWait, frameOf: frameOf, drawLabels: drawLabels, shell: shell,
+                  sw: SW, keyOf: keyOf, swatch: swatch, timeline: timeline, readAt: readAt, readerSteps: readerSteps, stillsOf: stillsOf, itemsOf: itemsOf, namesWait: namesWait, frameOf: frameOf, drawLabels: drawLabels, shell: shell,
                   mount: mount, NS: NS };
 })(window);
