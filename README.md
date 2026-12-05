@@ -30,10 +30,10 @@ the answer.
 | 🧭 **7 stations** | catalysts · enzymes in a living organism · the active site · specific enzymes · temperature · pH · your enzyme practical |
 | ✍️ **52 questions** | fill the gaps · multiple choice · put in order · match up · sort into groups |
 | 🧬 **Real enzymes** | human salivary amylase, catalase and glucokinase, each built from the measured positions of its atoms: turn them, see the active site, and see starch where a sugar chain really sits |
-| 🎬 **Step by step** | a catalyst at work, an enzyme–substrate complex forming and its products leaving, why only one substrate fits, enzymes at different temperatures and pH values, and a real enzyme losing its shape when it is denatured |
+| 🎬 **Step by step** | a catalyst at work, from one reaction to the whole map of metabolism, an enzyme–substrate complex forming and its products leaving, why only one substrate fits, enzymes at different temperatures and pH values, and a real enzyme losing its shape when it is denatured |
 | 🌡️ **Try it yourself** | choose cold, about 37 °C or hot, and watch the enzyme and substrate molecules |
 | 📝 **Your practical** | what the enzyme report asks for, and where to practise each part in the [Write-Up Lab](https://nlcsbiology.com/write-up-lab/): never the answers |
-| 🟣 **IB Biology** | activation energy, induced fit and inhibitors, in violet, for those who want more |
+| 🟣 **IB Biology** | activation energy, induced fit, inhibitors, and chains and cycles on the map of metabolism, in violet, for those who want more |
 | 📖 **A shared glossary** | one wording per term, the same in every lab; press 한국어, 中文 or 日本語 to see each word's name in Korean, Chinese or Japanese, and 🔊 to hear the hard words |
 | 🎓 **IB and beyond, your choice** | a switch at the top of every station's Learn tab, *Show IB and beyond the syllabus*: on the first time a pupil opens the lab; turned off, it hides the IB lines and the ideas beyond the IGCSE syllabus, and the lab remembers the choice |
 | ✏️ **Typed answers** | hyphens and spaces do not count (*semi-permeable* = *semipermeable*); the right word with another ending or a small spelling slip counts as right, shown in amber with a short note so the pupil puts it right; a word that could be another term is never accepted by its sound |
@@ -98,6 +98,10 @@ node tools/build.mjs
 The time without an enzyme in station 2 (78 million years for OMP decarboxylase) is from Radzicka and Wolfenden (1995),
 *Science* 267: 90–93.
 
+**The map of metabolism** in station 2 is the [Metabolic Metro Map](https://commons.wikimedia.org/wiki/File:Metabolic_Metro_Map.svg)
+by Chakazul (Wikimedia Commons, CC BY-SA 4.0), unchanged in `assets/maps/`. The two films that zoom into it and light its
+pathways share what they show under the same licence.
+
 Pronunciation: the 🔊 UK and 🔊 US buttons beside the hard words play the Cambridge Dictionary's own recordings from its website (© Cambridge University Press & Assessment; nothing of theirs is stored here), with Wikimedia Commons recordings as the backup.
 
 </details>
@@ -116,7 +120,8 @@ Made by **Dr Daniel Mompel Riera** ·
 software and let anyone else use it, *including over a network*, you have to publish your source under the same licence.
 You may not sell the teaching material or use it commercially, and the credit has to stay.
 
-**Not covered:** the protein structures are the Protein Data Bank's (CC0, above).
+**Not covered:** the protein structures are the Protein Data Bank's (CC0, above); the Metabolic Metro Map is Chakazul's,
+under CC BY-SA 4.0 (above), and so are the parts of the two map films that show it.
 
 © 2026 Dr Daniel Mompel Riera. I hold the copyright, so I can grant other terms: if you want to use any of this
 commercially, ask me at <dmompelriera@nlcsjeju.kr>.

@@ -896,9 +896,10 @@
     aria: 'A map of reactions in a living organism: respiration, photosynthesis and digestion, each a chain of reactions with an enzyme on each step. Some reactions build large molecules and some break large molecules into small ones. One reaction takes millions of years without its enzyme and a fraction of a second with it.',
     key: [['enzMark', 'an enzyme (one for each reaction)', [0, 1]], ['molDot', 'a molecule reacting', [0, 1]]],
     M: [0, 7, 13.5, 20.5],
-    /* IB lines: step 1 C1.1.2 (SL and HL), C1.1.11 and C1.1.13 (HL); step 2 C1.1.3 (SL and HL); step 3 C1.1.1 (SL and HL) */
+    /* IB lines: step 1 C1.1.11 (HL); step 2 C1.1.3 (SL and HL); step 3 C1.1.1 (SL and HL). C1.1.2 (the network) and C1.1.13 (chains
+       and cycles) moved on 5 Dec 2026 to the two map films below, where the picture shows them */
     steps: [
-      { t: 0, still: 6.8, h: 'Metabolic reactions', p: [['ig', 'Thousands of chemical reactions happen in every cell: the **metabolic reactions**. Each one has its own enzyme.', 'card'], ['ib', 'Metabolism is a **network of reactions** that depend on each other. Each enzyme is specific, so an organism needs many different enzymes, and it can **control its metabolism** through them.'], ['ibhl', 'Glycolysis and the Krebs cycle happen inside cells (**intracellular**); digestion in the gut happens outside cells (**extracellular**). Some pathways are **chains** (glycolysis); some are **cycles** (the Krebs cycle, the Calvin cycle).']] },
+      { t: 0, still: 6.8, h: 'Metabolic reactions', p: [['ig', 'Thousands of chemical reactions happen in every cell: the **metabolic reactions**. Each one has its own enzyme.', 'card'], ['ibhl', 'Glycolysis and the Krebs cycle happen inside cells (**intracellular**); digestion in the gut happens outside cells (**extracellular**).']] },
       { t: 7, still: 13.2, h: 'Building and breaking', p: [['ig', 'Some reactions build large molecules from small ones. Others break large molecules into small ones. Enzymes catalyse both.', 'card'], ['ib', 'Building is **anabolic**: condensation reactions make large molecules from monomers (protein synthesis, glycogen formation, photosynthesis). Breaking is **catabolic**: hydrolysis of large molecules into monomers in digestion, and the oxidation of substrates in respiration.'], ['bey', 'A few reactions are catalysed by **RNA**, not protein: the **ribosome** joins amino acids together with its RNA.']] },
       { t: 13.5, still: 20.5, h: 'Too slow without enzymes', p: [['ig', 'Without enzymes, these reactions would be far too slow to keep the cell alive.', 'card'], ['ib', 'Increasing the rate of reactions makes the metabolism of a cell **fast enough to keep it alive**.'], ['bey', 'The enzyme OMP decarboxylase makes part of the building blocks of DNA and RNA. Without it, half the molecules would react in about **78 million years**; with it, in about **18 thousandths of a second** (Radzicka and Wolfenden, 1995).']] }
     ],
@@ -974,6 +975,345 @@
           return [{ id: 'e', text: 'an enzyme on each step', x: m[0], y: m[1] - 9, side: 'T' }];
         }
       });
+    }
+  }));
+
+  /* ======================================================================= 3b. The map of metabolism (station 2), and its IB HL film
+     The IB C1.1 deck's map film (SL C1.1.2; IB/MY LESSONS/Unit C/C1.1 Enzymes and metabolism/C1.1 build/source/films/deck-films2.js,
+     FILMS.metroZoom), carried into the lab on Daniel's word (5 Dec 2026: "it's a nice thing to have in the lab"; "Yes, build it"):
+     the deck's captions are the steps' words beside the picture, its names stand on the lab's label lines, and each step waits for
+     the reader. One reaction (glucose to glucose 6-phosphate, the first reaction of glycolysis), the chain of ten reactions drawn
+     along glycolysis's red line, the Metabolic Metro Map itself, then the whole map. The IB HL film after it lights a linear
+     pathway and two cycles on the same map (C1.1.13): a film of its own, so that the IB-and-beyond switch hides it whole (a step
+     inside the map film would stay on its step bar with its words hidden).
+     After one expert review (5 Dec 2026): each enzyme of the chain has its own shape and its own active site, and a molecule
+     reacting goes into that active site and leaves it as the product (the words say "a different enzyme" and "changes its
+     substrate"); the zoom of step 2 is about glucose, which then never leaves the picture; the holes in the veil take the whole
+     veil away (they were drawn in the veil's own see-through colour, so a lit pathway kept two thirds of it); the names are laid out
+     once and fade in (no name re-wraps or jumps); the map's own words for what is lit are lit with it; RuBP is named.
+     THE MAP: the Metabolic Metro Map, Chakazul, Wikimedia Commons, CC BY-SA 4.0 (assets/maps/metabolic-metro-map.svg, the Commons
+     file byte for byte, sha1 2f667f44; 1.45 MB, about 170 KB as sent; fetched only when one of these films is first drawn). Its
+     ground is transparent and its words are black, so it is drawn on paper, as its maker drew it. Its own places (its viewBox is
+     1260 x 945), read from the file: glycolysis is the red line x 561.96, y 110.93 to 507.97 (path6847; its arrows point down);
+     its stations are circles of radius 12.5 (15 with their rings) at y 105.5 (simple sugars), 172.5, 310.5, 401.5 (x 555.5) and
+     514.5 (pyruvate, x 561.5); the citric acid (Krebs) cycle is a stadium, centres x 375.13 and 415.13, y 571.09, radius 50.6
+     (path5547; its arrows clockwise); carbon fixation (the Calvin cycle) the same shape, centres x 376.53 and 416.53, y 269.33,
+     its double line from 47.6 to 53.6 (path5691; its arrows anticlockwise). Its words, boxes: "Simple Sugars" 537.5, 59.9 to
+     572.9, 86.4; "Glycolysis" 567.6, 218.2 to 582.6, 275.5; "Pyruvate" 510.5, 486.7 to 554.9, 500.7; "Oxalo-acetate" 427.3,
+     474.8 to 462.1, 501.3; carbon fixation's "Pentose-P" (RuBP among them) 248.2, 248 to 298.2, 262. */
+  var METRO = { src: 'assets/maps/metabolic-metro-map.svg', text: null, img: null, S: 0, busy: false, failed: false, wait: [] };
+  var PAPER = '#F7F6F2', MAP_W = 1260, MAP_H = 945, GLY = { x: 561.96, y0: 110.93, y1: 507.97 };
+  var TCA = { l: 375.13, r: 415.13, y: 571.09, R: 50.6, dir: 1 }, CFX = { l: 376.53, r: 416.53, y: 269.33, R: 50.6, dir: -1 };
+  /* the map is drawn once into a canvas of its own, at the size this film shows it at its closest (0.94 of the frame's pixels a
+     map unit), so the vectors are never a small picture enlarged; at most 3 times the map's own size (11 million pixels, under
+     a phone's limit for one canvas) */
+  function metroNeed(c) {
+    var m = c.getTransform ? c.getTransform() : null, dev = m ? Math.sqrt(m.a * m.a + m.b * m.b) : 2;
+    return Math.min(3, Math.max(1, Math.ceil(dev * .94 * 4) / 4));
+  }
+  /* the size of one unit of the picture on the screen, in CSS pixels: what a part needs at least to be seen on a phone */
+  function screenPx(c) {
+    var m = c.getTransform ? c.getTransform() : null;
+    return m ? Math.sqrt(m.a * m.a + m.b * m.b) / (global.devicePixelRatio || 1) : 1;
+  }
+  function metroReady() { var w = METRO.wait; METRO.wait = []; w.forEach(function (f) { try { f(); } catch (e) {} }); }
+  function metroRaster(S) {
+    if (METRO.busy || METRO.failed || !global.fetch || !global.Blob || !global.URL || !global.URL.createObjectURL) return;
+    METRO.busy = true;
+    var got = METRO.text ? Promise.resolve(METRO.text) : global.fetch(METRO.src).then(function (r) { if (!r.ok) throw new Error('map ' + r.status); return r.text(); });
+    got.then(function (svg) {
+      METRO.text = svg;
+      var W2 = Math.round(MAP_W * S), H2 = Math.round(MAP_H * S);
+      /* the file's own size, made the size it is drawn at: every browser then draws the vectors sharp */
+      var s2 = svg.replace(/<svg\b[^>]*>/, function (tag) { return tag.replace(/\bwidth="1260"/, 'width="' + W2 + '"').replace(/\bheight="945"/, 'height="' + H2 + '"'); });
+      var url = global.URL.createObjectURL(new global.Blob([s2], { type: 'image/svg+xml' })), img = new global.Image();
+      return new Promise(function (ok, no) { img.onload = ok; img.onerror = no; img.src = url; }).then(function () {
+        var cv = document.createElement('canvas'); cv.width = W2; cv.height = H2;
+        cv.getContext('2d').drawImage(img, 0, 0, W2, H2);
+        global.URL.revokeObjectURL(url);
+        METRO.img = cv; METRO.S = S; METRO.busy = false; metroReady();
+      });
+    }).catch(function () { METRO.busy = false; METRO.failed = true; metroReady(); });
+  }
+  /* each film asks for the map at its first frame, and is drawn again once the map has come (also with Reduce motion, where no
+     frame follows by itself: MolFilm gives the scene `repaint`) */
+  function metroAsk(c, sc) {
+    var need = metroNeed(c);
+    if ((!METRO.img || METRO.S + .01 < need) && !METRO.busy && !METRO.failed) metroRaster(need);
+    if ((!METRO.img || METRO.busy) && sc.repaint && !sc.asked) { sc.asked = true; METRO.wait.push(function () { sc.asked = false; sc.repaint(); }); }
+  }
+  /* the view: its centre (cx, cy) and height h, in the map's units; between two views the height changes by the same share each
+     moment, so the zoom feels even. A view with `about` (a point of the map) is reached by a zoom about that point: the point moves
+     in a straight line on the screen, so it never leaves the picture (step 2 about glucose; a straight move of the centre carried
+     glucose 35 units over the top edge and back, the review found) */
+  function toScreen(v, p, W, H) { var k = H / v.h; return [W / 2 + (p[0] - v.cx) * k, H / 2 + (p[1] - v.cy) * k]; }
+  function viewAt(V, t, W, H) {
+    for (var i = 0; i < V.length - 1; i++) if (t < V[i + 1].t) {
+      var a = V[i], b = V[i + 1], u = ease(seg(t, a.t, b.t)), h = Math.exp(lerp(Math.log(a.h), Math.log(b.h), u));
+      if (!b.about) return { cx: lerp(a.cx, b.cx, u), cy: lerp(a.cy, b.cy, u), h: h };
+      var p = b.about, sa = toScreen(a, p, W, H), sb = toScreen(b, p, W, H), k = H / h;
+      return { cx: p[0] - (lerp(sa[0], sb[0], u) - W / 2) / k, cy: p[1] - (lerp(sa[1], sb[1], u) - H / 2) / k, h: h };
+    }
+    return V[V.length - 1];
+  }
+  function placeOf(v, W, H) {
+    var k = H / v.h;
+    return { k: k, x: function (mx) { return W / 2 + (mx - v.cx) * k; }, y: function (my) { return H / 2 + (my - v.cy) * k; } };
+  }
+  var ONE = { cx: 561.96, cy: 126, h: 100 }, CHAIN = { cx: 561.96, cy: 310, h: 470 }, WHOLE = { cx: 630, cy: 472.5, h: 960 }, THREE = { cx: 415, cy: 368, h: 600 };   /* THREE: the map's own legend words whole at the left edge */
+  function drawMap(c, P, W, H, alpha) {
+    if (alpha <= 0) return;
+    var x0 = P.x(0), y0 = P.y(0), w = MAP_W * P.k, h = MAP_H * P.k;
+    c.save(); c.globalAlpha = alpha;
+    c.fillStyle = PAPER; D.rr(c, x0, y0, w, h, 10); c.fill();
+    if (METRO.img) {
+      D.rr(c, x0, y0, w, h, 10); c.clip();
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+      c.drawImage(METRO.img, x0, y0, w, h);
+    } else {
+      c.fillStyle = '#3B4756'; c.font = '600 15px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(METRO.failed ? 'The map could not be loaded. Open this animation again.' : 'Loading the map …', W / 2, H / 2);
+    }
+    c.restore();
+  }
+  /* what is lit: a hole in a dark veil over the map, the exact shape of the pathway (its line or its whole loop), its stations and
+     the map's own words for it, so the pathway keeps the map's own colours and arrows */
+  function stadium(g, P, s, R) {
+    g.moveTo(P.x(s.l), P.y(s.y - R)); g.lineTo(P.x(s.r), P.y(s.y - R));
+    g.arc(P.x(s.r), P.y(s.y), R * P.k, -Math.PI / 2, Math.PI / 2); g.lineTo(P.x(s.l), P.y(s.y + R));
+    g.arc(P.x(s.l), P.y(s.y), R * P.k, Math.PI / 2, 3 * Math.PI / 2); g.closePath();
+  }
+  function stations(g, P, list) { list.forEach(function (s) { g.moveTo(P.x(s[0]) + 16 * P.k, P.y(s[1])); g.arc(P.x(s[0]), P.y(s[1]), 16 * P.k, 0, TAU); }); }
+  function box(g, P, x, y, w, h) { g.rect(P.x(x), P.y(y), w * P.k, h * P.k); }
+  var HOLE = {
+    gly: function (g, P) { box(g, P, GLY.x - 7, 103, 14, 411); box(g, P, 565, 205, 20, 85); box(g, P, 535, 57, 41, 32); box(g, P, 508, 484, 49, 19);
+                           stations(g, P, [[555.5, 105.5], [555.5, 172.5], [555.5, 310.5], [555.5, 401.5], [561.5, 514.5]]); },
+    tca: function (g, P) { stadium(g, P, TCA, 59.6); box(g, P, 425, 472, 40, 32); stations(g, P, [[365.5, 514.5], [419.5, 514.5], [471.5, 580.5], [422.5, 626.5], [370.5, 626.5]]); },
+    cfx: function (g, P) { stadium(g, P, CFX, 59.6); box(g, P, 246, 246, 55, 18); stations(g, P, [[318.5, 255.5], [347.5, 318.5]]); }
+  };
+  var VEIL = null;
+  function veil(c, P, a, holes) {
+    if (a <= 0 || !c.getTransform || !global.document) return;
+    var cv = c.canvas, m = c.getTransform();
+    if (!VEIL) VEIL = document.createElement('canvas');
+    if (VEIL.width !== cv.width || VEIL.height !== cv.height) { VEIL.width = cv.width; VEIL.height = cv.height; }
+    var g = VEIL.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, VEIL.width, VEIL.height);
+    g.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
+    g.fillStyle = 'rgba(9,18,28,' + a.toFixed(3) + ')'; D.rr(g, P.x(0), P.y(0), MAP_W * P.k, MAP_H * P.k, 10); g.fill();
+    /* the holes in an opaque fill: destination-out takes away as much of the veil as the fill covers */
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000000';
+    holes.forEach(function (hh) { if (hh[1] <= 0) return; g.globalAlpha = Math.min(1, hh[1]); g.beginPath(); HOLE[hh[0]](g, P); g.fill(); });
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(VEIL, 0, 0); c.restore();
+  }
+  /* molecules passing along a pathway, in the direction of its arrows: down glycolysis (each fades in at glucose and out at
+     pyruvate, so none jumps back to the top), round each cycle */
+  function onTrack(s, d) {
+    var L = s.r - s.l, A = Math.PI * s.R, per = 2 * L + 2 * A;
+    d = ((d * s.dir) % per + per) % per;
+    if (d < L) return [s.l + d, s.y - s.R];
+    if (d < L + A) { var a = -Math.PI / 2 + (d - L) / s.R; return [s.r + s.R * Math.cos(a), s.y + s.R * Math.sin(a)]; }
+    if (d < 2 * L + A) return [s.r - (d - L - A), s.y + s.R];
+    var b = Math.PI / 2 + (d - 2 * L - A) / s.R; return [s.l + s.R * Math.cos(b), s.y + s.R * Math.sin(b)];
+  }
+  function dot(c, x, y, r, a) {
+    if (a <= 0) return;
+    c.save(); c.globalAlpha = a; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#FFFFFF'; c.fill();
+    c.lineWidth = Math.max(1, r * .45); c.strokeStyle = '#1B2430'; c.stroke(); c.restore();
+  }
+  function flow(c, P, which, T, a, minR) {
+    if (a <= 0) return;
+    var r = Math.max(2.2, 3.6 * P.k, minR || 0), sp = 42, i, d;
+    if (which === 'gly') {
+      var len = GLY.y1 - GLY.y0;
+      for (i = 0; i < 4; i++) { d = ((T * sp + i * len / 4) % len + len) % len; dot(c, P.x(GLY.x), P.y(GLY.y0 + d), r, a * Math.min(1, d / 14, (len - d) / 14)); }
+      return;
+    }
+    var s = which === 'tca' ? TCA : CFX, per = 2 * (s.r - s.l) + 2 * Math.PI * s.R;
+    for (i = 0; i < 4; i++) { d = T * sp + i * per / 4; var p = onTrack(s, d); dot(c, P.x(p[0]), P.y(p[1]), r, a); }
+  }
+  /* the chain of glycolysis: eleven molecules evenly along the red line */
+  function chainY(i) { return 105.5 + 40.9 * i; }
+  function molecule(c, x, y, r, end, a) {
+    if (a <= 0) return;
+    c.save(); c.globalAlpha = a; c.beginPath(); c.arc(x, y, r * (.85 + .15 * Math.min(1, a)), 0, TAU);
+    c.fillStyle = end ? '#FFC95C' : '#FFE9B3'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#2B1A08'; c.stroke(); c.restore();
+  }
+  /* the ten enzymes of glycolysis, each its own shape with its own active site: a notch facing its reaction's arrow, round, square,
+     pointed or stepped, each a little wider or deeper. Drawn, not measured (said under the i): what matters is that no two are alike */
+  var ENZ = [
+    { a: [.07, 1.2, .05, .3, .03, 2.1], w: .52, d: .50, kind: 0, sx: 1.05, sy: .95 },
+    { a: [.05, 2.6, .08, 1.1, .02, .4], w: .58, d: .44, kind: 1, sx: .95, sy: 1.08 },
+    { a: [.09, .5, .03, 2.2, .04, 1.3], w: .48, d: .55, kind: 2, sx: 1.1, sy: .92 },
+    { a: [.04, 1.9, .07, .8, .05, 2.6], w: .62, d: .42, kind: 3, sx: 1.0, sy: 1.02 },
+    { a: [.08, .9, .06, 2.9, .02, 1.7], w: .50, d: .52, kind: 1, sx: 1.12, sy: .9 },
+    { a: [.06, 2.2, .04, 1.6, .05, .2], w: .56, d: .47, kind: 0, sx: .92, sy: 1.1 },
+    { a: [.05, .2, .09, 2.4, .03, 1.0], w: .60, d: .44, kind: 2, sx: 1.04, sy: 1.02 },
+    { a: [.10, 1.5, .03, .6, .04, 2.8], w: .50, d: .54, kind: 3, sx: .97, sy: .97 },
+    { a: [.04, 2.8, .06, 1.9, .06, .9], w: .54, d: .46, kind: 0, sx: 1.08, sy: .94 },
+    { a: [.07, .7, .07, 2.5, .02, 1.5], w: .62, d: .50, kind: 1, sx: .94, sy: 1.06 }
+  ];
+  /* an enzyme centred at x, y, radius R; returns where a substrate sits in its active site */
+  function enzyme(c, x, y, R, e, a) {
+    var N = 40, pts = [], i, th, r, w = e.w;
+    for (i = 0; i <= N; i++) {
+      th = w + (TAU - 2 * w) * i / N;
+      r = R * (1 + e.a[0] * Math.sin(2 * th + e.a[1]) + e.a[2] * Math.sin(3 * th + e.a[3]) + e.a[4] * Math.sin(5 * th + e.a[5]));
+      pts.push([x + r * Math.cos(th) * e.sx, y + r * Math.sin(th) * e.sy]);
+    }
+    var B = pts[0], A = pts[N], ix = Math.min(A[0], B[0]) - R * e.d, my = (A[1] + B[1]) / 2;
+    var site = [ix + R * .3, my];
+    if (a <= 0) return site;
+    c.save(); c.globalAlpha = a;
+    c.beginPath(); c.moveTo(B[0], B[1]);
+    for (i = 1; i <= N; i++) c.lineTo(pts[i][0], pts[i][1]);
+    /* the active site: from the upper lip into the enzyme and back out to the lower lip */
+    if (e.kind === 0) c.bezierCurveTo(ix, A[1], ix, B[1], B[0], B[1]);
+    else if (e.kind === 1) { c.lineTo(ix, A[1] + R * .06); c.lineTo(ix, B[1] - R * .06); c.lineTo(B[0], B[1]); }
+    else if (e.kind === 2) { c.lineTo(ix, my); c.lineTo(B[0], B[1]); }
+    else { c.lineTo(ix + R * .14, A[1]); c.lineTo(ix, my - R * .04); c.lineTo(ix + R * .18, B[1]); c.lineTo(B[0], B[1]); }
+    c.closePath();
+    var gr = c.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R * 1.15);
+    gr.addColorStop(0, '#F6CB82'); gr.addColorStop(.55, '#E2A242'); gr.addColorStop(1, '#A8681C');
+    c.fillStyle = gr; c.fill(); c.lineWidth = Math.max(1, R * .07); c.lineJoin = 'round'; c.strokeStyle = '#6E4210'; c.stroke();
+    c.restore();
+    return site;
+  }
+  /* a molecule reacting at enzyme j: down its arrow to the enzyme, into the active site, a moment there, out as the product and on
+     down to the product; u is where it is in its 2 s round (0 to 1) */
+  function reacting(u, X0, ya, yb, ym, site) {
+    if (u < .28) return [X0, lerp(ya, ym, ease(u / .28))];
+    if (u < .40) return [lerp(X0, site[0], ease((u - .28) / .12)), lerp(ym, site[1], ease((u - .28) / .12))];
+    if (u < .58) return site;
+    if (u < .70) return [lerp(site[0], X0, ease((u - .58) / .12)), lerp(site[1], ym, ease((u - .58) / .12))];
+    return [X0, lerp(ym, yb, ease((u - .70) / .30))];
+  }
+
+  L.add('metrofilm', Film({
+    title: 'The map of metabolism',
+    aria: 'An enzyme changes glucose into a product: a molecule enters the enzyme’s active site and leaves it as the product. A chain of reactions then grows from glucose to pyruvate, each reaction with its own enzyme, each enzyme a different shape, while a ring moves down it: the product of one reaction is the substrate of the next. A map of metabolism appears under the chain, which is one red line on it. The view moves out to the whole map, with molecules passing down the red line.',
+    key: [['station', 'a molecule', [0, 1]], ['enzMark', 'an enzyme', [0, 1]], ['molDotW', 'a molecule reacting'],
+          ['metroStation', 'a molecule, or a group of similar molecules', [2, 3]], ['metroLine', 'a chain of reactions', [2, 3]]],
+    M: [0, 2.6, 9.4, 12.0, 15.8],
+    notes: [['The map: the <a href="https://commons.wikimedia.org/wiki/File:Metabolic_Metro_Map.svg" target="_blank" rel="noopener">Metabolic Metro Map</a>, by Chakazul (Wikimedia Commons, CC BY-SA 4.0), here zoomed, partly darkened and with moving molecules added; this animation shares it under the same licence. It shows the main reactions only, and a few of them, such as the ribosome’s, are catalysed by RNA, not protein. Steps 1 and 2 are drawn, not measured: the enzymes’ shapes are drawn; each reaction is shown with one substrate and one product (several also use or make ATP, or use NAD); and in reaction 4 the molecule splits in two, so reactions 6 to 10 happen twice for each glucose.']],
+    /* IB lines: step 2 C1.1.2 (SL and HL: a pathway) and C1.2.8 (HL: glycolysis); step 4 C1.1.2 (SL and HL). The 0610 idea is 5.1.2 */
+    steps: [
+      { t: 0, still: 2.5, h: 'One reaction, one enzyme', p: [['ig', 'This is one metabolic reaction: an enzyme changes its **substrate**, glucose, into a **product**.']] },
+      { t: 2.6, still: 9.3, h: 'A chain of reactions', p: [['ig', 'Respiration starts with a chain of reactions, each catalysed by a different enzyme. The molecule in the white ring is the **product** of one reaction and the **substrate** of the next.'], ['ib', 'A chain of reactions like this is a **metabolic pathway**.'], ['ibhl', 'This one is **glycolysis**: 10 reactions from glucose to **pyruvate**, in the cytoplasm.']] },
+      { t: 9.4, still: 11.9, h: 'The map of metabolism', p: [['ig', 'This is a map of the main metabolic reactions in cells. The chain is one red line on this map.']] },
+      { t: 12.0, still: 15.7, h: 'All metabolic reactions', p: [['ig', 'The red line is a small part of the whole map. Every reaction on this map is catalysed by an enzyme: your cells need thousands of different enzymes.'], ['ib', 'Metabolism is a **network of reactions** that depend on each other: the pathways on this map share molecules. Each enzyme is **specific**, so each reaction needs its own enzyme, and a cell can **control its metabolism** through its enzymes.']] }
+    ],
+    make: function () {
+      var W = 560, H = 420, sc, ringAmb = null;
+      var V = [{ t: 0, cx: ONE.cx, cy: ONE.cy, h: ONE.h }, { t: 2.6, cx: ONE.cx, cy: ONE.cy, h: ONE.h }, { t: 4.2, cx: CHAIN.cx, cy: CHAIN.cy, h: CHAIN.h, about: [GLY.x, 105.5] },
+               { t: 12.0, cx: CHAIN.cx, cy: CHAIN.cy, h: CHAIN.h }, { t: 15.4, cx: WHOLE.cx, cy: WHOLE.cy, h: WHOLE.h }];
+      METRO.failed = false;   /* a map that could not come is asked for again when the film is opened again */
+      /* where everything is at time t, worked out from t alone (the names are asked for before anything is drawn); px: the size of
+         one unit on the screen, so that on a phone a molecule, an enzyme and a molecule reacting stay big enough to be seen */
+      function geo(t, px) {
+        var P = placeOf(viewAt(V, t, W, H), W, H), k = P.k, q = px || 9;
+        var r = Math.max(5 / q, Math.max(6, Math.min(15, 3.4 * k))), R = Math.max(5 / q, Math.max(7.5, Math.min(24, 5.6 * k)));
+        return { P: P, k: k, r: r, R: R, d: Math.max(2.5 / q, .26 * R), X0: P.x(GLY.x), ex: P.x(GLY.x) - 3 - .9 * R };
+      }
+      sc = scene(W, H, {
+        draw: function (c, t, amb) {
+          metroAsk(c, sc);
+          var T = t + amb, G = geo(t, screenPx(c)), P = G.P, X0 = G.X0, r = G.r;
+          /* step 3: the map comes in under the chain; then the chain goes, and the map's own red line is where it was */
+          drawMap(c, P, W, H, ease(seg(t, 9.4, 10.4)));
+          veil(c, P, .36 * ease(seg(t, 10.8, 11.6)) - .2 * ease(seg(t, 12.0, 12.8)), [['gly', 1]]);
+          flow(c, P, 'gly', T, ease(seg(t, 11.0, 11.6)), 2.5 / screenPx(c));
+          var cA = 1 - ease(seg(t, 10.0, 10.8));
+          if (t < 8.2) ringAmb = amb;   /* the ring's own clock starts when the ring does, whatever waits came before */
+          if (cA <= 0) return;
+          for (var j = 0; j < 10; j++) {
+            /* reaction j: its arrow grows from molecule j to molecule j + 1, its enzyme beside it, then the new molecule */
+            var g0 = j ? ease(seg(t, 4.4 + (j - 1) * .4, 4.7 + (j - 1) * .4)) : ease(seg(t, .7, 1.4));
+            if (g0 <= 0) continue;
+            var ya = P.y(chainY(j)) + r + 2, yb = P.y(chainY(j + 1)) - r - 2, ym = (ya + yb) / 2;
+            c.save(); c.globalAlpha = cA;
+            D.arrow(c, X0, ya, X0, lerp(ya, yb, g0), Math.max(2, .8 * G.k), '#FF6B5E', { head: Math.max(6, 2.6 * G.k), headW: Math.max(4.2, 1.9 * G.k), halo: 'rgba(9,18,28,.6)' });
+            c.restore();
+            var site = enzyme(c, G.ex, ym, G.R, ENZ[j], cA * (j ? g0 : ease(seg(t, .7, 1.2))));
+            /* a molecule reacting, once the arrow is whole: into this enzyme's active site, out as the product */
+            if (g0 >= 1) {
+              var u = (((T - 1.4) * .5 + j * .37) % 1 + 1) % 1, p = reacting(u, X0, ya - r * .2, yb + r * .2, ym, site);
+              dot(c, p[0], p[1], G.d, cA * Math.min(1, u * 12, (1 - u) * 12));
+            }
+          }
+          for (var m = 0; m <= 10; m++) {
+            var ma = m === 0 ? 1 : m === 1 ? ease(seg(t, 1.4, 1.9)) : ease(seg(t, 4.6 + (m - 2) * .4, 4.8 + (m - 2) * .4));
+            molecule(c, X0, P.y(chainY(m)), r, m === 0 || m === 10, cA * ma);
+          }
+          /* the ring: the product of one reaction is the substrate of the next, down the chain from glucose 6-phosphate, and round again */
+          if (t >= 8.2) {
+            var ph = Math.max(0, (t - 8.2 + amb - (ringAmb == null ? amb : ringAmb)) / .85), idx = Math.floor(ph) % 9, fr = ph - Math.floor(ph), jr = idx + 1;
+            var yr = P.y(chainY(jr)), ra = ease(seg(t, 8.2, 8.6));
+            if (fr > .62) { var gl = ease((fr - .62) / .38); if (jr < 9) yr = lerp(P.y(chainY(jr)), P.y(chainY(jr + 1)), gl); else ra *= 1 - gl; }
+            else if (idx === 0 && ph >= 9) ra *= Math.min(1, fr / .2);
+            c.save(); c.globalAlpha = cA * ra; c.lineWidth = 2.6; c.strokeStyle = '#FFFFFF'; c.beginPath(); c.arc(X0, yr, r + 5, 0, TAU); c.stroke(); c.restore();
+          }
+        },
+        /* the names are laid out once and fade in, one at a time, so none re-wraps or jumps when the next one comes */
+        labels: function (t) {
+          var it = [], G = geo(t), P = G.P, X0 = G.X0;
+          if (t < 2.6) {
+            var ym0 = (P.y(chainY(0)) + G.r + 2 + P.y(chainY(1)) - G.r - 2) / 2;
+            it.push({ id: 'glc', text: 'substrate: glucose', x: X0, y: P.y(104), side: 'T' });
+            it.push({ id: 'enz', text: 'enzyme', x: G.ex - G.R * .3, y: ym0 - G.R * .55, side: 'T', op: ease(seg(t, .9, 1.2)) });
+            it.push({ id: 'pro', text: 'product: glucose\u00A06\u2011phosphate', x: X0, y: P.y(chainY(1)) + G.r * .4, side: 'B', op: ease(seg(t, 1.8, 2.1)) });
+            return it;
+          }
+          /* glucose's line ends on the chain's glucose, then on the map's own station for it as the chain goes */
+          it.push({ id: 'glc', text: 'glucose', x: P.x(lerp(GLY.x, 556, ease(seg(t, 10.0, 10.8)))), y: P.y(104), side: 'T' });
+          if (t < 12.0) it.push({ id: 'pyr', text: 'pyruvate', x: P.x(561.5), y: P.y(517), side: 'B', op: ease(seg(t, 8.0, 8.3)) });
+          return it;
+        }
+      });
+      return sc;
+    }
+  }));
+
+  L.add('cyclefilm', Film({
+    title: 'Chains and cycles (IB Biology HL)',
+    aria: 'The map of metabolism. Glycolysis is lit: a line from glucose to pyruvate, with molecules passing down it. Then the Krebs cycle and the Calvin cycle are lit: two loops, with molecules passing round them in the direction of the map’s arrows. RuBP is named on the Calvin cycle.',
+    key: [['molDotW', 'a molecule reacting'], ['metroStation', 'a molecule, or a group of similar molecules'], ['metroLine', 'a pathway']],
+    M: [0, 2.8, 4.4, 6.0],
+    notes: [['The map: the <a href="https://commons.wikimedia.org/wiki/File:Metabolic_Metro_Map.svg" target="_blank" rel="noopener">Metabolic Metro Map</a>, by Chakazul (Wikimedia Commons, CC BY-SA 4.0), here zoomed, partly darkened and with moving molecules added; this animation shares it under the same licence. The moving molecules follow the map’s own arrows.']],
+    /* IB lines: C1.1.13 (HL), with the guide's three examples: glycolysis, the Krebs cycle and the Calvin cycle */
+    steps: [
+      { t: 0, still: 2.7, h: 'A linear pathway', p: [['ibhl', '**Glycolysis** is a **linear pathway**: its first substrate is glucose, and its last product, **pyruvate**, is not a substrate of its first reaction.']] },
+      { t: 2.8, still: 4.3, h: 'A cyclical pathway', p: [['ibhl', 'The **Krebs cycle** (the map’s citric acid cycle) is a **cyclical pathway**: its last reaction regenerates **oxaloacetate**, a substrate of its first reaction.']] },
+      { t: 4.4, still: 5.9, h: 'Another cycle', p: [['ibhl', 'The **Calvin cycle** (the map’s carbon fixation) is cyclical too: its last reaction regenerates **RuBP** (on the map, a pentose phosphate), the molecule that accepts carbon dioxide in its first reaction.']] }
+    ],
+    make: function () {
+      var W = 560, H = 420, sc;
+      var V = [{ t: 0, cx: WHOLE.cx, cy: WHOLE.cy, h: WHOLE.h }, { t: .2, cx: WHOLE.cx, cy: WHOLE.cy, h: WHOLE.h }, { t: 2.0, cx: THREE.cx, cy: THREE.cy, h: THREE.h }];
+      METRO.failed = false;
+      sc = scene(W, H, {
+        draw: function (c, t, amb) {
+          metroAsk(c, sc);
+          var T = t + amb, P = placeOf(viewAt(V, t, W, H), W, H), q = 2.5 / screenPx(c);
+          drawMap(c, P, W, H, 1);
+          var lit = [['gly', ease(seg(t, 1.4, 2.0))], ['tca', ease(seg(t, 3.0, 3.6))], ['cfx', ease(seg(t, 4.6, 5.2))]];
+          veil(c, P, .5 * ease(seg(t, .3, 1.3)), lit);
+          flow(c, P, 'gly', T, ease(seg(t, 1.8, 2.3)), q);
+          flow(c, P, 'tca', T, ease(seg(t, 3.4, 3.9)), q);
+          flow(c, P, 'cfx', T, ease(seg(t, 5.0, 5.5)), q);
+        },
+        /* every name laid out from the first frame, each fading in with its pathway (glycolysis's at once: it leads the eye there) */
+        labels: function (t) {
+          var P = placeOf(viewAt(V, t, W, H), W, H);
+          return [
+            { id: 'gly', text: 'glycolysis: linear', x: P.x(556), y: P.y(99), side: 'T' },
+            { id: 'tca', text: 'Krebs cycle: cyclical', x: P.x(395.13), y: P.y(621.7), side: 'B', op: ease(seg(t, 3.7, 4.0)) },
+            { id: 'cfx', text: 'Calvin cycle: cyclical', x: P.x(370), y: P.y(219.2), side: 'T', op: ease(seg(t, 5.2, 5.5)) },
+            { id: 'rubp', text: 'RuBP', x: P.x(318.5), y: P.y(250), side: 'T', op: ease(seg(t, 5.5, 5.8)) }
+          ];
+        }
+      });
+      return sc;
     }
   }));
 

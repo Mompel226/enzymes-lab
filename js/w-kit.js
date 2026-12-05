@@ -105,6 +105,7 @@
       var seen = {};
       return labelsAt(t).filter(function (q) { if (all) return true; if (seen[q.id]) return false; seen[q.id] = 1; return true; }).map(function (q) {
         var p = lay().to(q.x, q.y), o = { id: q.id, text: q.text, x: p[0], y: p[1], side: q.side, pri: q.pri };
+        if (q.op != null) o.op = q.op;   /* a name fading in (the map films, 5 Dec 2026): laid out from its first frame, so nothing re-wraps */
         if (q.alts) o.alts = q.alts.map(function (a) { return lay().to(a[0], a[1]); });
         if (q.was) o.was = q.was;
         return o;
@@ -230,6 +231,11 @@
     siteBeads: '<circle fill="#48D6C4" cx="10" cy="7" r="2.4"/><circle fill="#48D6C4" cx="14" cy="5" r="2.4"/><circle fill="#48D6C4" cx="18" cy="7" r="2.4"/>',
     enzMark: '<path fill="#E2A242" stroke="#8A520C" stroke-width=".7" d="M6 8c0-4 5-6 9-5s7 4 5 7-4 3-7 3-7-1-7-5z"/>',
     molDot: '<circle fill="#FFC95C" cx="14" cy="8" r="3.4"/>',
+    /* the map of metabolism's films (5 Dec 2026): the chain's molecule, a molecule reacting, and the Metabolic Metro Map's own station and line */
+    station: '<circle fill="#FFE9B3" stroke="#2B1A08" stroke-width="1.4" cx="14" cy="7" r="5"/>',
+    molDotW: '<circle fill="#FFFFFF" stroke="#1B2430" stroke-width="1.2" cx="14" cy="7" r="3.2"/>',
+    metroStation: '<circle fill="#F7B66B" stroke="#D38427" stroke-width="2" cx="14" cy="7" r="4.6"/>',
+    metroLine: '<path stroke="#7D8A99" stroke-width="3.4" stroke-linecap="round" d="M3 7H25"/>',
     h2: '<circle fill="#F2F5F8" cx="11" cy="7" r="3.2"/><circle fill="#F2F5F8" cx="16.6" cy="7" r="3.2"/>',
     co2: '<circle fill="#FF6B5E" cx="7" cy="7" r="3.6"/><circle fill="#FF6B5E" cx="21" cy="7" r="3.6"/><circle fill="#8D97A3" cx="14" cy="7" r="3.8"/>',
     formate: '<circle fill="#F2F5F8" cx="14" cy="2.6" r="2.4"/><circle fill="#FF6B5E" cx="8.6" cy="10" r="3.4"/><circle fill="#FF6B5E" cx="19.4" cy="10" r="3.4"/><circle fill="#8D97A3" cx="14" cy="7.4" r="3.6"/>',

@@ -77,13 +77,20 @@
   var ROUNDS = 3;                                        /* rounds under 80% before "ask your teacher for help" */
   /* the questions that must be right at the first try: 80% of n, rounded up */
   function need(n) { n = Math.floor(+n || 0); return n > 0 ? Math.ceil(n * 4 / 5) : 0; }
-  /* one round's letters (f right at the first try · 1 right after more · t tried · 0 not tried) against n questions */
-  function read(l, n) {
-    l = String(l || ''); n = Math.floor(+n || 0);
-    var f = 0, tried = 0;
-    for (var i = 0; i < n; i++) { var c = l.charAt(i); if (c === 'f') f++; if (c === 'f' || c === '1' || c === 't') tried++; }
-    var full = n > 0 && tried >= n;
-    return { f: f, tried: tried, full: full, pass: full && f >= need(n) };
+  /* one round's letters (f right at the first try · 1 right after more · t tried · 0 not tried) against n questions.
+     §qk (5 Dec 2026): `g`, the places of the station's Quick checks, stay out of the count: f, tried, full and the 80% are
+     of the other m questions, and the answer adds m and g (every Quick check right in this round). The script's _hw80Read_. */
+  function read(l, n, g) {
+    l = String(l || ''); n = Math.floor(+n || 0); g = g && g.length ? g : null;
+    var f = 0, tried = 0, m = 0, ok = true;
+    for (var i = 0; i < n; i++) {
+      var c = l.charAt(i);
+      if (g && g.indexOf(i) >= 0) { if (c !== 'f' && c !== '1') ok = false; continue; }
+      m++; if (c === 'f') f++; if (c === 'f' || c === '1' || c === 't') tried++;
+    }
+    var full = m > 0 && tried >= m, o = { f: f, tried: tried, full: full, pass: full && f >= need(m) };
+    if (g) { o.m = m; o.g = ok; }
+    return o;
   }
   /* when the next round opens after a round that ends at `now`: `nx` is the script's own next 06:00 (the school's time)
      when it answered; a page left open past it moves on a day at a time */
@@ -97,18 +104,23 @@
   function stand(s, loc, now) {
     var V = s && s.r80;
     if (!V) return null;
-    var n = +s.total || 0;
+    /* §qk: with a Quick check, n is the other questions; q says where the Quick check stands (done · last: only it is left ·
+       todo) */
+    var g = V.g && V.g.length ? V.g : null, total = +s.total || 0, n = total - (g ? g.length : 0);
     var o = { state: V.v, used: +V.used || 0, opens: +V.opens || 0, help: !!V.help, f: V.f == null ? null : +V.f,
               need: +V.need || need(n), n: n, tried: null };
+    if (g) o.q = V.q || 'todo';
     if (o.state === 'done' || !loc) return o;
-    var r = read(loc.l, n);
+    var r = read(loc.l, total, g), ok = !g || r.g || V.q === 'done';
+    if (g && r.g) o.q = 'done';
     o.tried = r.tried;
     /* the round on the page counts and the script has not seen it finished: a later round than the script knows, or the
        same one, which it saw still being answered */
     var open = loc.go > (+V.go || 0) || (loc.go === (+V.go || 0) && (V.v === 'round' || V.v === 'none'));
     if (!open) return o;
     if (r.tried) o.f = r.f;
-    if (r.pass) { o.state = 'done'; o.help = false; o.opens = 0; o.mine = true; }
+    if (r.pass && ok) { o.state = 'done'; o.help = false; o.opens = 0; o.mine = true; if (g) o.q = 'done'; }
+    else if (r.pass) { o.state = 'round'; o.q = 'last'; o.mine = true; }     /* §qk: the others are enough: the Quick check is left */
     else if (r.full) { o.state = 'again'; o.used = o.used + 1; o.opens = nextOpen(s.nx, now); o.help = o.used >= (s.rounds || ROUNDS); o.mine = true; }
     else o.state = (r.tried || o.used) ? 'round' : 'none';
     return o;
@@ -121,6 +133,7 @@
   /* a few words for the note's list and a screen reader */
   function words(st, now) {
     if (st.state === 'done') return 'done';
+    if (st.q === 'last') return 'pass the Quick check';
     if (st.state === 'none') return 'not started';
     if (st.state === 'round') return 'round ' + (st.used + 1);
     if (st.opens > now) return 'round ' + (st.used + 1) + ' opens ' + when(st.opens);
@@ -130,6 +143,7 @@
      next round is open). A round must be finished before the next one, and the next one opens the next day. */
   function whyOf(st, now) {
     if (!st || st.state === 'done') return '';
+    if (st.q === 'last') return 'Pass the Quick check first.';
     if (st.state === 'round' && st.tried) return 'Answer every question in this round first.';
     if (st.state === 'again' && st.opens > now) return 'Round ' + (st.used + 1) + ' opens on ' + when(st.opens) + '.';
     return '';
@@ -158,13 +172,18 @@
       out.push('This station is done for your homework.');
       return { kind: 'done', text: out };
     }
+    var qk = st.q === 'todo' ? ['Pass the Quick check too.'] : [];          /* §qk */
     if (st.state === 'none') {
-      return { kind: 'none', text: ['This station is homework.', 'It is done when you have answered every question and at least ' + st.need + ' of ' + n +
+      return { kind: 'none', text: st.q ? ['This station is homework.', 'It is done when you have answered the other ' + n + ' questions, with at least ' + st.need +
+        ' right at your first try (80%), and passed the Quick check.'] : ['This station is homework.', 'It is done when you have answered every question and at least ' + st.need + ' of ' + n +
         ' were right at your first try (80%).'] };
     }
+    if (st.state === 'round' && st.q === 'last') {
+      return { kind: 'partly', text: ['Your answers are enough: ' + (st.f == null ? st.need : st.f) + ' of ' + n + ' right at the first try.', 'Now pass the Quick check to finish this station.'] };
+    }
     if (st.state === 'round') {
-      return { kind: 'partly', text: ['Round ' + nxt + ': you have answered ' + (st.tried || 0) + ' of ' + n + ' questions.', 'Answer every question to finish the round.',
-        'You need ' + st.need + ' of ' + n + ' right at the first try.'] };
+      return { kind: 'partly', text: ['Round ' + nxt + ': you have answered ' + (st.tried || 0) + ' of ' + n + ' questions' + (st.q ? ' (not counting the Quick check).' : '.'), 'Answer every question to finish the round.',
+        'You need ' + st.need + ' of ' + n + ' right at the first try.'].concat(qk) };
     }
     if (!st.used) {
       return { kind: 'none', text: ['Your teacher set this station as homework after you answered these questions.',
@@ -173,6 +192,7 @@
     if (st.help) out.push('You have used ' + st.used + ' rounds.', 'Ask your teacher for help: your teacher can see this.');
     else out.push(last(st.used), 'You need ' + st.need + '.', 'This station is not done yet.');
     if (!(st.opens > now)) out.push('Round ' + nxt + ' is open.');
+    out = out.concat(qk);
     return { kind: 'partly', text: out, steps: steps(st, now) };
   }
 
@@ -192,6 +212,10 @@
         if (v && typeof v === 'object' && /^(done|again|round|none)$/.test(String(v.v))) {
           o.r80 = { v: String(v.v), used: Math.max(0, +v.used || 0), opens: Math.max(0, +v.opens || 0), go: Math.max(0, +v.go || 0),
                     full: !!v.full, f: v.f == null ? null : Math.max(0, +v.f || 0), need: Math.max(0, +v.need || 0), help: !!v.help };
+          /* §qk: the places of the station's Quick checks, and where they stand */
+          if (Array.isArray(v.g) && v.g.length && v.g.every(function (x) { return x === Math.floor(x) && x >= 0; })) {
+            o.r80.g = v.g.slice(); o.r80.q = /^(done|last|todo)$/.test(String(v.q)) ? String(v.q) : 'todo';
+          }
           o.nx = Math.max(0, +hw.nx || 0); o.rounds = Math.max(1, +hw.rounds || ROUNDS);
         }
         return o;
@@ -235,7 +259,7 @@
     if (!s || !s.r80) return null;
     now = now || Date.now();
     var loc = cfg ? call(cfg.round, s.id) : null, at = now;
-    if (loc && read(loc.l, s.total).full) { var k = s.id + '@' + loc.go; at = ended80[k] || (ended80[k] = now); }
+    if (loc && read(loc.l, s.total, s.r80.g).full) { var k = s.id + '@' + loc.go; at = ended80[k] || (ended80[k] = now); }
     return stand(s, loc, at);
   }
   /* one station as the row and the note show it: under the rule from where its rounds stand; else by the count */
@@ -368,6 +392,9 @@
      is done, and when the next round opens. `st` is where the station stands now (stand), `name` the station's name. */
   function roundSays(st, name, now) {
     var done = st.state === 'done', k = done ? st.used + 1 : st.used, lines = [];
+    /* §qk: the other questions are enough, and the Quick check is left (the round stays open for it) */
+    if (!done && st.q === 'last') return { listTitle: '', list: [], kind: 'partly', kicker: 'Your homework · ' + name, title: 'Your answers are enough',
+      score: [String(st.f == null ? st.need : st.f), 'of ' + st.n + ' right at the first try', ''], lines: ['Now pass the Quick check to finish this station.'] };
     if (done) lines.push('This station is done for your homework.');
     else {
       lines.push(st.help ? 'You have used ' + st.used + ' rounds. Ask your teacher for help: your teacher can see this.' : 'This station is not done yet.');
@@ -452,9 +479,14 @@
   function refresh(id) {
     var s = station(id);
     if (!s || !s.r80) return;
-    var loc = cfg ? call(cfg.round, id) : null, f = !!(loc && read(loc.l, s.total).full), key = id + '@' + (loc ? loc.go : 0);
-    var ended = f && !full80[key];
-    if (ended) { full80[key] = 1; if (cfg) call(cfg.save); }
+    var g = s.r80.g || null, loc = cfg ? call(cfg.round, id) : null, r = loc ? read(loc.l, s.total, g) : null, key = id + '@' + (loc ? loc.go : 0);
+    /* a round ends when its questions are all tried; §qk: a round whose other questions pass is told again when its Quick
+       check is passed, because that is when the station is done */
+    var f = !!(r && r.full), q = !!(g && r && r.pass && r.g);
+    var ended = (f && !full80[key]) || (q && !full80[key + ':q']);
+    if (f) full80[key] = 1;
+    if (q) full80[key + ':q'] = 1;
+    if (ended && cfg) call(cfg.save);
     redraw();
     if (ended) { var st = standing(s); if (st && st.mine) tell(roundSays(st, (cfg && call(cfg.name, id)) || s.name, Date.now())); }
   }

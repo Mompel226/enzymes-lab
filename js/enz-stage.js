@@ -47,7 +47,7 @@
   function putNames(lay, items, narrow, key) {
     var vb = lay.vb, e = vb.ext || 0, o = { items: items, left: -2, right: vb.bw + 2, font: lay.f, top: vb.y + 4, bottom: vb.y + vb.h - 4, bandT: -3 - e, bandB: vb.bh + e + 3, bandL: 2, bandR: vb.bw - 2 };
     if (narrow) {
-      var P = L.pinLabels(Object.assign({}, o, { gap: 4 }));
+      var P = L.pinLabels(Object.assign({}, o, { items: items.filter(function (q) { return q.op == null || q.op > .02; }), gap: 4 }));   /* a name not yet faded in has no pin */
       if (key) { key.hidden = !P.order.length; key.innerHTML = P.order.map(function (q) { return '<li><b>' + q.n + '</b> ' + L.esc(q.text) + '</li>'; }).join(''); }
       return P.svg;
     }
@@ -137,6 +137,9 @@
         raf = requestAnimationFrame(amble);
       }
       sp = L.stepper({ steps: K.readerSteps(steps, TL.R), end: TL.end, render: draw, flow: TL.flow, stills: K.stillsOf(steps, TL) });
+      /* a scene whose picture comes later (the map of metabolism, fetched at its first frame) is drawn again the moment it comes,
+         also with Reduce motion, where no frame follows by itself (5 Dec 2026) */
+      scene.repaint = function () { if (S.box.isConnected && sp) sp.paint(sp.time()); };
       var box = K.mount(S, sp, 'mf', cfg.key ? [{ key: cfg.key }].concat(cfg.notes || []) : (cfg.notes || []), function (Dw, nar) {
         narrow = nar;
         lay = frame(svg, bg, scene.W, scene.H, Dw, nar, 14.5);
