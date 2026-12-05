@@ -200,89 +200,204 @@
   }
 
   /* ======================================================================= 1. What a catalyst does (station 1)
-     Hydrogen peroxide in water: alone it breaks down very slowly; with catalase, fast. Catalase is the real molecule (1DGB),
-     at one scale with the small molecules: 24 px to 1 nm. Two hydrogen peroxide molecules give two water molecules and one
-     oxygen molecule (2 H₂O₂ → 2 H₂O + O₂): catalase takes them one after the other at its active site (in reality deep
-     inside, at a haem group, along a narrow channel: the molecules enter at the surface over it and are not drawn inside). */
+     Hydrogen peroxide in water: alone it breaks down very slowly; with catalase, fast. Catalase is the real molecule (1DGB), at
+     one scale with the small molecules: 24 px to 1 nm. A simulation (the review of 5 Dec 2026: the molecules had circled fixed
+     points and then dashed at the enzyme, as if it pulled them in; the products slowed to a stop in clumps; catalase raced in and
+     then crept). Every small molecule moves on a straight line at one speed, in a slab of water in front of catalase's middle (its
+     depth towards the reader shows only as what is drawn in front of what), and turns only where it hits something: the frame's
+     edge, another molecule, or catalase's measured front surface (a depth map). Two hydrogen peroxide molecules meet and react,
+     once, with no catalyst (step 1: very slowly). Catalase is already there, further along the water: in step 2 the view moves
+     along to it, everything sliding together, and the frame's left edge is then open water (the water's wall is further left).
+     A hydrogen peroxide molecule reacts only where its path meets the entrance of one of catalase's channels: the surface point
+     nearest each haem group (the shortest way out, about 2 nm), on the half towards the reader; the reaction happens deep inside
+     (the channel is not drawn). Nothing is aimed: the meetings come from the molecules' own paths. Catalase's two steps, as
+     measured: the first molecule leaves one water molecule; the second, one water and one oxygen molecule. Products leave the
+     entrance on straight lines at one speed and go on moving, also while a step waits. Catalase moves too (5 Dec 2026): a slow
+     straight drift (on the story's time) and a small sway as it tumbles. Played forward from 0 at 30 steps a second. */
+  var CAT_VIEW = { yaw: .5, pitch: .25 }, CAT_S = 24, CAT_PAN = 340;
+  /* catalase's front surface in the resting view, for what hits it: its depth towards the reader (px) on a 2 px grid about its
+     centre; and the entrances of its channels (px from its centre, with their depth) */
+  function catShape() {
+    var CA = catalase(); if (!CA) return null; if (CA.shape) return CA.shape;
+    var s = CAT_S, P = project(CA.M.v, CAT_VIEW, 0, 0, s), G = 2, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    P.forEach(function (p) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    x0 = Math.floor(x0) - 2; y0 = Math.floor(y0) - 2;
+    var w = Math.ceil((x1 - x0) / G) + 3, h = Math.ceil((y1 - y0) / G) + 3, zb = new Float32Array(w * h).fill(-1e9);
+    var fz = CA.M.fn.map(function (n) { return D.turn(n, CAT_VIEW.yaw, CAT_VIEW.pitch, 0)[2]; });
+    CA.M.tri.forEach(function (t, j) {
+      if (fz[j] <= 0) return;
+      var a = P[t[0]], b = P[t[1]], c = P[t[2]], den = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y); if (!den) return;
+      var gx0 = Math.max(0, Math.floor((Math.min(a.x, b.x, c.x) - x0) / G)), gx1 = Math.min(w - 1, Math.ceil((Math.max(a.x, b.x, c.x) - x0) / G));
+      var gy0 = Math.max(0, Math.floor((Math.min(a.y, b.y, c.y) - y0) / G)), gy1 = Math.min(h - 1, Math.ceil((Math.max(a.y, b.y, c.y) - y0) / G));
+      for (var gy = gy0; gy <= gy1; gy++) for (var gx = gx0; gx <= gx1; gx++) {
+        var X = x0 + gx * G, Y = y0 + gy * G, l0 = ((b.y - c.y) * (X - c.x) + (c.x - b.x) * (Y - c.y)) / den, l1 = ((c.y - a.y) * (X - c.x) + (a.x - c.x) * (Y - c.y)) / den, l2 = 1 - l0 - l1;
+        if (l0 < -.01 || l1 < -.01 || l2 < -.01) continue;
+        var z = (l0 * a.z + l1 * b.z + l2 * c.z) * s, k = gy * w + gx;
+        if (z > zb[k]) zb[k] = z;
+      }
+    });
+    function at(lx, ly) { var gx = Math.round((lx - x0) / G), gy = Math.round((ly - y0) / G); return gx < 0 || gy < 0 || gx >= w || gy >= h ? -1e9 : zb[gy * w + gx]; }
+    /* which way is out of catalase at (lx, ly), in the picture's plane: down the slope of its depth; at its edge, away from its centre */
+    function normal(lx, ly) {
+      var zl = at(lx - 3, ly), zr = at(lx + 3, ly), zu = at(lx, ly - 3), zd = at(lx, ly + 3), n;
+      if (zl < -1e8 || zr < -1e8 || zu < -1e8 || zd < -1e8 || Math.hypot(zr - zl, zd - zu) < .5) n = [lx, ly];
+      else n = [-(zr - zl), -(zd - zu)];
+      var m = Math.hypot(n[0], n[1]) || 1; return [n[0] / m, n[1] / m];
+    }
+    /* a channel's entrance: of the surface points the reader can see (nothing of catalase in front of them) at its outline, level
+       with the water's layer, the one nearest its haem group: a short way out, 2.1 to 2.6 nm */
+    var ents = [];
+    CA.haem.forEach(function (h) {
+      var best = -1, bd = 1e9;
+      CA.M.v.forEach(function (v, i) {
+        var z = P[i].z * s; if (z < -10 || z > 20 || Math.abs(at(P[i].x, P[i].y) - z) > 3) return;
+        var d = Math.hypot(v[0] - h[0], v[1] - h[1], v[2] - h[2]); if (d < bd) { bd = d; best = i; }
+      });
+      if (best >= 0 && bd < 3) ents.push({ x: P[best].x, y: P[best].y, z: P[best].z * s, v: CA.M.v[best], nm: bd });
+    });
+    return (CA.shape = { at: at, normal: normal, ents: ents });
+  }
+  function CatSim(seed) {
+    /* 60 hydrogen peroxide molecules on the water (about 37 in the picture), 100 px a second, in a layer 40 px deep level with
+       catalase's middle, so that they meet catalase at its outline; a molecule meets an entrance when it hits catalase within
+       24 px of it (the opening drawn there) */
+    var W = 560, H = 400, WX = W + CAT_PAN, ZL = -15, ZM = 25, SP = 100, r = 5, dt = 1 / 30, RC = 24, NH = 60;
+    var R = rng(seed), sh = catShape(), mols = [], time = 0, entries = [], wait = [], spont = null, made = 0, nextId = 100;
+    /* catalase's centre on the water (px) at the story's time tc: a slow straight drift (away from step 3's box); at 7.2 s it stands
+       where the view centres it */
+    function cat(tc) { return [CAT_PAN + 392 + 1.2 * (tc - 7.2), 210 - .5 * (tc - 7.2)]; }
+    function unit(v) { var q = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / q, v[1] / q, v[2] / q]; }
+    function add(kind, x, y, z, dir, id) { var m = { kind: kind, x: x, y: y, z: z, vx: dir[0] * SP, vy: dir[1] * SP, vz: dir[2] * SP, a: R() * TAU, spin: (R() - .5) * 2, id: id == null ? nextId++ : id, born: time }; mols.push(m); return m; }
+    function inside(x, y, z, tc) { if (!sh) return false; var c0 = cat(tc), d = sh.at(x - c0[0], y - c0[1]); return d > -1e8 && z < d + r + 2; }
+    /* which way is out of catalase for a molecule at depth z at (lx, ly): towards the free water around it (catalase's front is
+       lower there than the molecule), looked for on a ring of 16 points 6 px away; deep inside, away from catalase's centre */
+    function away(lx, ly, z) {
+      var nx = 0, ny = 0;
+      for (var j = 0; j < 16; j++) { var c1 = Math.cos(j * TAU / 16), s1 = Math.sin(j * TAU / 16); if (sh.at(lx + 6 * c1, ly + 6 * s1) < z - r) { nx += c1; ny += s1; } }
+      if (!nx && !ny) { nx = lx; ny = ly; }
+      var q = Math.hypot(nx, ny) || 1; return [nx / q, ny / q];
+    }
+    /* a molecule that catalase's outline has come onto goes out the way out, to just beyond the outline */
+    function out(m, c0) {
+      for (var k = 0; k < 40; k++) {
+        var lx = m.x - c0[0], ly = m.y - c0[1]; if (sh.at(lx, ly) < m.z - r) return;
+        var n = away(lx, ly, m.z); m.x += n[0]; m.y += n[1];
+      }
+    }
+    /* the pair that reacts without a catalyst: on straight paths that meet at 2.2 s, in step 1's view */
+    var P0 = [170, 120, (ZL + ZM) / 2];
+    [[-.5, 0], [Math.PI + .9, 1]].forEach(function (q) { var d = [Math.cos(q[0]), Math.sin(q[0]), 0]; add('h2o2', P0[0] - d[0] * SP * 2.2, P0[1] - d[1] * SP * 2.2, P0[2], d, q[1]); });
+    /* the others, spread over the whole water, clear of catalase and of each other, each on its own straight line in any direction */
+    for (var i = 2; i < NH; i++) {
+      var x, y, z, tr2 = 0;
+      do { x = 20 + R() * (WX - 40); y = 20 + R() * (H - 40); z = ZL + 5 + R() * (ZM - ZL - 10); tr2++; }
+      while (tr2 < 80 && (inside(x, y, z, 0) || mols.some(function (m) { return Math.hypot(m.x - x, m.y - y, m.z - z) < 30; })));
+      var th2 = R() * TAU, ph = Math.asin((2 * R() - 1) * .3);
+      add('h2o2', x, y, z, [Math.cos(th2) * Math.cos(ph), Math.sin(th2) * Math.cos(ph), Math.sin(ph)], i);
+    }
+    function step(tc) {
+      time += dt;
+      var c0 = cat(tc), i, m;
+      for (i = 0; i < mols.length; i++) {
+        m = mols[i];
+        var x0 = m.x, y0 = m.y;
+        m.x += m.vx * dt; m.y += m.vy * dt; m.z += m.vz * dt; m.a += m.spin * dt;
+        /* the water's walls: the frame's edges (in depth, the slab's faces: a turn there does not show in the picture); each a
+           mirror, so a molecule's way is its straight line folded at the walls */
+        if (m.x < r) { m.x = 2 * r - m.x; m.vx = -m.vx; } else if (m.x > WX - r) { m.x = 2 * (WX - r) - m.x; m.vx = -m.vx; }
+        if (m.y < r) { m.y = 2 * r - m.y; m.vy = -m.vy; } else if (m.y > H - r) { m.y = 2 * (H - r) - m.y; m.vy = -m.vy; }
+        if (m.z < ZL) { m.z = 2 * ZL - m.z; m.vz = -m.vz; } else if (m.z > ZM) { m.z = 2 * ZM - m.z; m.vz = -m.vz; }
+        if (!sh) continue;
+        /* catalase: a molecule that meets it bounces back from its outline, in the picture's plane; a hydrogen peroxide molecule
+           that meets a channel's entrance goes in */
+        var lx = m.x - c0[0], ly = m.y - c0[1], d = sh.at(lx, ly);
+        if (d > -1e8 && m.z < d + r) {
+          var e = -1;
+          if (m.kind === 'h2o2') sh.ents.forEach(function (q, k) { if (e < 0 && Math.hypot(lx - q.x, ly - q.y) < RC) e = k; });
+          if (e >= 0) { m.gone = true; entries[e] = (entries[e] || 0) + 1; wait.push({ t: time + .15, e: e, n: entries[e] }); continue; }
+          /* back to where it was, turned about the outline, and on with its new way (out of catalase, if catalase has come onto it) */
+          var n = away(x0 - c0[0], y0 - c0[1], m.z), v = m.vx * n[0] + m.vy * n[1];
+          if (v < 0) { m.vx -= 2 * v * n[0]; m.vy -= 2 * v * n[1]; }
+          m.x = x0; m.y = y0;
+          out(m, c0);
+          var nx2 = m.x + m.vx * dt, ny2 = m.y + m.vy * dt;
+          if (sh.at(nx2 - c0[0], ny2 - c0[1]) < m.z - r) { m.x = nx2; m.y = ny2; }
+          else { var hv = Math.hypot(m.vx, m.vy); m.vx = n[0] * hv; m.vy = n[1] * hv; }   /* in a hollow of the outline: straight out */
+        }
+      }
+      /* two molecules that meet bounce off each other, as two equal balls do; the first pair meets only each other, and reacts */
+      for (var a = 0; a < mols.length; a++) for (var b = a + 1; b < mols.length; b++) {
+        var p = mols[a], q = mols[b];
+        if (p.gone || q.gone) continue;
+        var dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, d2 = dx * dx + dy * dy + dz * dz;
+        if (!spont && (p.id < 2 || q.id < 2) && p.id + q.id !== 1) continue;
+        if (d2 >= 4 * r * r) continue;
+        if (!spont && p.id + q.id === 1) {
+          /* no catalyst: the two react where they meet, giving two water molecules and one oxygen molecule, which leave apart */
+          p.gone = q.gone = true;
+          var mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, mz = (p.z + q.z) / 2;
+          spont = { t: time, ids: [nextId, nextId + 1, nextId + 2] };
+          add('water', mx, my, mz, [Math.cos(.5), Math.sin(.5), 0]); add('water', mx, my, mz, [Math.cos(2.7), Math.sin(2.7), 0]); add('oxygen', mx, my, mz, [Math.cos(4.5), Math.sin(4.5), 0]);
+          continue;
+        }
+        var dd = Math.sqrt(d2) || 1, nx = dx / dd, ny = dy / dd, nz = dz / dd, u = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny + (q.vz - p.vz) * nz;
+        if (u < 0) { p.vx += u * nx; p.vy += u * ny; p.vz += u * nz; q.vx -= u * nx; q.vy -= u * ny; q.vz -= u * nz; }
+        var pu = (2 * r - dd) / 2; p.x -= nx * pu; p.y -= ny * pu; p.z -= nz * pu; q.x += nx * pu; q.y += ny * pu; q.z += nz * pu;
+      }
+      for (i = mols.length - 1; i >= 0; i--) if (mols[i].gone) mols.splice(i, 1);
+      /* one speed for every small molecule; in so thin a layer each moves mostly along it (its depth part at most 0.3 of its speed),
+         so that none creeps across the picture */
+      mols.forEach(function (o) {
+        o.vz = Math.max(-.3 * SP, Math.min(.3 * SP, o.vz));
+        var h = Math.hypot(o.vx, o.vy) || 1, k2 = Math.sqrt(SP * SP - o.vz * o.vz) / h; o.vx *= k2; o.vy *= k2;
+      });
+      /* catalase's two steps: the first molecule in leaves one water molecule; the second, one water and one oxygen molecule.
+         They leave the entrance outwards, on straight lines */
+      for (var k = wait.length - 1; k >= 0; k--) if (wait[k].t <= time) {
+        var w = wait.splice(k, 1)[0], en = sh.ents[w.e], c1 = cat(tc);
+        (w.n % 2 ? ['water'] : ['water', 'oxygen']).forEach(function (kind, j) {
+          var th2 = Math.atan2(en.y, en.x) + (j ? .5 : -.5) * (R() + .3);
+          var m2 = add(kind, c1[0] + en.x, c1[1] + en.y, Math.max(ZL + 1, Math.min(ZM - 1, en.z)), unit([Math.cos(th2), Math.sin(th2), (R() - .5) * .3]));
+          out(m2, c1);   /* it starts just outside the entrance */
+        });
+        if (w.n % 2 === 0) made++;
+      }
+    }
+    return { W: W, H: H, mols: mols, step: step, cat: cat, time: function () { return time; }, spont: function () { return spont; }, made: function () { return made; }, ents: sh ? sh.ents : [] };
+  }
+  global.EnzDraw.CatSim = CatSim; global.EnzDraw.catShape = catShape;
   L.add('catfilm', Film({
     title: 'What a catalyst does',
-    aria: 'Hydrogen peroxide molecules move at random in water. Without a catalyst, two of them rarely react to give two water molecules and one oxygen molecule. A real catalase molecule arrives: hydrogen peroxide molecules enter it in twos, and water and oxygen leave it, many times a second. At the end no hydrogen peroxide is left, and the catalase molecule is still there, unchanged.',
+    aria: 'Hydrogen peroxide molecules move in water on straight lines and bounce off what they hit. Without a catalyst, two of them seldom meet and react: here two react, giving two water molecules and one oxygen molecule. The picture moves along the water to a real catalase molecule, which moves slowly, turning a little. Hydrogen peroxide molecules that hit the entrance of one of its channels go in; water and oxygen leave it, again and again: many reactions in a short time. In the box, one reaction 3.5 times larger: two hydrogen peroxide molecules enter, one after the other; two water molecules and one oxygen molecule leave. At the end, the same catalase molecule is there, unchanged.',
     key: [['h2o2', 'hydrogen peroxide (H₂O₂)'], ['water', 'water (H₂O)'], ['oxygen', 'oxygen (O₂)'], ['catSurf', 'catalase', [1, 2, 3]]],
     M: [0, 5.5, 13, 17.5, 21],
-    notes: [['True sizes: catalase is about 10 nm across, a hydrogen peroxide molecule about 0.3 nm. In step 3 the box shows one reaction 3.5 times larger.']],
+    notes: [['True sizes: catalase is about 10 nm across, a hydrogen peroxide molecule about 0.3 nm. The reaction happens deep inside catalase, at the end of a narrow channel: the film marks where each channel begins and does not draw the channel. In step 3 the box shows one reaction 3.5 times larger.']],
     /* IB lines: step 2 C1.1.1 (SL and HL), step 3 C1.1.10 (SL and HL) */
     steps: [
       { t: 0, still: 5.2, h: 'Without a catalyst', p: [['ig', 'Hydrogen peroxide (H₂O₂) breaks down to **water** (H₂O) and **oxygen** (O₂), but very slowly.', 'card'], ['bey', 'Cells make **hydrogen peroxide** in their metabolism. It is **toxic**, so cells must remove it quickly.']] },
       { t: 5.5, still: 12.8, h: 'With a catalyst', p: [['ig', 'With **catalase**, an enzyme made by living cells, the same reaction happens much faster: its **rate** increases.', 'card'], ['ib', '**Faster reactions** let a cell make what it needs, and remove what is harmful, as fast as it needs to: this is the **benefit of enzymes** in cells.']] },
       { t: 13, still: 17.2, h: 'One reaction', p: [['ig', 'Two hydrogen peroxide molecules enter catalase. Two water molecules and one oxygen molecule leave it.'], ['ib', 'Energy is needed to break bonds in the substrate: the **activation energy**. Energy is released when the bonds of the products form. An enzyme lowers the activation energy, so the reaction happens faster.'], ['bey', 'One catalase molecule breaks down about **40 million** hydrogen peroxide molecules every second: one of the fastest of all enzymes.']] },
-      { t: 17.5, still: 21, h: 'Not changed', p: [['ig', 'At the end, the catalase molecule is still there, unchanged. It can be used again.', 'card']] }
+      { t: 17.5, still: 21, h: 'Not changed', p: [['ig', 'At the end, the same catalase molecule is there, unchanged. It can be used again.', 'card']] }
     ],
     make: function () {
-      var W = 560, H = 400, s = 24, R = rng(31), N = 24;
-      var view = { yaw: .5, pitch: .25 }, home = [392, 210];
-      var CA = catalase();
-      /* the entrances: on the face towards the reader, the surface point in front of each haem group seen from here */
-      var ent = [];
-      if (CA) {
-        var Pv = project(CA.M.v, view, home[0], home[1], s), Ph = project(CA.haem, view, home[0], home[1], s);
-        Ph.forEach(function (h0) {
-          var best = -1, bz = -1e9;
-          Pv.forEach(function (p, i) { if (Math.hypot(p.x - h0.x, p.y - h0.y) < 14 && p.z > bz) { bz = p.z; best = i; } });
-          if (best >= 0 && bz > 0) ent.push([Pv[best].x - home[0], Pv[best].y - home[1]]);
-        });
-        ent.sort(function (a, b) { return a[0] - b[0]; });   /* the two on the side the molecules come from */
-        ent = ent.slice(0, 2);
+      var W = 560, H = 400, s = CAT_S, sim = null, simT = -1, amb = 0, lastT = 0, setOff = {}, lab = {};
+      function to(t) {
+        var target = t + amb;
+        if (!sim || target < simT - 1e-6) { sim = CatSim(99); simT = 0; }   /* seed 99: 7 molecules enter catalase in step 2, 8 in step 3 (ten seeds: 2 to 9 in step 2) */
+        while (simT + 1 / 30 <= target + 1e-9) { simT += 1 / 30; sim.step(Math.min(simT, t)); }
       }
-      if (ent.length < 2) ent = [[-60, -40], [-50, 50]];
-      /* each hydrogen peroxide molecule: where it drifts, and (paired) when it reacts */
-      var mol = [];
-      for (var i = 0; i < N; i++) mol.push({ x: 30 + R() * 230, y: 30 + R() * (H - 60), a: R() * TAU, ph: R() * TAU, sp: .5 + R() * .5 });
-      mol[23].x = 150; mol[23].y = 58;   /* the one that is named: near the top, so its name's line is short */
-      mol[0].x = 70; mol[0].y = 62; mol[1].x = 112; mol[1].y = 74;   /* the pair that reacts without a catalyst: near the top too */
-      var pairs = [];
-      pairs.push({ i: 0, j: 1, t: 3.0, spont: true });
-      for (var k = 1; k < 11; k++) pairs.push({ i: 2 * k, j: 2 * k + 1, t: 7.3 + (k - 1) * .55, e: k % 2 });
-      pairs.push({ i: 22, j: 23, t: 14.4, e: 0, slow: true });
-      function catAt(t) { var u = ease(seg(t, 5.5, 7.2)); return [lerp(W + 150, home[0], u), home[1]]; }
-      function drift(m, t, amb) { var T = t + amb; return [m.x + 11 * Math.sin(T * .55 * m.sp + m.ph), m.y + 9 * Math.cos(T * .47 * m.sp + 1.7 * m.ph)]; }
-      function pairOf(i) { for (var q = 0; q < pairs.length; q++) if (pairs[q].i === i || pairs[q].j === i) return pairs[q]; return null; }
-      /* where molecule i is at time t, and how much of it is drawn (it disappears into the entrance) */
-      function where(i, t, amb) {
-        var m = mol[i], p = pairOf(i), d = drift(m, t, amb), second = p && p.j === i;
-        if (!p) return { x: d[0], y: d[1], a: 1 };
-        if (p.spont) {
-          var mid = [(drift(mol[p.i], p.t - 1.6, 0)[0] + drift(mol[p.j], p.t - 1.6, 0)[0]) / 2, (drift(mol[p.i], p.t - 1.6, 0)[1] + drift(mol[p.j], p.t - 1.6, 0)[1]) / 2];
-          var u = ease(seg(t, p.t - 1.6, p.t)), toward = [mid[0] + (second ? 4 : -4), mid[1]];
-          if (t >= p.t) return { x: toward[0], y: toward[1], a: 0 };
-          return { x: lerp(d[0], toward[0], u), y: lerp(d[1], toward[1], u), a: 1 };
-        }
-        var c0 = catAt(p.t), e = ent[p.e], arrive = p.t + (second ? (p.slow ? .9 : .22) : 0), leave = arrive - (p.slow ? 2.2 : 1.4);
-        var tx = c0[0] + e[0], ty = c0[1] + e[1];
-        if (t < leave) return { x: d[0], y: d[1], a: 1 };
-        var u2 = ease(seg(t, leave, arrive)), d0 = drift(m, leave, amb);
-        return { x: lerp(d0[0], tx, u2), y: lerp(d0[1], ty, u2), a: 1 - seg(t, arrive - .1, arrive + .05) };
-      }
-      /* the products of a pair: two water molecules and one oxygen molecule, from the moment the second molecule has reacted */
-      function products(p, t, amb) {
-        if (!p) return [];
-        var t0 = p.spont ? p.t : p.t + (p.slow ? .9 : .22) + .25;
-        if (t < t0) return [];
-        var o = p.spont ? where(p.i, p.t - .01, 0) : (function () { var c0 = catAt(p.t), e = ent[p.e]; return { x: c0[0] + e[0], y: c0[1] + e[1] }; })();
-        var out = [], fan = [-.38, .38, 0], away = p.spont ? 0 : Math.atan2(ent[p.e][1], ent[p.e][0]);
-        ['water', 'water', 'oxygen'].forEach(function (kind, q) {
-          /* a pair alone: the three spread downwards, into the water; at catalase: outwards from its centre, off its face. They spread
-             fast, then slowly, and stay inside the frame */
-          var dir = p.spont ? [.55, 2.55, 1.55][q] : away + fan[q] + (p.i % 4) * .06, T = t + amb, dt = T - t0;
-          var r = 14 + (p.spont ? 46 : 70) * (1 - Math.exp(-(t - t0) * 1.4)) + (p.spont ? 24 : 40) * (1 - Math.exp(-dt * .15));
-          var x = o.x + Math.cos(dir) * r + 6 * Math.sin(T * .6 + q + p.i), y = o.y + Math.sin(dir) * r + 6 * Math.cos(T * .5 + q * 2 + p.i);
-          out.push({ kind: kind, x: Math.max(16, Math.min(W - 16, x)), y: Math.max(16, Math.min(H - 16, y)), a: seg(t, t0, t0 + .15), ang: T * .3 + q });
-        });
-        return out;
-      }
-      /* step 3's box: one reaction at one entrance of catalase, 3.5 times larger (drawn, at the molecules' true shapes): two hydrogen
-         peroxide molecules go in, two water molecules and one oxygen molecule come out. A line joins it to the entrance it shows */
+      /* the time since something set off, the reader's waiting after that included */
+      function since(key, t, t0) { if (t < t0 || setOff[key] == null) setOff[key] = amb; return t < t0 ? 0 : (t - t0) + (amb - setOff[key]); }
+      /* step 2: the view moves along the water to catalase, everything sliding together */
+      function panAt(t) { return CAT_PAN * ease(seg(t, 5.5, 7.2)); }
+      /* step 3's box: one reaction at one entrance, 3.5 times larger (drawn, at the molecules' true shapes). Each molecule moves on
+         its own straight line at one speed (100 px a second): two hydrogen peroxide molecules from beyond the box's left edge, on
+         paths that never cross, one after the other into the entrance; after the first, one water molecule leaves; after the
+         second, one water molecule and then one oxygen molecule; each product on its own line, apart from the others and from the
+         way in of the second, out of the box, also while the step waits. A line
+         joins the box to the entrance it shows */
       function inset(c, t, a, at) {
-        var bx = 22, by = 236, bw = 244, bh = 152, z = s * 3.5, cx = bx + bw - 44, cy = by + bh / 2 + 6;
+        var bx = 22, by = 236, bw = 244, bh = 152, z = s * 3.5, cx = bx + bw - 44, cy = by + bh / 2 + 6, ex = cx - 9, ey = cy, v = 100, P = {};
         c.save(); c.globalAlpha = a;
         c.strokeStyle = 'rgba(255,233,179,.75)'; c.lineWidth = 1.6; c.setLineDash([5, 4]);
         c.beginPath(); c.moveTo(bx + bw, by + 18); c.lineTo(at[0], at[1]); c.stroke(); c.setLineDash([]);
@@ -291,62 +406,82 @@
         /* the enzyme's surface at the right, with the entrance of the channel to its active site */
         var cc = CAT_COLS[0];
         c.fillStyle = 'rgba(' + cc.join(',') + ',.95)'; c.beginPath(); c.moveTo(cx, by); c.bezierCurveTo(cx - 14, cy - 30, cx - 14, cy + 30, cx, by + bh); c.lineTo(bx + bw, by + bh); c.lineTo(bx + bw, by); c.closePath(); c.fill();
-        c.fillStyle = 'rgba(10,22,34,.9)'; c.beginPath(); c.ellipse(cx - 9, cy, 7, 13, 0, 0, TAU); c.fill();
-        c.restore();
-        var u1 = ease(seg(t, 13.6, 14.6)), u2 = ease(seg(t, 14.8, 15.8)), P = {};
-        /* in: two hydrogen peroxide molecules, from the left to the entrance */
-        [[bx + 34, cy - 34], [bx + 86, cy - 34]].forEach(function (d, k) {
-          var x0 = d[0], y0 = d[1], x1 = cx - 30 - 14 * k, y1 = cy - 8 + 10 * k;
-          var x = lerp(x0, x1, u1), y = lerp(y0, y1, u1);
-          small(c, 'h2o2', x, y, .5 + k, z, a * (1 - seg(t, 14.5, 14.75))); c.globalAlpha = a;   /* small() leaves the alpha at 1 */
-          /* once they have gone in, the two stand again, faint, where they came from: the box then reads as the whole reaction */
-          var gh = seg(t, 15.2, 15.7) * .55;
-          if (gh > 0) { small(c, 'h2o2', x0, y0, .5 + k, z, a * gh); c.globalAlpha = a; }
-          if (k === 0) P.hp = t < 14.6 ? [x, y] : gh > .3 ? [x0, y0] : null;
+        c.fillStyle = 'rgba(10,22,34,.9)'; c.beginPath(); c.ellipse(ex, ey, 7, 13, 0, 0, TAU); c.fill();
+        c.globalAlpha = a; D.arrow(c, bx + 40, by + 34, bx + 128, by + 52, 2.2, 'rgba(214,232,247,.55)'); D.arrow(c, cx - 40, cy + 24, bx + 120, by + bh - 20, 2.2, 'rgba(214,232,247,.55)');
+        /* in: the two hydrogen peroxide molecules, from beyond the box's left edge (the second below the first) */
+        [[bx - 20, by + 40, ex - 8, ey - 4], [bx - 20, by + 76, ex - 8, ey + 2]].forEach(function (q, k) {
+          var L0 = Math.hypot(q[2] - q[0], q[3] - q[1]), t0 = k ? 14.3 : 13.6, t1 = t0 + L0 / v;
+          if (t < t0 || t > t1 + .2) return;
+          var u = seg(t, t0, t1), x = lerp(q[0], q[2], u), y = lerp(q[1], q[3], u);
+          small(c, 'h2o2', x, y, .5 + k + t * .8, z, a * (1 - seg(t, t1, t1 + .2))); c.globalAlpha = a;   /* it goes into the entrance */
+          if (t < t1) P.hp = [x, y];
         });
-        c.globalAlpha = a; D.arrow(c, bx + 116, cy - 32, cx - 22, cy - 12, 2.2, 'rgba(214,232,247,.75)');
-        /* out: two water molecules and one oxygen molecule, from the entrance down to the left */
-        if (t >= 14.75) {
-          var outs = [['water', -86, 44], ['water', -134, 44], ['o2', -180, 44]];
-          outs.forEach(function (o, k) {
-            var x = lerp(cx - 22, cx + o[1], u2), y = lerp(cy + 6, cy + o[2], u2);
-            small(c, o[0], x, y, 1.2 + k, z, a * seg(t, 14.75, 14.95)); c.globalAlpha = a;
-            if (k === 0) P.w = [x, y]; if (k === 2) P.o = [x, y];
-          });
-          D.arrow(c, cx - 22, cy + 12, cx - 62, cy + 36, 2.2, 'rgba(214,232,247,.75)');
-        }
-        c.fillStyle = '#9FB3C6'; c.font = '600 12px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'top';
-        c.fillText('3.5 times larger', cx - 30, by + 8);   /* beside the enzyme, clear of the names' lines */
+        /* out: after the first, one water molecule; after the second, one water and one oxygen molecule, down and to the left */
+        var L1 = Math.hypot(ex - 8 - (bx - 20), ey - 4 - (by + 40)) / v + 13.6 + .15, L2 = Math.hypot(ex - 8 - (bx - 20), ey + 2 - (by + 76)) / v + 14.3 + .15;
+        [['water', [-.45, .89], L1, 'w1'], ['water', [-.85, .53], L2, 'w2'], ['o2', [-.95, -.31], L2 + .25, 'o']].forEach(function (o, k) {
+          if (t < o[2]) return;
+          var g = since('box' + o[3], t, o[2]), x = ex - 6 + o[1][0] * v * g, y = ey + 8 + o[1][1] * v * g;
+          small(c, o[0], x, y, 1.2 + k + g * .6, z, a * Math.min(1, g / .15)); c.globalAlpha = a;   /* it comes out of the entrance */
+          if (x > bx + 6 && y < by + bh - 6) { if (k < 2) P.w = [x, y]; if (k === 2) P.o = [x, y]; }   /* the name water on the newest one in the box */
+        });
+        c.restore();
+        c.fillStyle = '#9FB3C6'; c.font = '600 12px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillText('3.5 times larger', bx + 10, by + 8);   /* above every molecule's way */
         c.restore();
         return P;
       }
-      var lab = {};
-      var sc = scene(W, H, {
-        draw: function (c, t, amb) {
-          var cpos = catAt(t), Z = null;
-          if (CA && cpos[0] < W + 140) {
-            Z = paintSurf(c, CA.M, cpos[0], cpos[1], s, view, function (i) { return CAT_COLS[CA.M.tag ? CA.M.tag[i] % 4 : 0]; });
-          }
-          lab.cat = cpos;
-          var items = [];
-          for (var i = 0; i < N; i++) { var w = where(i, t, amb); if (w.a > 0) items.push({ kind: 'h2o2', x: w.x, y: w.y, ang: mol[i].a + (t + amb) * .4 * mol[i].sp, a: w.a, i: i }); }
-          pairs.forEach(function (p, pi) { products(p, t, amb).forEach(function (q) { q.pi = pi; items.push(q); }); });
-          items.forEach(function (q) { small(c, q.kind === 'oxygen' ? 'o2' : q.kind, q.x, q.y, q.ang, s, q.a); });
-          lab.items = items;
-          lab.box = null;
-          var bu = seg(t, 13.1, 13.6) * (1 - seg(t, 17.5, 17.9));   /* it stays whole to the end of step 3, while the step waits */
-          if (bu > 0 && CA) lab.box = inset(c, t, bu, [cpos[0] + ent[1][0], cpos[1] + ent[1][1]]);
+      return {
+        W: W, H: H,
+        seek: function (t) { lastT = t; to(t); }, to: function (t) { lastT = t; to(t); }, idle: function (d) { amb += d; to(lastT); },
+        draw: function (c, t) {
+          lastT = t; to(t);
+          D.frame(c, 0, 0, W, H, 16, function () {
+            D.ground(c, 0, 0, W, H);
+            var CA = catalase(), pan = panAt(t), c0 = sim.cat(Math.min(simT, t)), T0 = t + amb, cxs = c0[0] - pan, Z = null;
+            var sway = { yaw: CAT_VIEW.yaw + .06 * Math.sin(T0 * .45), pitch: CAT_VIEW.pitch + .03 * Math.sin(T0 * .31 + 1) };
+            lab.cat = null; lab.ents = [];
+            if (CA && cxs < W + 140) {
+              Z = paintSurf(c, CA.M, cxs, c0[1], s, sway, function (i) { return CAT_COLS[CA.M.tag ? CA.M.tag[i] % 4 : 0]; });
+              lab.cat = [cxs, c0[1]];
+              /* where each channel begins: a dark opening on the surface, as large as the place where a molecule goes in */
+              sim.ents.forEach(function (e) {
+                var q = project([e.v], sway, cxs, c0[1], s)[0];
+                if (behind(Z, q.x, q.y, q.z + .3)) return;
+                var gr = c.createRadialGradient(q.x, q.y, 2, q.x, q.y, 18);
+                gr.addColorStop(0, 'rgba(8,16,28,.85)'); gr.addColorStop(.6, 'rgba(8,16,28,.55)'); gr.addColorStop(1, 'rgba(8,16,28,0)');
+                c.fillStyle = gr; c.beginPath(); c.arc(q.x, q.y, 18, 0, TAU); c.fill();
+                lab.ents.push([q.x, q.y]);
+              });
+            }
+            /* the small molecules, the far ones first */
+            var M = sim.mols.slice().sort(function (p, q) { return p.z - q.z; });
+            M.forEach(function (m) { small(c, m.kind === 'oxygen' ? 'o2' : m.kind, m.x - pan, m.y, m.a, s, 1); });
+            lab.mols = M; lab.pan = pan;
+            lab.box = null;
+            var bu = seg(t, 13.1, 13.6) * (1 - seg(t, 17.5, 17.9));   /* whole to the end of step 3, while the step waits */
+            if (bu > 0 && lab.ents.length) {
+              var e1 = lab.ents.slice().sort(function (p, q) { return (p[0] - p[1]) - (q[0] - q[1]); })[0];   /* the entrance nearest the box */
+              lab.box = inset(c, t, bu, e1);
+            }
+          });
         },
         labels: function (t) {
-          var it = [], items = lab.items || [], B = lab.box;
-          var hp = items.filter(function (q) { return q.kind === 'h2o2' && q.i === 23 && q.a > .5; })[0];
-          if (hp && t < 13) it.push({ id: 'hp', text: 'hydrogen peroxide', x: hp.x, y: hp.y - 5, side: 'T' });
-          if (t >= 6.2 && lab.cat) it.push({ id: 'cat', text: t >= 17.5 ? 'catalase, unchanged' : 'catalase, an enzyme', x: lab.cat[0] + 20, y: lab.cat[1] - 100, side: 'T' });
-          if (t >= 3.2 && t < 5.5) {   /* the pair that reacted alone: its own water and oxygen, where they are drawn */
-            var w0 = items.filter(function (q) { return q.pi === 0 && q.kind === 'water'; })[0], o0 = items.filter(function (q) { return q.pi === 0 && q.kind === 'oxygen'; })[0];
-            if (w0) it.push({ id: 'w0', text: 'water', x: w0.x, y: w0.y - 4, side: 'T' });
-            if (o0) it.push({ id: 'o0', text: 'oxygen', x: o0.x, y: o0.y - 4, side: 'T' });
+          var it = [], M = lab.mols || [], pan = lab.pan || 0, B = lab.box;
+          var seen = function (m) { var x = m.x - pan; return x > 12 && x < W - 12 && m.y > 12 && m.y < H - 12; };
+          /* one hydrogen peroxide molecule is named in steps 1 and 2: it keeps its name while it is in the picture */
+          if (t < 13) {
+            var hp = M.filter(function (m) { return m.id === lab.hpId && seen(m); })[0];
+            /* a new one: the nearest to a place in open water at the upper left, clear of catalase and of its name */
+            if (!hp) { hp = M.filter(function (m) { return m.kind === 'h2o2' && m.id >= 2 && seen(m); }).sort(function (p, q) { return Math.hypot(p.x - pan - 150, p.y - 110) - Math.hypot(q.x - pan - 150, q.y - 110); })[0]; lab.hpId = hp ? hp.id : null; }
+            if (hp) it.push({ id: 'hp', text: 'hydrogen peroxide', x: hp.x - pan, y: hp.y - 5, side: 'T' });
           }
+          var sp = sim && sim.spont();
+          if (sp && t < 5.5) {   /* the pair that reacted alone: its own water and oxygen, where they are */
+            var w0 = M.filter(function (m) { return m.id === sp.ids[0] && seen(m); })[0], o0 = M.filter(function (m) { return m.id === sp.ids[2] && seen(m); })[0];
+            if (w0) it.push({ id: 'w0', text: 'water', x: w0.x - pan, y: w0.y - 4, side: 'T' });
+            if (o0) it.push({ id: 'o0', text: 'oxygen', x: o0.x - pan, y: o0.y + 4, side: 'B' });
+          }
+          if (t >= 6.2 && lab.cat) it.push({ id: 'cat', text: t >= 17.5 ? 'catalase, unchanged' : 'catalase, an enzyme', x: lab.cat[0] + 20, y: lab.cat[1] - 100, side: 'T' });
           if (B && t < 17.5) {   /* step 3: the names stand on the box's larger molecules */
             if (B.hp) it.push({ id: 'hpb', text: 'hydrogen peroxide', x: B.hp[0], y: B.hp[1] - 9, side: 'T' });
             if (B.o) it.push({ id: 'ob', text: 'oxygen', x: B.o[0], y: B.o[1] + 9, side: 'B' });
@@ -354,8 +489,7 @@
           }
           return it;
         }
-      });
-      return sc;
+      };
     }
   }));
 
@@ -483,51 +617,84 @@
     else { c.moveTo(x + 24, y); c.lineTo(x + 52, y); c.lineTo(x + 38, y + 24); c.closePath(); }
     c.fill(); c.stroke(); c.restore();
   }
-  function simpleFit(c, bx, by, t, live) {
-    /* bx, by: the box's top-left (190 x 176). t on the actfilm's clock; live false: the picture's two states (t 0 empty, t 12 fitted) */
-    var bw = 190, bh = 182, nx = bx + 69, top = by + 120, hov = by + 84, k;
+  function simpleFit(c, bx, by, t, live, T, gone) {
+    /* bx, by: the box's top-left (190 x 182). t on the actfilm's clock; live false: the picture's two states (t 0 empty, t 12 fitted).
+       Live, every shape moves as a molecule in water does (5 Dec 2026, Daniel: molecules in water all move; the review that day:
+       nothing stops in open water, nothing passes through the enzyme). The enzyme moves along the box at one speed, back from
+       its walls, on the time T that goes on while a step waits, and carries what is bound to it. The substrate comes from the
+       box's edge on one straight line at one speed into the mouth of the active site, which it touches as stage 1 ends; in
+       stage 3 it moves into the site. The two products leave the site each on its own straight line at one speed (the square
+       straight up between the walls of its notch, the triangle along the slope of its notch), out of the box, also while a step
+       waits (gone: the time since they set off, the reader's waiting included). The next substrate comes as the first did. The
+       stage's name stands in a band at the top of the box; a shape that leaves through the top goes under it. */
+    var dx = live ? 20 * (2 / Math.PI) * Math.asin(Math.sin((T == null ? t : T) * TAU / 26)) : 0;
+    var bw = 190, bh = 182, nx = bx + 69 + dx, top = by + 120, hov = by + 84, band = by + 80, k;
+    var amb0 = live && T != null ? T - t : 0;   /* the reader's waiting so far (it does not change while the story plays) */
+    function nxAt(tt, a) { return bx + 69 + 20 * (2 / Math.PI) * Math.asin(Math.sin((tt + a) * TAU / 26)); }
     c.save();
     c.fillStyle = 'rgba(10,22,34,.92)'; D.rr(c, bx, by, bw, bh, 12); c.fill(); c.strokeStyle = 'rgba(255,233,179,.6)'; c.lineWidth = 1.4; c.stroke();
     var st = live ? (t < 6 ? 0 : t < 10 ? 1 : t < 14 ? 2 : t < 19.5 ? 3 : 4) : (t < 6 ? 1 : 2), S = STAGES[st];
     var quiet = !live && document.documentElement.getAttribute('data-lab-tab') === 'do';   /* on Practise the still's words would answer its questions (30 Nov 2026) */
-    c.fillStyle = '#FFE9B3'; c.font = '700 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
-    var two = c.measureText(S[0]).width > bw - 20;   /* a long stage name takes two lines, never past the box */
-    if (!quiet) {
-      wrap(c, S[0], bx + 10, by + 9, bw - 20, 17);
-      c.fillStyle = '#C9D6E4'; c.font = '500 11.5px Inter, system-ui, sans-serif'; wrap(c, S[1], bx + 10, by + (two ? 45 : 28), bw - 20, 14);
-    }
     /* the enzyme, its active site a notch: a square beside a triangle */
-    c.beginPath(); c.moveTo(bx + 22, top + 42); c.lineTo(bx + 22, top + 8); c.quadraticCurveTo(bx + 22, top, bx + 30, top); c.lineTo(nx, top);
+    c.beginPath(); c.moveTo(bx + 22 + dx, top + 42); c.lineTo(bx + 22 + dx, top + 8); c.quadraticCurveTo(bx + 22 + dx, top, bx + 30 + dx, top); c.lineTo(nx, top);
     c.lineTo(nx, top + 24); c.lineTo(nx + 24, top + 24); c.lineTo(nx + 24, top); c.lineTo(nx + 38, top + 24); c.lineTo(nx + 52, top);
-    c.lineTo(bx + bw - 30, top); c.quadraticCurveTo(bx + bw - 22, top, bx + bw - 22, top + 8); c.lineTo(bx + bw - 22, top + 42); c.closePath();
+    c.lineTo(bx + bw - 30 + dx, top); c.quadraticCurveTo(bx + bw - 22 + dx, top, bx + bw - 22 + dx, top + 8); c.lineTo(bx + bw - 22 + dx, top + 42); c.closePath();
     c.fillStyle = '#E2A242'; c.fill(); c.strokeStyle = '#8A520C'; c.lineWidth = 1.6; c.stroke();
     var siteOn = st === 1 || st === 4 ? 1 : .55;
     c.beginPath(); c.moveTo(nx, top); c.lineTo(nx, top + 24); c.lineTo(nx + 24, top + 24); c.lineTo(nx + 24, top); c.lineTo(nx + 38, top + 24); c.lineTo(nx + 52, top);
     c.strokeStyle = 'rgba(72,214,196,' + siteOn + ')'; c.lineWidth = 3.2; c.lineJoin = 'round'; c.stroke();
-    c.fillStyle = '#5B3A10'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.fillText('enzyme', bx + 28, top + 37);
-    /* the substrate, and later its two products */
-    var lbl = null;
-    function boxed() { c.setLineDash([4, 3]); c.strokeStyle = 'rgba(255,233,179,.85)'; c.lineWidth = 1.4; c.strokeRect(bx + 15, top - 6, bw - 30, 52); c.setLineDash([]); }
+    c.fillStyle = '#5B3A10'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.fillText('enzyme', bx + 28 + dx, top + 37);
+    /* the substrate, and later its two products: inside the box only */
+    var lbl = null, prods = null;
+    function boxed() { c.setLineDash([4, 3]); c.strokeStyle = 'rgba(255,233,179,.85)'; c.lineWidth = 1.4; c.strokeRect(bx + 20 + dx, top - 6, bw - 40, 52); c.setLineDash([]); }
+    c.save(); D.rr(c, bx + 1, by + 1, bw - 2, bh - 2, 11); c.clip();
     if (!live) {
       if (t < 6) { piece(c, nx, hov, 'both', 1); lbl = ['substrate', nx + 26, hov - 5]; }
       else { piece(c, nx, top, 'both', 1, true); boxed(); }
-    } else if (t < 16.4) {
-      var x, y;
-      if (t < 6) { k = ease(seg(t, .3, 5.2)); x = lerp(bx + 128, nx + 34, k) + 4 * Math.sin(t * 3); y = lerp(by + 70, hov, k); }
-      else if (t < 10) { k = ease(seg(t, 6.2, 8.6)); x = lerp(nx + 34, nx, k); y = hov; }
-      else { k = ease(seg(t, 10, 11.5)); x = nx; y = lerp(hov, top, k); }
-      piece(c, x, y, 'both', 1, t >= 11.5);
-      if (t >= 12.4) boxed();
-      if (t < 10) lbl = ['substrate', x + 26, y - 5];
     } else {
-      var u = ease(seg(t, 16.6, 19)), fade = 1 - seg(t, 21.5, 22.5);
-      var sx2 = lerp(nx, bx + 16, u), sy2 = lerp(top, hov, u), tx2 = lerp(nx, bx + 118, u), ty2 = lerp(top, hov, u);
-      piece(c, sx2, sy2, 'sq', fade); piece(c, tx2, ty2, 'tri', fade);
-      if (fade > .5 && u > .5) { c.fillStyle = '#FFE9B3'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('product', sx2 + 12, sy2 - 5); c.fillText('product', tx2 + 38, ty2 - 5); }
-      if (t >= 21) { var k2 = ease(seg(t, 21, 24)); piece(c, lerp(bx + 128, nx + 34, k2), lerp(by + 70, hov, k2), 'both', seg(t, 21, 21.4)); }
+      /* one substrate's way in: from the box's right edge to the mouth of the active site, arriving at ta (the enzyme's place then) */
+      var wayIn = function (t0, ta) {
+        var u = seg(t, t0, ta), x1 = nxAt(ta, amb0), y1 = top - 14;
+        return u < 1 ? [lerp(bx + bw + 2, x1, u), lerp(hov, y1, u)] : [nx, y1];
+      };
+      if (t < 16.6) {
+        var p;
+        if (t < 10.2) p = wayIn(0, 5.2);
+        else { k = ease(seg(t, 10.2, 11.2)); p = [nx, lerp(top - 14, top, k)]; }
+        piece(c, p[0], p[1], 'both', 1, t >= 11.2);
+        if (t >= 11.6) boxed();
+        if (t < 10.2 && p[0] < bx + bw - 30) lbl = ['substrate', p[0] + 26, p[1] - 5];   /* a name only on a shape in the box */
+      } else {
+        var g = Math.max(0, gone == null ? t - 16.6 : gone), aL = amb0 - (g - (t - 16.6)), xL = nxAt(16.6, aL), v = 20;
+        var sq = [xL, top - v * g], tr = [xL + v * g * .5, top - v * g * .86];
+        piece(c, sq[0], sq[1], 'sq', 1); piece(c, tr[0], tr[1], 'tri', 1);
+        prods = [(sq[0] + 12 + tr[0] + 38) / 2, Math.min(sq[1], tr[1]) - 5];   /* one name over the two, which leave close together */
+        if (t >= 19.8) { var p2 = wayIn(19.8, 23.9); piece(c, p2[0], p2[1], 'both', 1); if (t < 23.9 && p2[0] < bx + bw - 30) lbl = ['substrate', p2[0] + 26, p2[1] - 5]; }
+      }
     }
+    c.restore();
+    /* the band at the top, where the stage's name stands */
+    c.save(); c.beginPath(); c.rect(bx + 1, by + 1, bw - 2, band - by - 1); c.clip(); c.fillStyle = 'rgb(10,22,34)'; D.rr(c, bx + 1, by + 1, bw - 2, bh - 2, 11); c.fill(); c.restore();
+    /* live, each stage's name takes over from the one before over a third of a second (a name that changed in one frame was a pop);
+       a long stage name takes two lines, never past the box */
+    var ST = [0, 6, 10, 14, 19.5], fk = live && st > 0 ? seg(t, ST[st], ST[st] + .35) : 1;
+    function stageText(S2, a) {
+      if (a <= 0) return;
+      var a0 = c.globalAlpha; c.globalAlpha = a0 * a;
+      c.fillStyle = '#FFE9B3'; c.font = '700 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
+      var two2 = c.measureText(S2[0]).width > bw - 20;
+      wrap(c, S2[0], bx + 10, by + 9, bw - 20, 17);
+      c.fillStyle = '#C9D6E4'; c.font = '500 11.5px Inter, system-ui, sans-serif'; wrap(c, S2[1], bx + 10, by + (two2 ? 45 : 28), bw - 20, 14);
+      c.globalAlpha = a0;
+    }
+    if (!quiet) { if (live && st > 0 && fk < 1) stageText(STAGES[st - 1], 1 - fk); stageText(S, fk); }
+    c.textBaseline = 'alphabetic';
     if (lbl && !quiet) { c.fillStyle = '#FFE9B3'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(lbl[0], Math.max(bx + 40, Math.min(lbl[1], bx + bw - 40)), lbl[2]); }
-    if ((st === 1 || st === 4) && !quiet) { c.fillStyle = '#7FF0E0'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.fillText('active site', nx - 4, top - 6); }   /* left of the notch, clear of a substrate above it */
+    /* the products' name stands over them while they are below the band */
+    if (prods && !quiet && prods[1] > band + 14) { c.fillStyle = '#FFE9B3'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('products', Math.max(bx + 40, Math.min(prods[0], bx + bw - 40)), prods[1]); }
+    /* the active site's name: on in stages 2 and 5, fading in and out with them; inside the box wherever the enzyme is */
+    var siteA = st === 1 || st === 4 ? fk : st === 2 && live ? 1 - fk : 0;
+    if (siteA > 0 && !quiet) { c.save(); c.globalAlpha *= siteA; c.fillStyle = '#7FF0E0'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.fillText('active site', Math.max(nx - 4, bx + 8 + c.measureText('active site').width), top - 6); c.restore(); }   /* left of the notch, clear of a substrate above it */
     c.fillStyle = '#9FB3C6'; c.font = '500 11px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('a simple model', bx + bw - 8, by + bh - 3);
     c.restore();
   }
@@ -535,10 +702,15 @@
 
   /* ======================================================================= 2. How an enzyme works (station 3)
      The real amylase, its active site lit by the measured outline of its pocket, and the substrate's rings arriving, binding,
-     being split in two and leaving. One scale: 40 px to 1 nm. The enzyme never moves; only the substrate and water move. */
+     being split in two and leaving. One scale: 40 px to 1 nm. The enzyme moves too (Daniel, 5 Dec 2026, of a deck film from this
+     code: "Both move ... The amylase is not moving"; step 1 says so, IB C1.1.6): slowly, a large molecule, along a straight line
+     over the film, swaying round as it tumbles (also while a step waits). A free sugar moves on one straight line at one speed,
+     in front of the enzyme, never through it, and never stops in open water (the review of 5 Dec 2026): the substrate touches
+     the mouth of the active site as step 1 ends and is held there (it turns with the enzyme from then), moves into the site in
+     step 3, and its products leave out of the picture, also while the reader reads; the next starch molecule comes the same way. */
   L.add('actfilm', Film({
     title: 'How an enzyme works',
-    aria: 'A real amylase molecule. A short starch chain moves at random in water and collides with the enzyme. The active site, a groove, is lit: its shape is complementary to the starch. The starch binds in the active site: an enzyme–substrate complex. A water molecule enters, a bond between two glucose units breaks, and two maltose molecules leave. The enzyme is unchanged and its active site is free again.',
+    aria: 'A real amylase molecule moves slowly in water, turning as it goes. A short starch chain moves faster in a straight line and collides with the enzyme at the mouth of its active site. The active site, a groove, is lit: its shape is complementary to the starch. The starch binds in the active site: an enzyme–substrate complex. A water molecule arrives, a bond between two glucose units breaks, and two maltose molecules leave, out of the picture. The enzyme is unchanged and its active site is free again; the next starch molecule arrives.',
     key: [['amySurf', 'amylase, an enzyme'], ['site', 'its active site', [1, 2, 3, 4]], ['glcRing', 'a glucose unit (in starch, or in maltose)'], ['water', 'water (used to break the bond)', [3]]],
     M: [0, 6, 10, 14, 19.5, 24],
     notes: [['The rings stand where acarbose, a medicine shaped like a short starch chain, sits in the real enzyme (PDB 3DHP). True sizes: amylase is about 8 nm across. The box is a simple model of the same steps: real active sites are not squares and triangles.']],
@@ -552,27 +724,40 @@
     ],
     make: function () {
       /* the real amylase on the right, the simple model in a box at the lower left (they show the same steps) */
-      var W = 560, H = 400, s = 40, view = { yaw: -.25, pitch: .2 }, cx = 370, cy = 214;
-      var R = null, start = [4.6, 2.2, 1.6], away = [[-4.4, 2.6, 1.2], [3.4, -1.8, 1.4]];
-      function offAt(t, amb) {
-        var u = ease(seg(t, 0, 5.6)) * .86 + ease(seg(t, 9, 12.6)) * .14, T = t + amb, w = (1 - u) * .5;
-        return [lerp(start[0], 0, u) + w * Math.sin(T * 1.3), lerp(start[1], 0, u) + w * Math.cos(T * 1.1), lerp(start[2], 0, u)];
-      }
+      var W = 560, H = 400, s = 40, base = { yaw: -.25, pitch: .2 }, view = base, cx = 370, cy = 214;
+      /* a free sugar's way, as a shift of the bound rings in the reader's frame (nm: x right, y up, z towards the reader):
+         from start (beyond the picture's edge, in front of the enzyme) to mouth (at the mouth of the active site) */
+      var R = null, start = [3.4, 2.4, 8], mouth = [.31, .22, 1], away = [[-4.4, 2.6, 1.2], [3.4, -1.8, 1.4]], start2 = [1.4, 5.6, 8], mouth2 = [.09, .37, 1];
+      function onWay(a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; }
+      /* the substrate: one straight line at one speed, in front of the enzyme (never through it), from the picture's edge to the
+         mouth of the active site, which it touches at 5.4 s (step 1: they collide); in step 3 it moves the last 0.4 nm into the
+         site. While a step waits it is held at the site, so it moves with the enzyme */
+      function offAt(t) { return t < 10.2 ? onWay(start, mouth, seg(t, 0, 5.4)) : onWay(mouth, [0, 0, 0], ease(seg(t, 10.2, 11.4))); }
+      /* where the enzyme is (story time t: a slow straight drift) and how it is turned (T, which goes on while a step waits) */
+      function pose(t, T) { return [370 + 1.0 * t, 214 - .7 * t, { yaw: base.yaw + .12 * Math.sin(T * .33), pitch: base.pitch + .05 * Math.sin(T * .27 + 1) }]; }
+      function viewMix(k) { return { yaw: lerp(base.yaw, view.yaw, k), pitch: lerp(base.pitch, view.pitch, k) }; }
+      /* the time since a molecule set off, the reader's waiting after that included, so that a product leaves on one straight
+         line at one speed and never stops in open water (the review of 5 Dec 2026); before it sets off, the waiting so far is noted */
+      var setOff = {};
+      function since(key, t, t0, amb) { if (t < t0 || setOff[key] == null) setOff[key] = amb; return t < t0 ? 0 : (t - t0) + (amb - setOff[key]); }
       var lab = {};
       return scene(W, H, {
         draw: function (c, t, amb) {
           var A = amy(); if (!A) return; R = rings();
+          var T0 = t + amb, pz = pose(t, T0); cx = pz[0]; cy = pz[1]; view = pz[2];
           var siteK = seg(t, 6, 7.6), Z = paintSurf(c, A.M, cx, cy, s, view, amyBase(A, siteK));
           /* the substrate: arriving, bound, split, leaving; then the next one arriving */
-          /* step 4: the reader has the words first; the water arrives at 15-16.2 s, the bond breaks at 16.4 s, the maltose leaves 16.6-19.3 s */
-          var o = offAt(Math.min(t, 14), amb), broken = t >= 16.4, lv = ease(seg(t, 16.6, 19.3)), flat = seg(t, 16.5, 17.1);
+          /* step 4: the reader has the words first; the water arrives at 14.6-16.2 s, the bond breaks at 16.4 s, the maltose sets off at 16.6 s */
+          var o = offAt(Math.min(t, 14)), broken = t >= 16.4, gone = since('maltose', t, 16.6, amb), flat = seg(t, 16.5, 17.1);
           var shift = function (u) {
             if (!broken) return o;
-            var a = away[R.piece[u]], T = t + amb;
-            return [a[0] * lv + .12 * lv * Math.sin(T + u), a[1] * lv + .12 * lv * Math.cos(T * 1.2 + u), a[2] * lv];
+            var a = away[R.piece[u]], d = gone / 2.7;   /* each product leaves on a straight line at one speed, out of the picture */
+            return [a[0] * d, a[1] * d, a[2] * d];
           };
+          /* free, it keeps the resting view; touching and bound, the enzyme's own (it turns with the enzyme that holds it) */
+          var bindK = t < 14 ? ease(seg(t, 4.4, 5.4)) : 1 - ease(seg(t, 16.4, 17.4));
           shift.broken = broken;
-          var rs = t < 24.1 ? drawRings(c, cx, cy, s, view, Z, shift, 1 - flat) : [];
+          var rs = drawRings(c, cx, cy, s, viewMix(bindK), Z, shift, 1 - flat);
           lab.rs = rs;
           /* each maltose as it leaves turns to face the reader, so its two glucose rings both show (seen edge-on, one maltose
              looked like a single glucose) */
@@ -584,36 +769,38 @@
               return flatSugar(c, mx, my, q.length, pc ? .5 : -.4, s, flat);
             });
           }
+          /* the next starch molecule: from the top edge, as the first came, touching the free active site as the film ends */
           lab.next = null;
-          if (t >= 20.5) {
-            var u2 = ease(seg(t, 20.5, 24)) * .55, T2 = t + amb;
-            lab.next = drawRings(c, cx, cy, s, view, Z, function () { return [lerp(start[0], 0, u2) + .4 * Math.sin(T2 * 1.3), lerp(start[1], 0, u2) + .4 * Math.cos(T2), lerp(start[2], 0, u2)]; }, .9);
+          if (t >= 19.6) {
+            var nsh = onWay(start2, mouth2, seg(t, 19.6, 23.8));
+            lab.next = drawRings(c, cx, cy, s, viewMix(ease(seg(t, 22.8, 23.8))), Z, function () { return nsh; }, 1);
           }
-          /* the water that breaks the bond: it arrives at the bond, and is used in the reaction */
-          if (t >= 15 && t < 16.5) {
+          /* the water that breaks the bond: from the top edge on a straight line to the bond, where it is used in the reaction */
+          if (t >= 14.6 && t < 16.5) {
             var A2 = rings(), a = A2.cen[A2.links[A2.cut][0]], b = A2.cen[A2.links[A2.cut][1]], mid = project([[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]], view, cx, cy, s)[0];
-            var k = ease(seg(t, 15, 16.2)), wx = lerp(mid.x - 70, mid.x, k), wy = lerp(mid.y - 60, mid.y, k);
+            var k = seg(t, 14.6, 16.2), wx = lerp(mid.x - 150, mid.x, k), wy = lerp(-16, mid.y, k);
             small(c, 'water', wx, wy, t * .8, s, 1 - seg(t, 16.2, 16.45));
             lab.w = [wx, wy];
           } else lab.w = null;
           /* the enzyme–substrate complex: the two together, outlined while they are bound */
-          var cxK = seg(t, 12.4, 13.2) * (1 - seg(t, 16.2, 16.6));
+          var cxK = seg(t, 10.4, 11.2) * (1 - seg(t, 16.2, 16.6));
           if (cxK > 0) { var bb = boxOf(project(A.M.v, view, cx, cy, s).map(function (q) { return [q.x, q.y]; }), 8); drawBox(c, bb, cxK); lab.box = bb; } else lab.box = null;
           /* the active site's pin: a point of the site the reader can see, as far as it can be from the rings, so that its
              line never ends on the substrate */
           lab.pin = sitePin(A, Z, cx, cy, s, view, (lab.next || []).concat(rs));
-          simpleFit(c, 10, 208, t, true);
+          simpleFit(c, 10, 208, t, true, T0, gone);
         },
         labels: function (t) {
-          var it = [], rs = lab.rs || [];
-          if (rs.length && t < 12.4) { var b = boxOf(rs.map(function (q) { return [q.x, q.y]; }), 4); it.push({ id: 'sub', text: 'substrate: starch', x: b.cx, y: b.y, side: 'T' }); }
-          if (t >= 6.6 && t < 19.5 && lab.pin && !(t >= 12.4 && t < 16.6)) it.push({ id: 'site', text: 'active site', x: lab.pin.x, y: lab.pin.y, side: 'B' });
+          /* a name only on a molecule the reader can see whole (the review of 5 Dec 2026: names stood on molecules off the picture) */
+          var it = [], rs = lab.rs || [], seen = function (b) { return b.x > 2 && b.y > 2 && b.x + b.w < W - 2 && b.y + b.h < H - 2; };
+          if (rs.length && t < 10.4) { var b = boxOf(rs.map(function (q) { return [q.x, q.y]; }), 4); if (b.cx < W - 10 && b.y > 2) it.push({ id: 'sub', text: 'substrate: starch', x: b.cx, y: b.y, side: 'T' }); }   /* its middle in the picture: it comes in at the edge */
+          if (t >= 6.6 && t < 10.4 && lab.pin) it.push({ id: 'site', text: 'active site', x: lab.pin.x, y: lab.pin.y, side: 'B' });
           if (lab.box) it.push({ id: 'esc', text: 'enzyme–substrate complex', x: lab.box.cx, y: lab.box.y + lab.box.h, side: 'B' });
-          if (t >= 17.4 && t < 19.5 && lab.pieces) {
-            lab.pieces.forEach(function (bx, pc) { it.push({ id: 'm' + pc, text: 'maltose', x: bx.cx, y: pc ? bx.y + bx.h : bx.y, side: pc ? 'B' : 'T' }); });
+          if (t >= 17.4 && lab.pieces) {
+            lab.pieces.forEach(function (bx, pc) { if (seen(bx)) it.push({ id: 'm' + pc, text: 'maltose', x: bx.cx, y: pc ? bx.y + bx.h : bx.y, side: pc ? 'B' : 'T' }); });
           }
-          if (t >= 19.5 && lab.pin) it.push({ id: 'free', text: 'the active site, free again', x: lab.pin.x, y: lab.pin.y, side: 'B' });
-          if (lab.next && lab.next.length && t >= 21.5) { var nb = boxOf(lab.next.map(function (r) { return [r.x, r.y]; }), 4); it.push({ id: 'next', text: 'the next starch molecule', x: nb.cx, y: nb.y, side: 'T' }); }
+          if (t >= 19.5 && t < 23 && lab.pin) it.push({ id: 'free', text: 'the active site, free again', x: lab.pin.x, y: lab.pin.y, side: 'B' });
+          if (lab.next && lab.next.length && t >= 20.6) { var nb = boxOf(lab.next.map(function (r) { return [r.x, r.y]; }), 4); if (seen(nb)) it.push({ id: 'next', text: 'the next starch molecule', x: nb.cx, y: nb.y, side: 'T' }); }
           return it;
         }
       });
@@ -638,109 +825,239 @@
      Enzyme and substrate molecules in water. Each enzyme is amylase's real chain, seen from the front, its 21 active-site
      amino acids teal (measured). A substrate is a short starch chain. They move at random; a substrate that meets an active
      site binds only in an effective collision, more often the warmer it is; bound, it is split into maltose, which leaves.
-     Above about 45 °C each enzyme's chain loosens (denatured): its teal amino acids drift apart and nothing binds again, also
-     when it is cooled. The speeds are drawn larger than the real change, so that the difference can be seen (said under the i).
+     The enzymes move too (Daniel, 5 Dec 2026, of a film whose amylase stood still: "Both move ... The amylase is not moving";
+     IB C1.1.6): a large molecule, so about a third as fast as a short starch chain, in straight lines, turning only where it
+     meets the wall or another molecule, and turning slowly round as it goes; faster when warmer, as everything is. A bound
+     substrate moves with its enzyme.
+     What hits what (the review of 5 Dec 2026: chains passed through each other and through the wall): the beads of the chains
+     as drawn, and the rings of the sugars as drawn. Two enzymes bounce where a bead of one meets a bead of the other; a bead
+     or a ring that meets the wall turns its molecule back; a sugar bounces off an enzyme's beads and off the other sugars,
+     products as well as starch. A molecule turned by its own turning into another turns back the other way.
+     Heat: above 40 °C each enzyme's heat damage builds up, faster the hotter it is, and each has its own limit (a matter of
+     chance); at its limit its chain loosens, over 2 s, and never folds again, also when cooled. So above the optimum more and
+     more enzyme molecules are denatured, as the step says. A bound substrate whose enzyme loosens leaves unchanged.
+     The speeds are drawn larger than the real change, so that the difference can be seen (said under the i).
      A pure function of (time, temperature schedule): the state is played forward from 0 at 30 steps a second. */
-  var BODY = {};
+  var SHAPE = {}, BEAD = 2.4, RING = 3.3, CELL = 6;   /* BEAD: a drawn bead's radius at 12 px to 1 nm; RING: a sugar ring's, with its white edge */
+  function shapeOf(den) {   /* an enzyme's beads at its loosening (21 steps), in px from its centre before turning, with a grid to find them */
+    var key = den < .02 ? 0 : Math.min(20, Math.round(den * 20)), sh = SHAPE[key];
+    if (sh) return sh;
+    var P = loose(key / 20), S = siteAA(), lst = [], grid = {}, far = 0;
+    if (!P) return { lst: [], grid: {}, reach: 0 };
+    P.forEach(function (p0, i0) {
+      var t0 = D.turn(p0, 0, .15, 0), b = [t0[0] * 12, t0[1] * 12, !!S[i0]], g = (Math.floor(b[0] / CELL) + 500) * 1000 + Math.floor(b[1] / CELL) + 500;
+      lst.push(b); far = Math.max(far, Math.hypot(b[0], b[1])); (grid[g] = grid[g] || []).push(b);
+    });
+    sh = { lst: lst, grid: grid, reach: far + BEAD };
+    if (key === 0 || (global.ENZ3D && global.ENZ3D.loose)) SHAPE[key] = sh;
+    return sh;
+  }
   function TempSim(seed) {
-    var W = 380, H = 400, NE = 4, NS = 16, R = rng(seed), en = [], su = [], made = [], dt = 1 / 30;
-    var homes = [[84, 96], [262, 104], [150, 268], [300, 300]];
-    for (var e = 0; e < NE; e++) { var a0 = R() * TAU; en.push({ x: homes[e][0], y: homes[e][1], a: a0, cs: Math.cos(a0), sn: Math.sin(a0), site: siteOffset(a0, 12), ph: R() * TAU, den: 0, busy: 0 }); }
+    var W = 380, H = 400, NE = 4, NS = 16, R = rng(seed), en = [], su = [], made = [], dt = 1 / 30, spinK = 1;
+    var homes = [[84, 96], [262, 104], [150, 268], [300, 300]], RE = rng(seed + 101), LIMIT = [.3, 1.2, 2.4, 3.6];
+    for (var e = 0; e < NE; e++) { var a0 = R() * TAU, d0 = RE() * TAU; en.push({ x: homes[e][0], y: homes[e][1], a: a0, cs: Math.cos(a0), sn: Math.sin(a0), site: siteOffset(a0, 12), ph: R() * TAU, den: 0, heat: 0, limit: LIMIT[e], busy: 0, vx: Math.cos(d0), vy: Math.sin(d0), spin: (RE() - .5) * .6 }); }
+    /* a sugar chain's rings, as drawStarch draws them (6 px apart along its length; its small bend left out): [x, y, place along it] */
+    function rings(q, n) {
+      var out = [], c0 = Math.cos(q.a), s0 = Math.sin(q.a);
+      for (var i = 0; i < n; i++) { var u = (i - (n - 1) / 2) * 6; out.push([q.x + c0 * u, q.y + s0 * u, u]); }
+      return out;
+    }
+    /* the deepest contact of a disc (x, y, reaching r) with the enzyme q's beads: [depth, normal x, normal y] (away from the enzyme) or null */
+    function touch(q, x, y, r) {
+      var dx = x - q.x, dy = y - q.y, sh = shapeOf(q.den);
+      if (dx * dx + dy * dy > (sh.reach + r) * (sh.reach + r)) return null;
+      var lx = dx * q.cs - dy * q.sn, ly = -dx * q.sn - dy * q.cs, best = null, bd = r, bx = 0, by = 0;
+      for (var gx = Math.floor((lx - r) / CELL); gx <= Math.floor((lx + r) / CELL); gx++) for (var gy = Math.floor((ly - r) / CELL); gy <= Math.floor((ly + r) / CELL); gy++) {
+        var cell = sh.grid[(gx + 500) * 1000 + gy + 500]; if (!cell) continue;
+        for (var j = 0; j < cell.length; j++) { var ex = lx - cell[j][0], ey = ly - cell[j][1], d = Math.sqrt(ex * ex + ey * ey); if (d < bd) { bd = d; best = r - d; bx = ex; by = ey; } }
+      }
+      if (best == null) return null;
+      var nlx = bd ? bx / bd : 1, nly = bd ? by / bd : 0;
+      return [best, nlx * q.cs - nly * q.sn, -(nlx * q.sn + nly * q.cs)];
+    }
+    /* the deepest contact between two enzymes' beads: [depth, nx, ny, x, y], n from p1 towards p2 */
+    function meet(p1, p2) {
+      var s1 = shapeOf(p1.den), s2 = shapeOf(p2.den), dx = p2.x - p1.x, dy = p2.y - p1.y, best = null, rr = (s1.reach + BEAD) * (s1.reach + BEAD);
+      if (dx * dx + dy * dy > (s1.reach + s2.reach) * (s1.reach + s2.reach)) return null;
+      for (var j = 0; j < s2.lst.length; j++) {
+        var b = s2.lst[j], wx = p2.x + b[0] * p2.cs - b[1] * p2.sn, wy = p2.y - (b[0] * p2.sn + b[1] * p2.cs);
+        if ((wx - p1.x) * (wx - p1.x) + (wy - p1.y) * (wy - p1.y) > rr) continue;
+        var tc = touch(p1, wx, wy, 2 * BEAD);
+        if (tc && (!best || tc[0] > best[0])) best = [tc[0], tc[1], tc[2], wx, wy];
+      }
+      return best;
+    }
+    /* how fast the point (x, y) of an enzyme moves along (nx, ny) as the enzyme turns (its angle turns the picture anticlockwise) */
+    function turnAt(q, x, y, nx, ny) { var rx = x - q.x, ry = y - q.y; return q.spin * spinK * (ry * nx - rx * ny); }
+    /* the same for a ring of a sugar chain, u along it (drawStarch turns its chain the other way round) */
+    function ringTurn(q, u, nx, ny) { return q.spin * u * (-Math.sin(q.a) * nx + Math.cos(q.a) * ny); }
+    function bounceOff(q, nx, ny) { var v = q.vx * nx + q.vy * ny; if (v < 0) { q.vx -= 2 * v * nx; q.vy -= 2 * v * ny; } }
+    /* the enzyme's beads stay inside the window: a bead that meets the wall turns the enzyme back (and its turning, if that took it there) */
+    function enzWall(q) {
+      var sh = shapeOf(q.den), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, p0 = null, p1 = null, p2 = null, p3 = null;
+      for (var j = 0; j < sh.lst.length; j++) {
+        var b = sh.lst[j], wx = q.x + b[0] * q.cs - b[1] * q.sn, wy = q.y - (b[0] * q.sn + b[1] * q.cs);
+        if (wx < x0) { x0 = wx; p0 = [wx, wy]; } if (wx > x1) { x1 = wx; p1 = [wx, wy]; }
+        if (wy < y0) { y0 = wy; p2 = [wx, wy]; } if (wy > y1) { y1 = wy; p3 = [wx, wy]; }
+      }
+      var m = BEAD + 1.5;
+      [[x0 - m, 1, 0, p0], [W - m - x1, -1, 0, p1], [y0 - m, 0, 1, p2], [H - m - y1, 0, -1, p3]].forEach(function (w) {
+        if (w[0] >= 0 || !w[3]) return;
+        q.x -= w[1] * w[0]; q.y -= w[2] * w[0]; bounceOff(q, w[1], w[2]);
+        if (turnAt(q, w[3][0], w[3][1], w[1], w[2]) < 0) q.spin = -q.spin;
+      });
+    }
+    /* a sugar chain's rings stay inside the window: at each wall, the ring furthest over it sets the push back (once: a chain
+       along a wall has several rings over it) */
+    function sugarWall(q, n) {
+      var m = RING + 1, R0 = rings(q, n);
+      [[1, 0, 0, 0], [-1, 0, W, 0], [0, 1, 0, 0], [0, -1, 0, H]].forEach(function (w) {
+        var deep = 0, u = 0;
+        R0.forEach(function (p) { var d = w[0] ? (w[0] > 0 ? p[0] - m : w[2] - m - p[0]) : (w[1] > 0 ? p[1] - m : w[3] - m - p[1]); if (d < deep) { deep = d; u = p[2]; } });
+        if (deep >= 0) return;
+        q.x -= w[0] * deep; q.y -= w[1] * deep; bounceOff(q, w[0], w[1]);
+        if (ringTurn(q, u, w[0], w[1]) < 0) q.spin = -q.spin;
+      });
+    }
+    /* the deepest contact of two sugar chains' rings: [depth, nx, ny, u on A, u on B], n from B towards A */
+    function sugarHit(A, nA, B, nB) {
+      var dx = A.x - B.x, dy = A.y - B.y, rA = (nA - 1) * 3 + RING, rB = (nB - 1) * 3 + RING, best = null;
+      if (dx * dx + dy * dy > (rA + rB) * (rA + rB)) return null;
+      var ra = rings(A, nA), rb = rings(B, nB);
+      for (var i = 0; i < ra.length; i++) for (var j = 0; j < rb.length; j++) {
+        var ex = ra[i][0] - rb[j][0], ey = ra[i][1] - rb[j][1], d = Math.sqrt(ex * ex + ey * ey);
+        if (d < 2 * RING && (!best || 2 * RING - d > best[0])) best = [2 * RING - d, d ? ex / d : 1, d ? ey / d : 0, ra[i][2], rb[j][2]];
+      }
+      return best;
+    }
+    /* two sugar molecules that meet: both bounce (fixed: B is held, as a bound starch molecule is held by its enzyme) */
+    function sugarPair(A, nA, B, nB, fixed) {
+      var h = sugarHit(A, nA, B, nB); if (!h) return;
+      var k = fixed ? h[0] : h[0] / 2;
+      A.x += h[1] * k; A.y += h[2] * k; bounceOff(A, h[1], h[2]); if (ringTurn(A, h[3], h[1], h[2]) < 0) A.spin = -A.spin;
+      if (fixed) return;
+      B.x -= h[1] * k; B.y -= h[2] * k; bounceOff(B, -h[1], -h[2]); if (ringTurn(B, h[4], -h[1], -h[2]) < 0) B.spin = -B.spin;
+    }
+    /* a sugar molecule's deepest contact with the enzyme e: [depth, nx, ny, x, y, u] or null */
+    function sugarOnEnzyme(q, n, e) {
+      var best = null;
+      rings(q, n).forEach(function (p) { var tc = touch(e, p[0], p[1], RING + BEAD); if (tc && (!best || tc[0] > best[0])) best = [tc[0], tc[1], tc[2], p[0], p[1], p[2]]; });
+      return best;
+    }
     function newSub(i) {
-      var th = R() * TAU, o = { x: 0, y: 0, vx: Math.cos(th), vy: Math.sin(th), a: R() * TAU, spin: (R() - .5) * 1.6, bound: -1, t: 0, gone: false, i: i };
-      /* none starts inside an enzyme, or on another starch molecule */
-      for (var tr = 0; tr < 60; tr++) {
+      var th = R() * TAU, o = { x: 0, y: 0, vx: Math.cos(th), vy: Math.sin(th), a: R() * TAU, spin: (R() - .5) * 1.6, bound: -1, t: 0, gone: false, i: i, skip: -1 };
+      /* none starts touching an enzyme, another starch molecule or the wall */
+      for (var tr = 0; tr < 80; tr++) {
         o.x = 30 + R() * (W - 60); o.y = 30 + R() * (H - 60);
-        if (en.every(function (q) { return Math.hypot(q.x - o.x, q.y - o.y) > 72; }) && su.every(function (q) { return Math.hypot(q.x - o.x, q.y - o.y) > 24; })) break;
+        if (en.every(function (q) { return !sugarOnEnzyme(o, 6, q) && Math.hypot(q.x - o.x, q.y - o.y) > 30; }) && su.every(function (q) { return !sugarHit(o, 6, q, 6) && Math.hypot(q.x - o.x, q.y - o.y) > 20; })) break;
       }
       return o;
     }
     for (var k = 0; k < NS; k++) su.push(newSub(k));
-    /* what a molecule can hit (Daniel, 29 Nov 2026: a molecule that turns where there is nothing to hit is false): the enzyme's own
-       beads, as drawn, and the wall of the window. A starch molecule is three discs along its length; a maltose molecule is one */
-    function body(q) {
-      var key = q.den < .02 ? 0 : Math.min(20, Math.round(q.den * 20)), list = BODY[key];
-      if (!list) { var P = loose(key / 20), S = siteAA(); list = BODY[key] = P ? P.map(function (p0, i0) { var t0 = D.turn(p0, 0, .15, 0); return [t0[0] * 12, t0[1] * 12, !!S[i0]]; }) : []; }
-      return list;
-    }
-    /* the deepest contact of the point (x, y) with the enzyme q: [depth, normal x, normal y] or null */
-    function touch(q, x, y, r) {
-      var dx = x - q.x, dy = y - q.y;
-      if (dx * dx + dy * dy > 112 * 112) return null;
-      var lst = body(q), best = null, bd = r;
-      for (var j = 0; j < lst.length; j++) {
-        var bx = lst[j][0] * q.cs - lst[j][1] * q.sn, by = -(lst[j][0] * q.sn + lst[j][1] * q.cs), ex = dx - bx, ey = dy - by, d = Math.sqrt(ex * ex + ey * ey);
-        if (d < bd) { bd = d; best = [r - d, d ? ex / d : 1, d ? ey / d : 0]; }
-      }
-      return best;
-    }
-    function bounceOff(q, n) { var v = q.vx * n[1] + q.vy * n[2]; if (v < 0) { q.vx -= 2 * v * n[1]; q.vy -= 2 * v * n[2]; } }
     var time = 0, events = [], refused = [];   /* refused: where a denatured enzyme turned a substrate away (no active site to fit) */
     function speed(T) { return .55 + .5 * clamp((T - 5) / 55); }            /* cold 0.55 … 60 °C 1.05 (drawn larger than the real change) */
     function effective(T) { return clamp(.02 + .98 * Math.pow(clamp((T - 5) / 32), 3)); }   /* the share of meetings that are effective: rises to the optimum */
+    /* a sugar molecule meets the enzymes: it bounces off their beads (not the one it has just left, until it is clear of it) */
+    function sugarOnEnzymes(q, n, canBind) {
+      for (var ei = 0; ei < en.length; ei++) {
+        var e1 = en[ei], hit = sugarOnEnzyme(q, n, e1);
+        if (ei === q.skip) { if (!hit) q.skip = -1; continue; }
+        if (!hit) continue;
+        var sx = e1.x + e1.site[0], sy = e1.y + e1.site[1], near = Math.hypot(hit[3] - sx, hit[4] - sy);
+        /* a meeting at the active site (the place near its teal amino acids): effective, or the substrate bounces off */
+        if (canBind && near < 34 && e1.den < .3 && !e1.busy && R() < effective(T0)) {
+          q.bound = ei; e1.busy = 1; q.t = 0; q.from = [q.x - sx, q.y - sy]; return;
+        }
+        if (canBind && e1.den >= .6 && near < 50 && !(e1.lastNo > time - 1.6)) { e1.lastNo = time; refused.push({ x: hit[3], y: hit[4], t: time }); if (refused.length > 40) refused.splice(0, refused.length - 40); }
+        q.x += hit[1] * hit[0]; q.y += hit[2] * hit[0]; bounceOff(q, hit[1], hit[2]);
+        if (ringTurn(q, hit[5], hit[1], hit[2]) < 0) q.spin = -q.spin;
+      }
+    }
+    var T0 = 37;
     function step(T) {
-      time += dt;
-      var sp = 62 * speed(T);
+      time += dt; T0 = T; spinK = speed(T);
+      var sp = 62 * speed(T), esp = sp * .32;
       en.forEach(function (q) {
-        if (T > 45 && q.den < 1) q.den = Math.min(1, q.den + dt / 2.2);   /* the chain loosens over about 2 s, and never folds again */
-        q.x += Math.sin(time * .4 + q.ph) * .08 * speed(T); q.y += Math.cos(time * .33 + q.ph) * .08 * speed(T);
+        if (T > 40) q.heat += dt * (T - 40) / 15;
+        if (q.den > 0 || q.heat >= q.limit) q.den = Math.min(1, q.den + dt / 2);
+        /* a straight path; turning slowly round */
+        q.x += q.vx * esp * dt; q.y += q.vy * esp * dt; q.a += q.spin * spinK * dt;
+        q.cs = Math.cos(q.a); q.sn = Math.sin(q.a); q.site = siteOffset(q.a, 12);
       });
+      /* two enzymes whose beads meet bounce back from each other */
+      for (var i1 = 0; i1 < en.length; i1++) for (var i2 = i1 + 1; i2 < en.length; i2++) {
+        var p1 = en[i1], p2 = en[i2];
+        for (var it = 0; it < 3; it++) {
+          var m = meet(p1, p2); if (!m) break;
+          var nx = m[1], ny = m[2], pu = m[0] / 2 + .05;
+          p1.x -= nx * pu; p1.y -= ny * pu; p2.x += nx * pu; p2.y += ny * pu;
+          if (it) continue;
+          bounceOff(p1, -nx, -ny); bounceOff(p2, nx, ny);
+          if (turnAt(p1, m[3], m[4], nx, ny) > 0) p1.spin = -p1.spin;
+          if (turnAt(p2, m[3], m[4], nx, ny) < 0) p2.spin = -p2.spin;
+        }
+      }
+      en.forEach(enzWall);
       su.forEach(function (q) {
         if (q.gone) return;
         if (q.bound >= 0) {
-          q.t += dt;
-          if (q.t > 1.2) {                                     /* split: three maltose molecules leave the active site (bound 1.2 s, so it can be seen) */
-            var e0 = en[q.bound]; e0.busy = 0; q.gone = true;
-            for (var m = 0; m < 3; m++) made.push({ x: e0.x + e0.site[0], y: e0.y + e0.site[1], vx: Math.cos(m * 2.1 + q.i), vy: Math.sin(m * 2.1 + q.i), a: R() * TAU, spin: (R() - .5) * 1.6, age: 0 });
-            events.push(time);
+          var eb = en[q.bound], sx = eb.x + eb.site[0], sy = eb.y + eb.site[1];
+          if (eb.den > .3) {                                   /* its enzyme loses its shape: the substrate no longer fits, and leaves unchanged */
+            var on = Math.hypot(eb.site[0], eb.site[1]) || 1; eb.busy = 0; q.skip = q.bound; q.bound = -1; q.vx = eb.site[0] / on; q.vy = eb.site[1] / on;
+          } else {
+            /* it moves with its enzyme, settling into the active site in 0.4 s from where it met it */
+            var u = 1 - ease(clamp(q.t / .4)); q.x = sx + q.from[0] * u; q.y = sy + q.from[1] * u; q.a += eb.spin * spinK * dt; q.t += dt;
+            if (q.t > 1.2) {                                   /* split: three maltose molecules leave the active site (bound 1.2 s, so it can be seen) */
+              eb.busy = 0; q.gone = true;
+              for (var mm = 0; mm < 3; mm++) made.push({ x: sx, y: sy, vx: Math.cos(mm * 2.1 + q.i), vy: Math.sin(mm * 2.1 + q.i), a: R() * TAU, spin: (R() - .5) * 1.6, age: 0, skip: q.bound, kin: q.i });
+              events.push(time);
+            }
+            return;
           }
-          return;
         }
-        /* a straight path at one speed, until it hits something: the wall, an enzyme, another starch molecule */
+        /* a straight path at one speed, until it hits something: the wall, an enzyme, another sugar molecule */
         var n = Math.hypot(q.vx, q.vy) || 1; q.vx /= n; q.vy /= n;
-        q.x += q.vx * sp * dt; q.y += q.vy * sp * dt; q.a += q.spin * dt;
-        if (q.x < 16 || q.x > W - 16) { q.vx = -q.vx; q.x = Math.max(16, Math.min(W - 16, q.x)); }
-        if (q.y < 16 || q.y > H - 16) { q.vy = -q.vy; q.y = Math.max(16, Math.min(H - 16, q.y)); }
+        q.x += q.vx * sp * dt; q.y += q.vy * sp * dt; q.a += q.spin * spinK * dt;
+        sugarWall(q, 6);
         for (var o2 = 0; o2 < su.length; o2++) {
-          var w = su[o2]; if (w === q || w.gone || w.bound >= 0 || w.i < q.i) continue;
-          var hx = w.x - q.x, hy = w.y - q.y, hd = Math.hypot(hx, hy);
-          if (hd < 18 && hd > 0) { var m1 = [0, hx / hd, hy / hd], pu = (18 - hd) / 2; q.x -= m1[1] * pu; q.y -= m1[2] * pu; w.x += m1[1] * pu; w.y += m1[2] * pu; bounceOff(q, [0, -m1[1], -m1[2]]); bounceOff(w, m1); }
+          var w = su[o2]; if (w === q || w.gone) continue;
+          if (w.bound >= 0) sugarPair(q, 6, w, 6, true);
+          else if (w.i > q.i) sugarPair(q, 6, w, 6, false);
         }
-        for (var ei = 0; ei < en.length && q.bound < 0; ei++) {
-          var e1 = en[ei], hit = null, hx1 = 0, hy1 = 0;
-          for (var pt = -1; pt <= 1; pt++) {
-            var px1 = q.x + Math.cos(q.a) * 9 * pt, py1 = q.y + Math.sin(q.a) * 9 * pt, tc = touch(e1, px1, py1, 7.5);
-            if (tc && (!hit || tc[0] > hit[0])) { hit = tc; hx1 = px1; hy1 = py1; }
-          }
-          if (!hit) continue;
-          var sx = e1.x + e1.site[0], sy = e1.y + e1.site[1];
-          /* a meeting at the active site (the place near its teal amino acids): effective, or the substrate bounces off */
-          if (Math.hypot(hx1 - sx, hy1 - sy) < 34 && e1.den < .3 && !e1.busy && R() < Math.min(1, effective(T) * 1.0)) { q.bound = ei; e1.busy = 1; q.t = 0; q.x = sx; q.y = sy; break; }
-          if (e1.den >= .6 && Math.hypot(hx1 - sx, hy1 - sy) < 50 && !(e1.lastNo > time - 1.6)) { e1.lastNo = time; refused.push({ x: hx1, y: hy1, t: time }); if (refused.length > 40) refused.splice(0, refused.length - 40); }
-          q.x += hit[1] * hit[0]; q.y += hit[2] * hit[0]; bounceOff(q, hit);
-        }
+        sugarOnEnzymes(q, 6, true);
       });
-      made.forEach(function (q) {
+      made.forEach(function (q, mi) {
         q.age += dt;
-        q.x += q.vx * sp * 1.3 * dt; q.y += q.vy * sp * 1.3 * dt; q.a += q.spin * dt;
-        if (q.x < 10 || q.x > W - 10) { q.vx = -q.vx; q.x = Math.max(10, Math.min(W - 10, q.x)); }
-        if (q.y < 10 || q.y > H - 10) { q.vy = -q.vy; q.y = Math.max(10, Math.min(H - 10, q.y)); }
-        /* a product leaves the active site it was made in (1.2 s), and then bounces off what it meets */
-        if (q.age > 1.2) en.forEach(function (e2) { var t2 = touch(e2, q.x, q.y, 6); if (t2) { q.x += t2[1] * t2[0]; q.y += t2[2] * t2[0]; bounceOff(q, t2); } });
+        var n = Math.hypot(q.vx, q.vy) || 1; q.vx /= n; q.vy /= n;
+        q.x += q.vx * sp * 1.3 * dt; q.y += q.vy * sp * 1.3 * dt; q.a += q.spin * spinK * dt;
+        sugarWall(q, 2);
+        su.forEach(function (w) { if (!w.gone) sugarPair(q, 2, w, 6, w.bound >= 0); });
+        /* the three maltose molecules of one starch molecule leave together: they meet each other only once apart (0.3 s) */
+        for (var o3 = mi + 1; o3 < made.length; o3++) { var w3 = made[o3]; if (w3.kin === q.kin && w3.age < .3) continue; sugarPair(q, 2, w3, 2, false); }
+        sugarOnEnzymes(q, 2, false);
       });
     }
     return {
       W: W, H: H, en: en, su: su, made: made, refused: refused, step: step, time: function () { return time; },
       rate: function () { var n = 0; events.forEach(function (x) { if (time - x < 4) n++; }); return n; },
-      left: function () { return su.filter(function (q) { return !q.gone; }).length; }
+      left: function () { return su.filter(function (q) { return !q.gone; }).length; },
+      /* the bead of enzyme q nearest to (x, y), where a name's line ends (on the chain, never in a gap of a loosened one) */
+      beadNear: function (q, x, y) {
+        var sh = shapeOf(q.den), best = null, bd = 1e9;
+        sh.lst.forEach(function (b) { var wx = q.x + b[0] * q.cs - b[1] * q.sn, wy = q.y - (b[0] * q.sn + b[1] * q.cs), d = (wx - x) * (wx - x) + (wy - y) * (wy - y); if (d < bd) { bd = d; best = [wx, wy]; } });
+        return best || [q.x, q.y];
+      }
     };
   }
   /* where the active site is on an enzyme drawn by drawEnzyme2D (folded), turned by rot: the middle of its teal amino acids */
+  var SITE_MID = null;
   function siteOffset(rot, s) {
-    var P = loose(0), S = siteAA(), m = [0, 0], n = 0; if (!P) return [0, 0];
-    P.forEach(function (p, i) { if (S[i]) { var q = D.turn(p, 0, .15, 0); m[0] += q[0]; m[1] += q[1]; n++; } });
-    m = [m[0] / n, m[1] / n];
-    var cs = Math.cos(rot), sn = Math.sin(rot);
+    if (!SITE_MID) {
+      var P = loose(0), S = siteAA(), m0 = [0, 0], n = 0; if (!P) return [0, 0];
+      P.forEach(function (p, i) { if (S[i]) { var q = D.turn(p, 0, .15, 0); m0[0] += q[0]; m0[1] += q[1]; n++; } });
+      SITE_MID = [m0[0] / n, m0[1] / n];
+    }
+    var m = SITE_MID, cs = Math.cos(rot), sn = Math.sin(rot);
     return [(m[0] * cs - m[1] * sn) * s, -(m[0] * sn + m[1] * cs) * s];
   }
   /* one enzyme, seen from the front, at k (0 folded … 1 loose): its chain as small beads, the active site's in teal */
@@ -841,15 +1158,15 @@
     if (t < 6) return 5;
     if (t < 12) return lerp(5, 30, seg(t, 6, 10));
     if (t < 18) return lerp(30, 37, seg(t, 12, 13));
-    if (t < 25) return lerp(37, 62, seg(t, 19, 22));
+    if (t < 25) return lerp(37, 62, seg(t, 18, 22));
     return lerp(62, 25, seg(t, 25, 27));
   }
   L.add('tempfilm', Film({
     title: 'Temperature and enzyme activity',
-    aria: 'Enzyme and substrate molecules in water. Cold: they move slowly and the substrate seldom binds. Warmer: they move faster and effective collisions are more frequent. At the optimum temperature the reaction is fastest. Hot: each enzyme’s chain loosens, its active site loses its shape and nothing binds: the enzyme is denatured. Cooled again, it stays denatured.',
+    aria: 'Enzyme and substrate molecules in water, all moving; the enzymes, larger, move more slowly. Cold: they move slowly and the substrate seldom binds. Warmer: they move faster and effective collisions are more frequent. At the optimum temperature the reaction is fastest. Hot: each enzyme’s chain loosens, its active site loses its shape and nothing binds: the enzyme is denatured. Cooled again, it stays denatured.',
     key: [['amyBeads', 'an enzyme (amylase): its chain of amino acids'], ['siteBeads', 'its active site'], ['glcRing', 'a glucose unit (starch; two joined: maltose)']],
     M: [0, 6, 12, 18, 25, 30],
-    notes: [['The speeds are drawn larger than the real change, so that it can be seen. The sketch is a model, with no values.']],
+    notes: [['The change in speed is drawn bigger than it really is, so that you can see it. The sketch is a model, with no values.']],
     /* IB lines: steps 2 and 3 C1.1.8 (SL and HL); step 4 C1.1.7 and B1.2.5 (SL and HL), B1.2.9 (HL) */
     steps: [
       { t: 0, still: 5.8, h: 'Cold', p: [['ig', 'At a low temperature, molecules have little **kinetic energy**. They move slowly and collide less often, so the reaction is slow. The enzyme is not denatured.', 'card']] },
@@ -859,15 +1176,16 @@
       { t: 25, still: 30, h: 'Cooled again', p: [['ig', 'A denatured enzyme does not regain its shape when it cools. Denaturation is permanent.', 'card']] }
     ],
     make: function () {
-      var sc = tempScene(tempOf, 11), base = sc.draw;
+      var sc = tempScene(tempOf, 264), base = sc.draw;   /* seed 264: a complex to name at the stills of steps 2 and 3 (300 seeds tried) */
       sc.labels = function (t) {
         var sim = sc.sim(); if (!sim) return [];
-        /* the complex is named on the substrate bound in an active site (never on an enzyme whose substrate has gone); the
-           word enzyme stands on another enzyme, so the two names' lines are never one line */
-        var it = [], b = null; sim.su.forEach(function (q) { if (q.bound >= 0 && !q.gone && !b) b = q; });
-        var e0 = sim.en[b && b.bound === 1 ? 0 : 1];
-        it.push({ id: 'en', text: sim.en.every(function (q) { return q.den > .9; }) ? 'denatured enzyme' : 'enzyme', x: e0.x, y: e0.y - 30, side: 'T' });
-        if (b && t >= 6 && t < 19) it.push({ id: 'esc', text: 'enzyme–substrate complex', x: b.x, y: b.y + 6, side: 'B' });
+        /* the word enzyme stands on one enzyme all the film, the first to be denatured (its name says so when it is), its line
+           ending on a bead of its chain; the complex is named on a substrate bound in another enzyme's active site, so the two
+           names' lines are never one line */
+        var it = [], b = null, e0 = sim.en[0], at = sim.beadNear(e0, e0.x, e0.y - 30);
+        sim.su.forEach(function (q) { if (q.bound > 0 && !q.gone && !b) b = q; });
+        it.push({ id: 'en', text: e0.den > .9 ? 'denatured enzyme' : 'enzyme', x: at[0], y: at[1], side: 'T' });
+        if (b && t >= 6 && t < 18) it.push({ id: 'esc', text: 'enzyme–substrate complex', x: b.x, y: b.y, side: 'B' });
         return it;
       };
       return sc;
@@ -1345,8 +1663,9 @@
      fitting … the whole idea is to understand the fitting … keep it simple, but … clear". So the specificity film is a cut
      through the active site, drawn simply (the pH film's kind of model): starch's chain curves, as its glucose units are
      joined, and its middle follows the curved groove; cellulose's chain is straight (every second unit turned over) and
-     a protein's amino acids carry side groups of other shapes: each comes down, meets the rim, bounces, and rests on top,
-     the groove left empty under it and the places it touches marked. The real amylase stands small in the corner, its
+     a protein's amino acids carry side groups of other shapes: each comes down, meets the rim, bounces and goes away, slower,
+     staying outside (5 Dec 2026: lying still on the enzyme read as bound), the groove left empty and the places it touched
+     marked. The real amylase stands small in the corner, its
      active site lit, joined to the model by a line: the model is a cut through that part of the real molecule. */
   var CUT = { x: 280, top: 230, y: 252, r: 24, R: 29, half: 79 };
   var STARCH_AT = [[-100, -52], [-50, -16], [0, 6], [50, -16], [100, -52]];   /* the rings, seated: the middle three in the groove */
@@ -1370,9 +1689,9 @@
     return [CUT.x, floorAt(CUT.x)];
   }
   /* one chain, its units at xs (relative to CUT.x), seated with its centre line at yc; kind: starch, cellulose or protein */
-  function cutChain(c, kind, yc, alpha, T) {
+  function cutChain(c, kind, yc, alpha, T, dx) {
     var pts = [];
-    c.save(); c.globalAlpha = alpha;
+    c.save(); c.globalAlpha = alpha; c.translate(dx || 0, 0);
     if (kind === 'starch') {
       STARCH_AT.forEach(function (q) { pts.push([CUT.x + q[0], yc + q[1]]); });
       c.strokeStyle = C.sugarLo; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.stroke();
@@ -1392,7 +1711,7 @@
       });
     }
     c.restore();
-    return pts;
+    return dx ? pts.map(function (p) { return [p[0] + dx, p[1]]; }) : pts;
   }
   /* how far below its centre line each unit reaches (for the protein: its side group) */
   function lowOf(kind, k) { return kind === 'protein' ? (k % 2 ? 6 : -6) + 15 + [13, 17, 11, 16, 13][k] * 2 - 3 : CUT.r; }
@@ -1425,18 +1744,32 @@
 
   L.add('specfilm', Film({
     title: 'Only the right shape fits',
-    aria: 'A model of amylase cut through at its active site, a curved groove. A starch chain curves, and its middle slides into the groove: it fits. A cellulose chain is straight: it comes down, hits the edges of the groove, bounces, and rests on top with the groove empty beneath it: it does not fit. A protein, with side groups of other shapes, does not fit either.',
+    aria: 'A model of amylase cut through at its active site, a curved groove. A starch chain comes down, curves, and its middle slides into the groove: it fits. Then it lifts out and leaves. A cellulose chain is straight: it comes down, hits the edges of the groove, and bounces away, slower, with the groove still empty: it does not fit. A protein, with side groups of other shapes, does not fit either: it hits the edges and bounces away too.',
     key: [['amySurf', 'amylase, cut through'], ['site', 'its active site'], ['glcRing', 'a glucose unit', [0, 1]], ['amino', 'an amino acid', [2]]],
     M: [0, 6, 12.5, 18.5],
-    notes: [['A model: amylase cut through at its active site, drawn simply. In the real enzyme the charges of the active site match starch too.']],
+    notes: [['A model: amylase cut through at its active site, drawn simply. In the real enzyme the charges of the active site match starch too. The enzyme moves in water too, like the substrate. The picture moves with the enzyme, so the enzyme stays in one place on the screen.']],
     /* IB line: step 1 C1.1.7 (SL and HL) */
     steps: [
       { t: 0, still: 5.8, h: 'Starch fits', p: [['ig', 'Starch has a shape complementary to the active site of amylase: it fits, and an enzyme–substrate complex forms.', 'card'], ['ib', 'The shape and the chemical properties of the active site match only its substrate: **specificity** comes from the **structure of the active site**, and is lost when the enzyme is **denatured**.']] },
-      { t: 6, still: 12.2, h: 'Cellulose does not fit', p: [['ig', 'Cellulose is also made of glucose, but its shape is different. It does not fit the active site of amylase.', 'card'], ['ig', 'Its chain is straight, so it cannot enter the curved active site: it rests on top. This is why amylase cannot digest cellulose: it leaves the gut as fibre.']] },
+      { t: 6, still: 12.2, h: 'Cellulose does not fit', p: [['ig', 'Cellulose is also made of glucose, but its shape is different. It does not fit the active site of amylase.', 'card'], ['ig', 'Its chain is straight, so it cannot enter the curved active site: it hits the edges and stays outside. This is why amylase cannot digest cellulose: it leaves the gut as fibre.']] },
       { t: 12.5, still: 18.3, h: 'Protein does not fit', p: [['ig', 'Protein does not fit amylase either. A different enzyme, a **protease**, has an active site complementary to protein.', 'card']] }
     ],
     make: function () {
-      var W = 560, H = 400, lab = {}, Rc = restOf('cellulose'), Rp = restOf('protein');
+      var W = 560, H = 400, lab = {}, Rc = restOf('cellulose'), Rp = restOf('protein'), setOff = {};
+      /* the time since a molecule set off, the reader's waiting after that included (it never stops in open water) */
+      function since(key, t, t0, amb) { if (t < t0 || setOff[key] == null) setOff[key] = amb; return t < t0 ? 0 : (t - t0) + (amb - setOff[key]); }
+      /* a chain that does not fit (Daniel's rule, 28 Nov 2026: it comes, hits, bounces and stays outside, the site empty and the
+         contacts marked; the review of 5 Dec 2026: a chain lying still on the enzyme the view follows looks bound): from beyond the
+         picture's top edge, straight down at one speed (110 px a second), to the rim; it meets one edge of the groove first, so it
+         goes off up and to the left, slower (it gave the enzyme some of its energy), on and out of the picture, also while the
+         step waits */
+      function noFit(rest, t0, t, amb, key) {
+        var y0 = -70, tHit = t0 + (rest - y0) / 110;
+        if (t < tHit) return { dx: 0, yc: lerp(y0, rest, seg(t, t0, tHit)), hit: false, tHit: tHit };
+        var g = since(key, t, tHit, amb);
+        return { dx: -60 * g, yc: rest - 22 * g, hit: true, tHit: tHit };
+      }
+      function shifted(pts, dx) { return pts.map(function (p) { return [p[0] + dx, p[1]]; }); }
       return scene(W, H, {
         draw: function (c, t, amb) {
           var T = t + amb;
@@ -1448,31 +1781,35 @@
               c.save(); c.setLineDash([5, 5]); c.strokeStyle = 'rgba(255,233,179,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(pin.x, pin.y); c.lineTo(CUT.x + 60, CUT.top - 6); c.stroke(); c.restore();
               c.beginPath(); c.arc(pin.x, pin.y, 5, 0, TAU); c.strokeStyle = '#FFE9B3'; c.lineWidth = 1.6; c.stroke();
             }
-            c.fillStyle = '#9FB3C6'; c.font = '600 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.textBaseline = 'bottom'; c.fillText('the real amylase', 472, 48);
+            c.fillStyle = '#9FB3C6'; c.font = '600 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText('the real amylase', 472, 48);
           }
-          var glow = t < 6 ? seg(t, 3.4, 4.0) : 0, miss = t >= 6 && t < 12.5 ? seg(t, 8.7, 9.2) : t >= 12.5 ? seg(t, 15.3, 15.8) : 0;
+          var C1 = noFit(Rc.yc, 7.9, t, amb, 'cel'), C2 = noFit(Rp.yc, 12.9, t, amb, 'pro');
+          var glow = t < 6 ? seg(t, 3.4, 4.0) : 0, miss = t >= 6 && t < 12.5 ? seg(t, C1.tHit, C1.tHit + .5) : t >= 12.5 ? seg(t, C2.tHit, C2.tHit + .5) : 0;
           lab.site = cutBlock(c, glow, miss);
           lab.what = null;
-          if (t < 6.4) {
-            /* starch: comes down and its middle slides into the groove */
-            var u = ease(seg(t, .4, 3.4)), yc = lerp(CUT.y - 190, CUT.y, u);
-            var pts = cutChain(c, 'starch', yc, 1 - seg(t, 6.0, 6.4), T);
-            lab.what = { pts: pts, text: 'starch: fits' };   /* one name for the whole step: a Reduce-motion still keeps every name */
-          } else if (t < 12.9) {
-            var yc2 = bounceY(Rc.yc, t - 6.5);
-            var p2 = cutChain(c, 'cellulose', yc2, (t < 12.5 ? 1 : 1 - seg(t, 12.5, 12.9)) * seg(t, 6.2, 6.6), T);
-            contactMarks(c, Rc.touch, t - 6.5 >= 1.9 ? 1 : 0);
-            lab.what = { pts: p2, text: 'cellulose: does not fit' };
-          } else {
-            var yc3 = bounceY(Rp.yc, t - 13.4);
-            var p3 = cutChain(c, 'protein', yc3, seg(t, 12.9, 13.3), T);
-            contactMarks(c, Rp.touch, t - 13.4 >= 1.9 ? 1 : 0);
-            lab.what = { pts: p3, text: 'protein: does not fit' };
+          if (t < 6) {
+            /* starch: from beyond the top edge at one speed (90 px a second); its middle settles into the groove (the last 30 px) */
+            var yc = t < 2.8 ? lerp(-70, CUT.y - 30, seg(t, 0, 2.8)) : lerp(CUT.y - 30, CUT.y, ease(seg(t, 2.8, 3.4)));
+            lab.what = { pts: cutChain(c, 'starch', yc, 1, T), text: 'starch: fits' };   /* one name for the whole step: a Reduce-motion still keeps every name */
+          } else if (t < 8.2) {
+            /* it lifts straight out of the groove, as it went in, and leaves by the top: the next chain comes once it has gone */
+            cutChain(c, 'starch', CUT.y - 150 * (t - 6), 1, T);
+          }
+          var seen = function (pts) { return pts[2][0] > 40 && pts[2][1] > 20; };
+          if (t >= 7.9 && t < 12.5 + 3) {
+            var p2 = shifted(cutChain(c, 'cellulose', C1.yc, 1, T, C1.dx), 0);
+            if (C1.hit && t < 12.5) contactMarks(c, Rc.touch, 1);
+            if (t < 12.5 && seen(p2)) lab.what = { pts: p2, text: 'cellulose: does\u00A0not\u00A0fit' };   /* one name for the whole step: a Reduce-motion still keeps every name */
+          }
+          if (t >= 12.9) {
+            var p3 = cutChain(c, 'protein', C2.yc, 1, T, C2.dx);
+            if (C2.hit) contactMarks(c, Rp.touch, 1);
+            if (seen(p3)) lab.what = { pts: p3, text: 'protein: does\u00A0not\u00A0fit' };
           }
         },
         labels: function (t) {
           var it = [];
-          if (lab.what) { var b = boxOf(lab.what.pts, 26); it.push({ id: 'w', text: lab.what.text, x: b.cx - 40, y: b.y, side: 'T' }); }
+          if (lab.what) { var b = boxOf(lab.what.pts, 26); it.push({ id: 'w', text: lab.what.text, x: Math.max(30, b.cx - 40), y: b.y, side: 'T' }); }
           if (lab.site) it.push({ id: 's', text: t >= 6 ? 'active site: empty' : 'active site', x: lab.site[0], y: lab.site[1] + 2, side: 'B' });
           return it;
         }
@@ -1482,60 +1819,94 @@
 
   /* ======================================================================= 5. A real enzyme is denatured (station 5)
      Amylase's real chain (1SMD), its 21 active-site amino acids teal (measured), shaking more as it is heated; above the
-     optimum it loosens (the loosening is drawn by the computer: tools/enzyme-models.py) and stays loose when it cools. */
+     optimum it loosens (the loosening is drawn by the computer: tools/enzyme-models.py) and stays loose when it cools.
+     The starch (the review of 5 Dec 2026): bound in the folded site until the site loosens, then it leaves; cooled, a new
+     starch molecule comes from the edge, meets the chain's outer beads and bounces, never stopping in open water. */
   L.add('denfilm', Film({
     title: 'A real enzyme is denatured',
-    aria: 'The chain of a real amylase molecule, folded, with the amino acids of its active site close together. Heated, it shakes more. Above the optimum the folded chain loosens and the amino acids of the active site move apart: the active site has lost its shape. Cooled, it stays loose, and a starch molecule that meets it cannot bind.',
-    key: [['amyBeads', 'amylase: its chain of amino acids'], ['siteBeads', 'the amino acids of its active site'], ['glcRing', 'a glucose unit (in starch)', [0, 3]]],
+    aria: 'The chain of a real amylase molecule, folded, moving slowly in water, with a starch molecule bound in its active site, whose amino acids lie close together. Heated, the chain shakes more. Above the optimum the folded chain loosens and the amino acids of the active site move apart: the active site has lost its shape, and the starch molecule leaves. Cooled, the chain stays loose. A new starch molecule meets the chain and bounces: it cannot bind.',
+    key: [['amyBeads', 'amylase: its chain of amino acids'], ['siteBeads', 'the amino acids of its active site'], ['glcRing', 'a glucose unit (in starch)']],
     M: [0, 4.5, 9, 15.5, 20],
     more: ['ib', 'See which bonds break: heat an enzyme yourself in the simulation. The bonds that hold its shape are IB Higher Level (B1.2.9).', 'https://nlcsbiology.com/protein-enzyme-sim/?open=amylase', 'Protein & Enzyme Sim'],
     notes: [['The folded chain is measured (PDB 1SMD); the loosened chain is drawn by the computer: a denatured chain has no one shape.']],
     steps: [
       { t: 0, still: 4.3, h: 'Folded', p: [['ig', 'The chain of amino acids is folded into the enzyme’s 3D shape. The amino acids of the active site lie close together, and starch fits the active site.']] },
       { t: 4.5, still: 8.8, h: 'Heated', p: [['ig', 'As the temperature rises, the chain shakes more.']] },
-      { t: 9, still: 15.3, h: 'Denatured', p: [['ig', 'Above the optimum, the folded shape is lost. The amino acids of the active site move apart: the active site has lost its shape.']] },
+      { t: 9, still: 15.3, h: 'Denatured', p: [['ig', 'Above the optimum, the folded shape is lost. The amino acids of the active site move apart: the active site has lost its shape. Starch no longer fits, so the starch molecule leaves.']] },
       { t: 15.5, still: 20, h: 'Cooled', p: [['ig', 'Cooled again, the chain does not fold back. The enzyme stays denatured: starch meets it, but no active site has the shape of starch, so starch cannot bind.']] }
     ],
     make: function () {
-      var W = 560, H = 400, s = 34, cx = 280, cy = 214, lab = {};
+      var W = 560, H = 400, s = 34, lab = {}, setOff = {}, B = null;
+      /* the time since a molecule set off, the reader's waiting after that included (it never stops in open water) */
+      function since(key, t, t0, amb) { if (t < t0 || setOff[key] == null) setOff[key] = amb; return t < t0 ? 0 : (t - t0) + (amb - setOff[key]); }
+      function kAt(t) { return ease(seg(t, 9.4, 14.6)); }
+      /* the enzyme moves too (5 Dec 2026): a slow straight drift over the film and a sway as it tumbles (T), besides its shaking */
+      function viewAt(T) { return { yaw: -.3 + .1 * Math.sin(T * .31), pitch: .15 + .04 * Math.sin(T * .23 + 1) }; }
+      function beadsAt(t, T, k) { var P = loose(k == null ? kAt(t) : k); return P ? project(P, viewAt(T), 280 + 1.2 * t, 214 - .4 * t, s) : null; }
+      function siteOf(Q) { var S = siteAA(), x = 0, y = 0, n = 0; Q.forEach(function (q, i) { if (S[i]) { x += q.x; y += q.y; n++; } }); return n ? [x / n, y / n] : null; }
+      /* one scale for chain and sugar (34 px to 1 nm): a glucose ring's radius (flatSugar) and a bead's (D.bead) */
+      var RG = .26 * s, RB = .17 * s;
+      /* step 3: the starch leaves the loosening site upwards (clear of the words at the top right), 60 px a second,
+         from 10.6 s. Step 4: a new starch molecule comes from the left edge, 55 px a second, from 15.6 s; it meets the loose
+         chain at 18.6 s and goes back the way it came, slower (30 px a second): it bounces */
+      var U1 = [-.15, -.989], V1 = 60, n2 = Math.hypot(.99, .12), U2 = [.99 / n2, .12 / n2], V2 = 55, TIN = 15.6, THIT = 18.6, VB = 30;
+      /* the bead it meets: of the loose chain's beads in its way (within 30 px of the line through the old active site), the
+         first from the left */
+      function pickB() {
+        var Q = beadsAt(THIT, THIT, 1); if (!Q) return null;
+        var si = siteOf(Q), best = null, bp = 1e9;
+        Q.forEach(function (q, i) { var dx = q.x - si[0], dy = q.y - si[1], al = dx * U2[0] + dy * U2[1], sd = -dx * U2[1] + dy * U2[0]; if (Math.abs(sd) < 30 && al < bp) { bp = al; best = i; } });
+        return best;
+      }
       return scene(W, H, {
         draw: function (c, t, amb) {
-          var T = t + amb, k = ease(seg(t, 9.4, 14.6)), amp = (t < 4.5 ? .015 : t < 9 ? lerp(.015, .12, seg(t, 4.5, 7.5)) : t < 15.5 ? .12 : lerp(.12, .015, seg(t, 15.5, 17))) * s;
-          var P = loose(k); if (!P) return;
-          var S = siteAA(), Q = project(P, { yaw: -.3, pitch: .15 }, cx, cy, s), zl = 1e9, zh = -1e9, sx = 0, sy = 0, n = 0;
+          var T = t + amb, k = kAt(t), amp = (t < 4.5 ? .015 : t < 9 ? lerp(.015, .12, seg(t, 4.5, 7.5)) : t < 15.5 ? .12 : lerp(.12, .015, seg(t, 15.5, 17))) * s;
+          var Q = beadsAt(t, T); if (!Q) return;
+          var S = siteAA(), zl = 1e9, zh = -1e9, sx = 0, sy = 0, n = 0, J = [];
           Q.forEach(function (q) { zl = Math.min(zl, q.z); zh = Math.max(zh, q.z); });
           var items = [];
           Q.forEach(function (q, i) {
             var jx = amp * Math.sin(T * 9 + i * 2.3), jy = amp * Math.cos(T * 8 + i * 1.7), x = q.x + jx, y = q.y + jy, fog = .36 * (zh - q.z) / Math.max(.1, zh - zl);
+            J.push([x, y]);
             if (S[i]) { sx += x; sy += y; n++; }
-            items.push({ z: q.z, f: function () { D.bead(c, x, y, .17 * s, S[i] ? '#48D6C4' : '#E2A242', null, fog); } });
+            items.push({ z: q.z, f: function () { D.bead(c, x, y, RB, S[i] ? '#48D6C4' : '#E2A242', null, fog); } });
           });
           items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.f(); });
           lab.site = n ? [sx / n, sy / n] : null; lab.k = k;
-          /* step 4: a starch molecule comes to where the active site was, hits the loose chain and bounces away: it cannot fit */
-          lab.st = null;
-          /* step 1: starch fits the folded active site; as the heating starts it leaves, the way it came */
-          if (t < 5.6 && lab.site) {
-            var ox = lab.site[0] - 16, oy = lab.site[1] - 18, go = ease(seg(t, 4.5, 5.6));
-            lab.st = flatSugar(c, ox - 160 * go, oy - 120 * go, 3, .5, s * 1.3, 1 - seg(t, 5.2, 5.6));
-            lab.stText = 'starch: fits';
+          var seen = function (b) { return b && b.x > 2 && b.y > 2 && b.x + b.w < W - 2 && b.y + b.h < H - 2; };
+          /* steps 1 and 2: starch is bound in the folded active site, held there as the chain moves and shakes */
+          lab.st = null; lab.st2 = null;
+          var gOut = since('out', t, 10.6, amb);
+          if (t < 10.6 && lab.site) { lab.st = flatSugar(c, lab.site[0] - 16, lab.site[1] - 18, 3, .5, s, 1); lab.stText = 'starch: fits'; }
+          else if (t >= 10.6) {
+            /* step 3: as the active site loosens the starch no longer fits, and leaves on a straight line at one speed, out of the picture */
+            var s0 = siteOf(beadsAt(10.6, 10.6 + setOff.out)), x1 = s0[0] - 16 + U1[0] * V1 * gOut, y1 = s0[1] - 18 + U1[1] * V1 * gOut;
+            if (x1 > -80 && y1 > -80) flatSugar(c, x1, y1, 3, .5, s, 1);   /* unnamed as it leaves: its name was the step before's (a Reduce-motion still keeps every name) */
           }
-          if (t >= 16 && lab.site) {
-            var ub = t - 16.2, tx = lab.site[0] - 16, ty = lab.site[1] - 18, fx = tx - 160, fy = ty - 120, L0 = Math.hypot(tx - fx, ty - fy), ux = (tx - fx) / L0, uy = (ty - fy) / L0;
-            var a = ease(clamp(ub / 1.4)), back = ub < 1.4 ? 0 : ub < 1.7 ? 26 * Math.sin((ub - 1.4) / .3 * Math.PI / 2) : ub < 2.2 ? 26 + 14 * ease((ub - 1.7) / .5) : 40;
-            var gx = lerp(fx, tx, a) - ux * back, gy = lerp(fy, ty, a) - uy * back;
-            lab.st = flatSugar(c, gx, gy, 3, .5, s * 1.3, seg(t, 16, 16.4));
-            if (ub >= 1.4) EnzDraw.cut.marks(c, [[tx + 6, ty + 6]], 1);
-            lab.stText = 'starch: does\u00A0not\u00A0fit';
+          /* step 4: a new starch molecule meets the loose chain and bounces: no active site has its shape. Its way is worked out
+             from where the bead it meets will be at 18.6 s, so that it touches that bead then, on one straight line at one speed */
+          since('in', t, TIN, amb);
+          if (t >= TIN) {
+            if (B == null) B = pickB();
+            var Qc = beadsAt(THIT, THIT + setOff['in']), pb = [Qc[B].x, Qc[B].y], ang = Math.atan2(U2[1], U2[0]) + Math.PI / 2;
+            var C0 = [pb[0] - U2[0] * (RG + RB), pb[1] - U2[1] * (RG + RB)], gHit = since('hit', t, THIT, amb);
+            var p2 = t < THIT ? [C0[0] - U2[0] * V2 * (THIT - t), C0[1] - U2[1] * V2 * (THIT - t)] : [C0[0] - U2[0] * VB * gHit, C0[1] - U2[1] * VB * gHit];
+            if (p2[0] > -80) {
+              var b2 = flatSugar(c, p2[0], p2[1], 3, ang, s, 1);
+              if (seen(b2)) { lab.st2 = b2; lab.st2Text = 'starch: does\u00A0not\u00A0fit'; }   /* one name for the whole step */
+            }
+            /* where it touched the chain: marked on that bead, which moves with the chain */
+            if (t >= THIT) EnzDraw.cut.marks(c, [[J[B][0] - U2[0] * RB, J[B][1] - U2[1] * RB]], 1);
           }
-          /* a thermometer in words, top left */
-          c.fillStyle = '#EAF2F8'; c.font = '600 14px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
-          c.fillText(t < 4.5 ? 'about 37 °C' : t < 9 ? 'heating' : t < 15.5 ? 'hot: above the optimum' : 'cooled', 18, 16);
+          /* a thermometer in words, top right (the new starch's name comes down on the left) */
+          c.fillStyle = '#EAF2F8'; c.font = '600 14px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'top';
+          c.fillText(t < 4.5 ? 'about 37 °C' : t < 9 ? 'heating' : t < 15.5 ? 'hot: above the optimum' : 'cooled', W - 18, 16);
         },
         labels: function () {
           if (!lab.site) return [];
           var it = [{ id: 's', text: lab.k > .6 ? 'the active site: lost its shape' : 'active site', x: lab.site[0], y: lab.site[1], side: 'B' }];
           if (lab.st) it.push({ id: 'st', text: lab.stText, x: lab.st.cx, y: lab.st.y, side: 'T' });
+          if (lab.st2) it.push({ id: 'st2', text: lab.st2Text, x: lab.st2.cx, y: lab.st2.y, side: 'T' });
           return it;
         }
       });
@@ -1586,56 +1957,83 @@
   global.EnzDraw.phScale = phScale; global.EnzDraw.ENZ_PH = ENZ_PH;
   L.add('phfilm', Film({
     title: 'pH and the active site',
-    aria: 'A model of an active site, cut through, with charged groups on its wall that match the charges of the substrate. At the optimum pH the substrate fits. Further from the optimum pH some charges change, the shape of the active site changes and the substrate fits less well. Far from it the active site loses its shape: the enzyme is denatured. Pepsin works best at about pH 2 in the stomach, salivary amylase at about pH 6.8 in the mouth and trypsin at about pH 8 in the small intestine.',
+    aria: 'A model of an active site, cut through, with charged groups on its wall that match the charges of the substrate. At the optimum pH the substrate fits. Further from the optimum pH hydrogen ions, moving in the water, join some charged groups: the charges change, the shape of the active site changes and the substrate fits less well. Far from it the active site loses its shape: the enzyme is denatured. The substrate is pushed out and leaves; another substrate molecule comes to the active site, hits its edges and stays outside. Pepsin works best at about pH 2 in the stomach, salivary amylase at about pH 6.8 in the mouth and trypsin at about pH 8 in the small intestine.',
     key: [['chargeNeg', 'a negative charge', [0, 1, 2]], ['chargePos', 'a positive charge', [0, 1, 2]], ['hion', 'a hydrogen ion (H⁺)', [1, 2]]],
     M: [0, 5.5, 11.5, 17, 23],
     more: ['ib', 'See which bonds break: change the pH yourself in the simulation. The bonds that hold an enzyme’s shape are IB Higher Level (B1.2.9).', 'https://nlcsbiology.com/protein-enzyme-sim/?open=amylase', 'Protein & Enzyme Sim'],
-    notes: [['A model: a cut through an active site, with its charges, not a real enzyme.']],
+    notes: [['A model: a cut through an active site, with its charges, not a real enzyme. The enzyme moves in water too, like the substrate and the hydrogen ions. The picture moves with the enzyme, so the enzyme stays in one place on the screen.']],
     /* IB lines: step 2 B1.2.9 (HL); step 3 C1.1.8 and B1.2.5 (SL and HL) */
     steps: [
       { t: 0, still: 5.3, h: 'The optimum pH', p: [['ig', 'At its optimum pH an enzyme works fastest: its active site has the shape that fits the substrate best.', 'card']] },
       { t: 5.5, still: 11.3, h: 'Away from the optimum', p: [['ig', 'Further from the optimum pH, the shape of the active site changes. The substrate fits less well.', 'card'], ['ibhl', 'Hydrogen ions join or leave the **amine** and **carboxyl groups** of R groups, so their **charges** change. **Ionic bonds** between R groups break, and the shape changes.']] },
-      { t: 11.5, still: 16.8, h: 'Denatured by pH', p: [['ig', 'Far from the optimum pH, the substrate no longer fits: the enzyme is **denatured**.', 'card'], ['ig', 'The substrate returns to the active site, but it cannot enter: it rests on top.'], ['ib', 'A very acidic or very alkaline solution changes the protein’s structure: **denaturation**. The rate falls to zero.']] },
+      { t: 11.5, still: 16.8, h: 'Denatured by pH', p: [['ig', 'Far from the optimum pH, the substrate no longer fits: the enzyme is **denatured**.', 'card'], ['ig', 'A substrate molecule comes to the active site, but it cannot enter: it hits the edges and stays outside.'], ['ib', 'A very acidic or very alkaline solution changes the protein’s structure: **denaturation**. The rate falls to zero.']] },
       { t: 17, still: 23, h: 'Different enzymes, different optimum pH', p: [['ig', 'Each enzyme has its own optimum pH, matched to where it works.', 'card']] }
     ],
     make: function () {
-      var W = 560, H = 400, lab = {};
+      var W = 560, H = 400, lab = {}, setOff = {};
+      /* the time since something set off, the reader's waiting after that included (a molecule never stops in open water) */
+      function since(key, t, t0, amb) { if (t < t0 || setOff[key] == null) setOff[key] = amb; return t < t0 ? 0 : (t - t0) + (amb - setOff[key]); }
+      /* the free hydrogen ions (from step 2, as the pH falls): each on its own straight line across the open water above the model,
+         at one speed, in from one edge and out at the other, where the next comes in (the review of 5 Dec 2026: they had circled
+         fixed points). [first seen (s after 5.5), speed and way (px a second), height at the left edge, at the right edge] */
+      var IONS = [[0, 70, 52, 88], [.5, -85, 92, 60], [1.1, 60, 70, 46], [1.6, -70, 46, 78], [2.3, 90, 84, 66], [2.9, -60, 64, 94]];
+      function pill(c, x, y, tilt) {
+        c.save(); c.translate(x, y); c.rotate(tilt);
+        c.fillStyle = D.rgba(C.sugar, .95); D.rr(c, -60, -18, 120, 36, 16); c.fill(); c.strokeStyle = C.sugarLo; c.lineWidth = 1.6; c.stroke();
+        charge(c, -48, 0, +1, true); charge(c, 48, 0, -1, true);
+        c.restore();
+      }
+      function ion(c, x, y) { c.beginPath(); c.arc(x, y, 11, 0, TAU); c.fillStyle = '#FFE680'; c.fill(); c.fillStyle = '#5B4A00'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('H⁺', x, y + .5); }
       return scene(W, H, {
         draw: function (c, t, amb) {
           var T = t + amb, sc = seg(t, 17, 18.2);
           if (sc < 1) {
             c.globalAlpha = 1 - sc;
             var k = t < 5.5 ? 0 : t < 11.5 ? .35 * ease(seg(t, 6, 8.5)) : .35 + .65 * ease(seg(t, 11.8, 14.5)), wob = Math.sin(T * 2) * .3;
-            c.fillStyle = '#EAF2F8'; c.font = '600 14px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
-            c.fillText(t < 5.5 ? 'at the optimum pH' : t < 11.5 ? 'further from the optimum pH' : 'far from the optimum pH', 18, 16);
             var g = groove(c, 280, 236, k, wob), lost = seg(t, 6.6, 7.4);
-            /* the active site's charges: at the optimum one − and one +; H⁺ ions join the − charge as the pH falls */
+            /* the active site's charges: at the optimum one − and one +; a hydrogen ion joins the − charge as the pH falls */
             var yS = g.B[1] - 30;
             charge(c, 280 - 84, yS, -1, lost > .5 ? false : true);
             charge(c, 280 + 84, yS, +1, true);
             g.L = [280 - 84, yS];
             if (t >= 5.5) {
-              for (var i = 0; i < 7; i++) {
-                var ph = i * .9 + 1, hx = 60 + i * 66 + 10 * Math.sin(T * .8 + ph), hy = 60 + 14 * Math.sin(T * .6 + 2 * ph);   /* below the words at the top, above the substrate */
-                if (i === 2) { var u = ease(seg(t, 5.8, 6.8)); hx = lerp(hx, g.L[0] - 14, u); hy = lerp(hy, g.L[1] - 14, u); }
-                c.beginPath(); c.arc(hx, hy, 11, 0, TAU); c.fillStyle = '#FFE680'; c.fill(); c.fillStyle = '#5B4A00'; c.font = '700 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('H⁺', hx, hy + .5);
-              }
+              var e = since('ions', t, 5.5, amb);
+              IONS.forEach(function (q) {
+                if (e < q[0]) return;
+                var L0 = W + 60, u = ((Math.abs(q[1]) * (e - q[0])) % L0) / L0, x = q[1] > 0 ? -30 + u * L0 : W + 30 - u * L0, f = (x + 30) / L0;
+                ion(c, x, lerp(q[2], q[3], f));
+              });
+              /* the one that joins the − charge: from beyond the top edge, on a straight line through the open groove, to the charge */
+              var uj = seg(t, 5.6, 6.8); ion(c, lerp(360, g.L[0] - 14, uj), lerp(-15, g.L[1] - 14, uj));
             }
-            /* the substrate: its charges match the active site's; it sits in the site at the optimum, and is pushed out as the site changes */
-            /* step 2: pushed part of the way out (it fits less well); step 3: right out (it no longer fits) */
-            var out = t < 5.5 ? 0 : t < 11.5 ? .25 * ease(seg(t, 7, 10.5)) : .25 + .75 * ease(seg(t, 12, 14.5)), sx = 280, sy = lerp(yS, 120, out), wid = 120;
-            /* step 3, then: it comes back to the site that has lost its shape, hits it, bounces and rests on top: it does not fit */
-            var ub = t - 14.6, rest = 236 - 60 - 18;   /* the pill's foot on the flattened rim (the groove's top is at y 176) */
-            if (t >= 14.6 && t < 17) sy = ub < 1 ? lerp(120, rest, ease(ub)) : ub < 1.3 ? rest - 12 * Math.sin((ub - 1) / .3 * Math.PI / 2) : ub < 1.7 ? rest - 12 * Math.cos((ub - 1.3) / .4 * Math.PI / 2) : rest;
-            lab.noFit = t >= 15.6 && t < 17;
-            /* in step 2 it also tilts: half in the site, it fits less well */
-            var tilt = t < 5.5 ? 0 : t < 11.5 ? -.22 * ease(seg(t, 7, 10.5)) : -.22 * (1 - ease(seg(t, 12, 14.5)));
-            c.save(); c.translate(sx, sy); c.rotate(tilt);
-            c.fillStyle = D.rgba(C.sugar, .95); D.rr(c, -wid / 2, -18, wid, 36, 16); c.fill(); c.strokeStyle = C.sugarLo; c.lineWidth = 1.6; c.stroke();
-            charge(c, -48, 0, +1, true); charge(c, 48, 0, -1, true);
-            c.restore();
-            if (lab.noFit) EnzDraw.cut.marks(c, [[280 - 30, 236 - 58], [280 + 30, 236 - 58]], 1);   /* under the flat of its foot, clear of its charges */
-            lab.sub = [sx, sy - 18]; lab.site = [280, g.B[1] + 20];
+            lab.sub = null;
+            if (t < 12) {
+              /* the substrate: its charges match the active site's; it sits in the site at the optimum; in step 2 the changing site
+                 pushes it part of the way out, and it tilts: half in the site, it fits less well */
+              var out = t < 5.5 ? 0 : .25 * ease(seg(t, 7, 10.5)), sy = lerp(yS, 120, out), tilt = t < 5.5 ? 0 : -.22 * ease(seg(t, 7, 10.5));
+              pill(c, 280, sy, tilt); lab.sub = [280, sy - 18]; lab.subText = 'substrate';
+            }
+            /* step 3: the site loses its shape and pushes the substrate right out: it leaves on a straight line, up and to the left */
+            var y12 = lerp(yS, 120, .25), gl = since('leave', t, 12, amb);
+            if (t >= 12 && gl < 7) {
+              var lx = 280 - 42 * gl, ly = y12 - 56 * gl;
+              pill(c, lx, ly, -.22 * (1 - ease(clamp(gl)))); if (lx > 40 && ly > 30) { lab.sub = [lx, ly - 18]; lab.subText = 'substrate'; }
+            }
+            /* then another substrate molecule comes from the left edge, at one speed, to the site that has lost its shape; it hits its
+               edges (marked) and goes back, slower, and stays outside, also while the step waits */
+            var rest = 236 - 60 - 18, TH = 16.2;
+            if (t >= 12.9) {
+              var nx, ny;
+              if (t < TH) { var un = seg(t, 12.9, TH); nx = lerp(-70, 280, un); ny = lerp(100, rest, un); }
+              else { var gb = since('back', t, TH, amb); nx = 280 - 40 * gb; ny = rest - 15 * gb; }
+              pill(c, nx, ny, 0);
+              if (t >= TH) EnzDraw.cut.marks(c, [[280 - 30, 236 - 58], [280 + 30, 236 - 58]], 1);   /* under the flat of its foot, clear of its charges */
+              if (nx > 40) { lab.sub = [nx, ny - 18]; lab.subText = t >= TH ? 'substrate: does\u00A0not\u00A0fit' : 'substrate'; }
+            }
+            lab.site = [280, g.B[1] + 20];
+            /* the words at the top, over the ions that pass behind them */
+            c.fillStyle = '#EAF2F8'; c.font = '600 14px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
+            c.fillText(t < 5.5 ? 'at the optimum pH' : t < 11.5 ? 'further from the optimum pH' : 'far from the optimum pH', 18, 16);
             c.globalAlpha = 1;
           }
           if (sc > 0) {
@@ -1647,8 +2045,11 @@
           lab.sc = sc;
         },
         labels: function (t) {
-          if (t >= 17 || !lab.sub) return [];
-          return [{ id: 'sub', text: t >= 11.5 ? 'substrate: does\u00A0not\u00A0fit' : 'substrate', x: lab.sub[0], y: lab.sub[1], side: 'T' }, { id: 'site', text: t < 13.5 ? 'active site' : 'active site: lost its shape', x: lab.site[0], y: lab.site[1], side: 'B' }];
+          if (t >= 17) return [];
+          var it = [];
+          if (lab.sub) it.push({ id: 'sub', text: lab.subText, x: lab.sub[0], y: lab.sub[1], side: 'T' });
+          if (lab.site) it.push({ id: 'site', text: t < 13.5 ? 'active site' : 'active site: lost its shape', x: lab.site[0], y: lab.site[1], side: 'B' });
+          return it;
         }
       });
     }
@@ -1671,7 +2072,7 @@
   }
   L.add('fitfilm', Film({
     title: 'Induced fit (IB Biology)',
-    aria: 'Human glucokinase, measured open and closed. Glucose enters the cleft between its two parts, and the enzyme closes round it. The active site changes shape as the substrate binds.',
+    aria: 'Human glucokinase, measured open and closed, moving slowly in water. Glucose arrives on a straight line and enters the cleft between its two parts, and the enzyme closes round it. The active site changes shape as the substrate binds.',
     key: [['gkL', 'glucokinase: its large part'], ['gkS', 'its part that moves'], ['glcRing', 'glucose', [1, 2, 3]]],
     M: [0, 4.5, 9, 14.5, 18],
     notes: [['Both shapes are measured (PDB 1V4T, open; 1V4S, closed round glucose); the movement between them is drawn.']],
@@ -1687,13 +2088,14 @@
       return scene(W, H, {
         draw: function (c, t, amb) {
           var G = gk(); if (!G) return;
+          /* glucokinase moves too, as glucose does (5 Dec 2026): a slow straight drift over the film, a sway as it tumbles */
+          cx = 284 - 2.0 * t; cy = 222 + .4 * t; view = { yaw: .2 + .1 * Math.sin((t + amb) * .31), pitch: .1 + .04 * Math.sin((t + amb) * .23 + 1) };
           var T = t + amb, k = ease(seg(t, 10.8, 14.2)), bead = seg(t, 4.6, 5.4) * (1 - seg(t, 14.5, 15.4));   /* the open surface through step 1; the chain from step 2 */
           var Zs = null;
           if (bead < 1) {
             var M = t < 9 ? G.sOpen : G.sClosed;
             var DV = gkParts(M, t < 9 ? G.open : G.closed, G.dom);   /* each point of the surface takes the part of its nearest amino acid */
             Zs = onLayer(c, 1 - bead, function (g) { return paintSurf(g, M, cx, cy, s, view, function (i) { return DV[i] === 'S' ? [158, 211, 106] : [143, 179, 217]; }); });
-            if (bead > .5) Zs = null;
           }
           if (bead > 0) {
             var P = G.open.map(function (p, i) { var q = G.closed[i]; return [lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k)]; });
@@ -1704,13 +2106,15 @@
             items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.f(); });
             c.globalAlpha = 1;
           }
-          /* glucose: from the water into the cleft (its measured place in the closed enzyme) */
+          /* glucose: from beyond the picture's edge, on one straight line at one speed, in front of the enzyme, into the cleft (its
+             measured place in the closed enzyme), where it is held from 8.2 s (the review of 5 Dec 2026: it appeared mid-picture
+             and stood still). Seen through the surface where the surface hides it, fading as the surface does */
           if (t >= 4.5) {
-            var u = ease(seg(t, 5.2, 8.6)), off = [lerp(4.2, 0, u), lerp(3.2, 0, u), lerp(2, 0, u)];
+            var u = seg(t, 4.5, 8.2), off = [lerp(6.5, 0, u), lerp(3, 0, u), lerp(6, 0, u)];
             var Pg = project(G.glc, view, cx, cy, s).map(function (q) { return { x: q.x + off[0] * s, y: q.y - off[1] * s, z: q.z + off[2] }; });
             /* glucose as the station's other animation draws a glucose unit: one gold ring, at its measured place */
             var gx = Pg.reduce(function (a, q) { return a + q.x; }, 0) / Pg.length, gy = Pg.reduce(function (a, q) { return a + q.y; }, 0) / Pg.length, gz = Pg.reduce(function (a, q) { return a + q.z; }, 0) / Pg.length;
-            lab.g = flatSugar(c, gx, gy, 1, .3, s, behind(Zs, gx, gy, gz) ? .45 : 1);
+            lab.g = flatSugar(c, gx, gy, 1, .3, s, 1 - .55 * (1 - bead) * (Zs && behind(Zs, gx, gy, gz) ? 1 : 0));
           } else lab.g = null;
           /* the cleft, named while the enzyme is open: where glucose binds */
           var Pc = project(G.glc, view, cx, cy, s);
@@ -1718,7 +2122,7 @@
         },
         labels: function (t) {
           var it = [];
-          if (lab.g) it.push({ id: 'g', text: 'glucose', x: lab.g.cx, y: lab.g.y, side: 'T' });
+          if (lab.g && lab.g.x > 2 && lab.g.y > 2 && lab.g.x + lab.g.w < W - 2) it.push({ id: 'g', text: 'glucose', x: lab.g.cx, y: lab.g.y, side: 'T' });   /* a name only on glucose in the picture */
           if (lab.cleft) it.push({ id: 'c', text: 'the cleft', x: lab.cleft[0], y: lab.cleft[1], side: 'B' });
           return it;
         }

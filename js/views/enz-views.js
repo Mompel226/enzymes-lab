@@ -93,7 +93,9 @@
   Views.add('catv', function (spec, ctx) {
     var W = 560, H = 400, yaw = .5, pitch = .25, s = 30, mode = 'cat', amb = 0;
     var PS = 62, R = D.rng(5), surf = 292, a = .277 * PS, rad = .139 * PS, mols = [], prods = [];
-    function fresh(top) { var th = R() * 6.3; return { x: 30 + R() * (W - 60), y: top ? 24 : 40 + R() * 200, vx: Math.cos(th), vy: Math.sin(th), ang: R() * 6.3, spin: (R() - .5) * 1.4, stuck: -1 }; }
+    /* the top of the picture is open water: a molecule that leaves by it is followed by another that comes in from beyond it
+       (5 Dec 2026: new molecules had appeared inside the picture, and the top had been a wall for them though not for the products) */
+    function fresh(top) { var th = top ? .35 + R() * 2.45 : R() * 6.3; return { x: 30 + R() * (W - 60), y: top ? -16 : 40 + R() * 200, vx: Math.cos(th), vy: Math.sin(th), ang: R() * 6.3, spin: (R() - .5) * 1.4, stuck: -1 }; }
     for (var i = 0; i < 9; i++) mols.push(fresh(false));
     function tickPt(dt) {
       var sp = 46, stuck = [];
@@ -103,7 +105,7 @@
         var n = Math.hypot(m.vx, m.vy) || 1; m.vx /= n; m.vy /= n;
         m.x += m.vx * sp * dt; m.y += m.vy * sp * dt; m.ang += m.spin * dt;
         if (m.x < 16 || m.x > W - 16) { m.vx = -m.vx; m.x = Math.max(16, Math.min(W - 16, m.x)); }
-        if (m.y < 18) { m.vy = Math.abs(m.vy); m.y = 18; }
+        if (m.y < -20 && m.vy < 0) { var nf = fresh(true); for (var k0 in nf) m[k0] = nf[k0]; }
         mols.forEach(function (o) {
           if (o === m || o.stuck >= 0) return;
           var ox = o.x - m.x, oy = o.y - m.y, od = Math.hypot(ox, oy);
