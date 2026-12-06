@@ -29,14 +29,21 @@
    unrecoverable failure impossible, and it is worth paying.
    ---------------------------------------------------------------------------
 
+   A NEW VERSION TAKES OVER AT ONCE (6 Dec 2026, Daniel's "Yes, all 14 labs"). A new worker used to wait until every tab of its
+   lab was closed, and nothing sent it SKIP_WAITING. Until then the OLD worker answered, with the OLD picture hashes, so a picture
+   changed under the same file name stayed the old one: Daniel saw the Excretion Lab's old kidney drawing after its push and
+   concluded nothing had changed. Now a worker that has installed completely skips waiting, and on activating takes the lab's open
+   pages (clients.claim). That is safe here: the document is network-first, the stamped code and the pictures are keyed to their own
+   version, and an open page that later asks for something gets the same answer it would get with no worker at all, the network's.
+
    Cache names are prefixed with the lab, because every lab — and the hubs, and the other
    sites — share the origin nlcsbiology.com and therefore share one CacheStorage.
    ============================================================ */
 const LAB        = 'enzymes-lab';
-const VERSION    = '1796468584';
+const VERSION    = '1796536782';
 const SHELL      = LAB + '-shell-v' + VERSION;
 const MEDIA      = LAB + '-media';
-const PRECACHE   = ["./css/app.css?v=1796468584","./css/enzymes.css?v=1796468584","./js/config.js?v=1796468584","./js/data/glossary.js?v=1796468584","./js/data/glossary-tr.js?v=1796468584","./js/data/syllabus.js?v=1796468584","./js/data/stations.js?v=1796468584","./js/data/photos.js?v=1796468584","./js/terms.js?v=1796468584","./js/say.js?v=1796468584","./js/marking.js?v=1796468584","./js/sync.js?v=1796468584","./js/signin.js?v=1796468584","./js/homework.js?v=1796468584","./js/engine.js?v=1796468584","./js/syllabus.js?v=1796468584","./js/widgets.js?v=1796468584","./js/learn.js?v=1796468584","./js/w-common.js?v=1796468584","./js/engine-ext.js?v=1796468584","./js/plate.js?v=1796468584","./js/mol-draw.js?v=1796468584","./js/w-kit.js?v=1796468584","./js/enz-stage.js?v=1796468584","./js/data/amylase.js?v=1796468584","./js/data/enz3d.js?v=1796468584","./js/enz-films.js?v=1796468584","./js/views/figure.js?v=1796468584","./js/views/enz-views.js?v=1796468584","./js/picbuttons.js?v=1796468584","./js/extras.js?v=1796468584","./js/app.js?v=1796468584","./js/glossary-lang.js?v=1796468584","./js/data/mywords-ids.js?v=1796468584","./js/mywords.js?v=1796468584"];      /* every stamped .js and .css, taken from the HTML the build just stamped */
+const PRECACHE   = ["./css/app.css?v=1796536782","./css/enzymes.css?v=1796536782","./js/config.js?v=1796536782","./js/data/glossary.js?v=1796536782","./js/data/glossary-tr.js?v=1796536782","./js/data/syllabus.js?v=1796536782","./js/data/stations.js?v=1796536782","./js/data/photos.js?v=1796536782","./js/terms.js?v=1796536782","./js/say.js?v=1796536782","./js/marking.js?v=1796536782","./js/sync.js?v=1796536782","./js/signin.js?v=1796536782","./js/homework.js?v=1796536782","./js/engine.js?v=1796536782","./js/syllabus.js?v=1796536782","./js/widgets.js?v=1796536782","./js/learn.js?v=1796536782","./js/w-common.js?v=1796536782","./js/engine-ext.js?v=1796536782","./js/plate.js?v=1796536782","./js/mol-draw.js?v=1796536782","./js/w-kit.js?v=1796536782","./js/enz-stage.js?v=1796536782","./js/data/amylase.js?v=1796536782","./js/data/enz3d.js?v=1796536782","./js/enz-films.js?v=1796536782","./js/views/figure.js?v=1796536782","./js/views/enz-views.js?v=1796536782","./js/picbuttons.js?v=1796536782","./js/extras.js?v=1796536782","./js/app.js?v=1796536782","./js/glossary-lang.js?v=1796536782","./js/data/mywords-ids.js?v=1796536782","./js/mywords.js?v=1796536782"];      /* every stamped .js and .css, taken from the HTML the build just stamped */
 const MEDIA_REV  = {"maps/metabolic-metro-map.svg":"2f667f44","photos/lost-city-900.jpg":"dd709203","say/allele-us.mp3":"79a913db","say/asexual-us.mp3":"2cfab9c7","say/centromere-en.mp3":"db01bfbf","say/chromosome-us.mp3":"126cbe50","say/cytoplasm-us.mp3":"b0648d34","say/dehydrogenation-en.mp3":"da5a3556","say/dominant-us.mp3":"6f70ba82","say/endocytosis-uk.mp3":"c3b0244e","say/exocytosis-en.mp3":"31ba189c","say/fertilisation-us.mp3":"194f4bf1","say/gamete-us.mp3":"63bdb289","say/gene-en.mp3":"c67abb88","say/genome-us.mp3":"f077cb06","say/genotype-us.mp3":"b92e36d0","say/haploid-en.mp3":"685dac2b","say/homozygous-us.mp3":"090ce183","say/inheritance-us.mp3":"5a119219","say/kinase-uk.mp3":"27b905a7","say/lactate-uk.mp3":"f65cafd5","say/lysosome-uk.mp3":"6cb1df99","say/meiosis-us.mp3":"8d9cc0af","say/mitosis-en.mp3":"e155475e","say/nucleolus-uk.mp3":"ecbd3966","say/nucleotide-us.mp3":"7d0f1f90","say/nucleus-us.mp3":"d5fd312a","say/phenotype-us.mp3":"3ba22368","say/phospholipid-en.mp3":"bdc5e900","say/recessive-uk.mp3":"de9ef162","say/ribosome-en.mp3":"41fc0538","say/zygote-us.mp3":"0b7b5be6"};     /* 'photos/x.jpg' -> a short hash of its bytes */
 const DOC_TIMEOUT = 3000;
 
@@ -62,6 +69,8 @@ self.addEventListener('install', event => {
       await caches.delete(SHELL);
       throw new Error('cached index is v' + (m && m[1]) + ' but this worker is v' + VERSION);
     }
+    /* complete and consistent: take over now, not when every tab of the lab has closed (the header) */
+    await self.skipWaiting();
   })());
 });
 
@@ -78,6 +87,8 @@ self.addEventListener('activate', event => {
       const rel = u.pathname.split('/assets/')[1];
       if (rel && !want.has(rel + u.search)) await media.delete(req);
     }
+    /* the lab's open pages are this worker's from now on: their next picture comes with this build's hashes */
+    await self.clients.claim();
     /* clients.matchAll is scoped to the ORIGIN, not to this worker: every lab lives on
        nlcsbiology.com, so an unfiltered broadcast would pop a "newer version" banner in
        ANOTHER lab's tab, whose Reload button would then do nothing for ever. */
