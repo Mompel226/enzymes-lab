@@ -7,7 +7,7 @@ window.GLOSSARY = [
  },
  {
   "term": "absorption",
-  "def": "Absorption is the movement of small food molecules and ions through the wall of the intestine into the blood. (The one exception: fatty acids and glycerol enter the lacteal first and reach the blood later.)"
+  "def": "Absorption is the movement of small food molecules and ions through the wall of the intestine into the blood. (The one exception: fatty acids and glycerol enter the lacteal first and reach the blood later.) In a plant, root hair cells absorb water and mineral ions from the soil."
  },
  {
   "term": "active site",
@@ -1748,7 +1748,7 @@ window.GLOSSARY = [
  },
  {
   "term": "reabsorption",
-  "def": "Reabsorption is the absorption of a substance into the blood again, after it has left the blood. In a nephron of the kidney, all of the glucose, some of the ions and most of the water are reabsorbed from the filtrate. In the alimentary canal, the water and ions of the digestive juices are reabsorbed through its wall."
+  "def": "Reabsorption is the absorption of a substance into the blood again, after it has left the blood. In a nephron of the kidney, ALL of the glucose, SOME of the ions and MOST of the water are reabsorbed from the filtrate. In the alimentary canal, the water and ions of the digestive juices are reabsorbed through its wall."
  },
  {
   "term": "rectum",
@@ -2635,7 +2635,7 @@ window.GLOSSARY = [
  },
  {
   "term": "nephron",
-  "def": "One of about a million tiny tubes in each kidney that make urine. At its start, the glomerulus filters water, glucose, urea and ions out of the blood; along the tube, all of the glucose, some of the ions and most of the water are reabsorbed into the blood.",
+  "def": "One of about a million tiny tubes in each kidney that make urine. At its start, the glomerulus filters water, glucose, urea and ions out of the blood; along the tube, ALL of the glucose, SOME of the ions and MOST of the water are reabsorbed into the blood.",
   "sup": true,
   "forms": [
    "kidney tubule",

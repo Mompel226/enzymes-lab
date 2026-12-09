@@ -95,7 +95,10 @@
       M.bandsOn = null;
       if (spec.bands) {
         /* on a phone the picture scrolls with the page, so it takes the whole width and sets its own height */
-        var phone = !!(global.matchMedia && global.matchMedia('(max-width: 1000px)').matches), PX = phone ? 13 : 14, rows = 1.7;
+        /* a band holds its names' lines and 10 px of the picture's edge above them: the line under the name (.21 of a font), the
+           name's words (.38 and 1.18 a line) and the edge's room (.71); one line, 1.7 of a font, had let "small ears" run past the
+           picture's top (tools/edge-names.mjs, 9 Dec 2026) */
+        var phone = !!(global.matchMedia && global.matchMedia('(max-width: 1000px)').matches), PX = phone ? 13 : 14, rows = 2.5;
         var ppb = phone ? r.width / (m.w + 4) : Math.min(r.width / (m.w + 4), (r.height - 2 * PX * rows) / m.h), fb = PX / ppb, bandU = fb * rows;
         M.pins = null; M.bandsOn = { band: bandU, g: fb * 3 / 14 }; M.font = fb;
         M.svg.setAttribute('viewBox', ((m.x0 || 0) - 2).toFixed(1) + ' ' + ((m.y0 || 0) - bandU).toFixed(1) + ' ' + (m.w + 4).toFixed(1) + ' ' + (m.h + 2 * bandU).toFixed(1));
@@ -216,7 +219,7 @@
       if (M.bandsOn) {
         var bg = M.bandsOn.g, bx0 = m.x0 || 0, by0 = m.y0 || 0;
         M.labG.innerHTML = global.CircLearn.labels({ items: items, left: bx0 - 2, right: bx0 + m.w + 2, font: f, top: by0 - M.bandsOn.band + bg, bottom: by0 + m.h + M.bandsOn.band - bg,
-          bandT: by0 - bg, bandB: by0 + m.h + bg, bandL: bx0 + 2 * bg, bandR: bx0 + m.w - 2 * bg, gap: 2 * bg, width: 50 * bg });
+          bandT: by0 - bg, bandB: by0 + m.h + bg, bandL: Math.max(bx0 + 2 * bg, bx0 - 2 + f * 10 / 14), bandR: Math.min(bx0 + m.w - 2 * bg, bx0 + m.w + 2 - f * 10 / 14), gap: 2 * bg, width: 50 * bg });
       } else if (M.pins) {
         var pl = global.CircLearn.pinLabels({ items: items, left: (m.x0 || 0) - 4, right: (m.x0 || 0) + m.w + 4, font: f, top: m.y0 || 0, bottom: (m.y0 || 0) + m.h, gap: f * 0.25 });
         var idOf = {}; items.forEach(function (i) { idOf[i.text] = i.id; });

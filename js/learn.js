@@ -534,7 +534,8 @@
     function path(peak, u0, u1) { var d = ''; for (var i = 0; i <= 60; i++) { var u = u0 + (u1 - u0) * i / 60, p = pt(u, peak); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } return d; }
     var RED = '#E86A5C', GRN = '#2FA894', peakR = pt(.48, 110), peakG = pt(.48, 45), xp = 452;
     function arrow(x, ya, yb, col, m) { return '<path d="M' + x + ' ' + ya + 'V' + yb + '" stroke="' + col + '" stroke-width="2" marker-end="url(#' + id + m + ')"/>'; }
-    var svg = '<svg viewBox="0 0 520 260" role="img" aria-label="' + spec.alt + '">' +
+    /* 12 more units under the axis's name, so it stands clear of the figure's foot on a phone (tools/edge-names.mjs, 9 Dec 2026) */
+    var svg = '<svg viewBox="0 0 520 272" role="img" aria-label="' + spec.alt + '">' +
       '<defs>' + [['r', RED], ['g', GRN], ['k', 'currentColor']].map(function (m) { return '<marker id="' + id + m[0] + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + m[1] + '"/></marker>'; }).join('') + '</defs>' +
       '<path d="M' + x0 + ' ' + top + 'V' + y0 + 'H' + x1 + '" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
       '<text x="' + (x0 - 12) + '" y="' + ((top + y0) / 2) + '" transform="rotate(-90 ' + (x0 - 12) + ' ' + ((top + y0) / 2) + ')" text-anchor="middle" class="xfig__t">energy of the molecules</text>' +
@@ -585,7 +586,7 @@
       g += '<text x="115" y="214" text-anchor="middle" class="xfig__t">' + (comp ? 'competitive' : 'non-competitive') + '</text></g>';
       return g;
     }
-    fig.innerHTML = '<svg viewBox="0 0 500 230" role="img" aria-label="' + spec.alt + '">' + panel(10, true) + panel(260, false) + '</svg><figcaption>' + markCap(spec.cap) + '</figcaption>';
+    fig.innerHTML = '<svg viewBox="0 0 500 240" role="img" aria-label="' + spec.alt + '">' + panel(10, true) + panel(260, false) + '</svg><figcaption>' + markCap(spec.cap) + '</figcaption>';
     return fig;
   }
   /* ventstory: a button that opens the story of the first catalysts in a window of its own (Daniel, 28 Nov 2026: "a pop-up

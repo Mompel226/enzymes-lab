@@ -25,7 +25,8 @@
   function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
   function fitType(D, bw, cL, cR, mL0, mR0, px) {
     var f = px * (bw + mL0 + mR0) / D, mL = mL0, mR = mR0;
-    for (var i = 0; i < 10; i++) { mL = Math.max(mL0, cL * .55 * f + 20); mR = Math.max(mR0, cR * .55 * f + 20); f = px * (bw + mL + mR) / D; }
+    /* each margin also holds the 10 px (.71 of the font) every name keeps from the picture's edge (tools/edge-names.mjs, 9 Dec 2026) */
+    for (var i = 0; i < 10; i++) { mL = Math.max(mL0, cL * .55 * f + 20 + f * 10 / 14); mR = Math.max(mR0, cR * .55 * f + 20 + f * 10 / 14); f = px * (bw + mL + mR) / D; }
     return { f: f, mL: mL, mR: mR };
   }
 
@@ -126,10 +127,34 @@
     return { tall: tall, win: win, f: ft.f, mL: ft.mL, mR: ft.mR, vb: vb,
              to: function (x, y) { return tall ? [y - win.y0, x - win.x0] : [x - win.x0, y - win.y0]; } };
   }
+  /* a name's real width in the labels' own font, measured once at 100 px; a width is kept only once the page's own font has
+     loaded (CircLearn's wrap counted .52 of the font a letter: too narrow for many words, and a name of a margin then ran to 2 px
+     from the picture's side; tools/edge-names.mjs, 9 Dec 2026) */
+  var NWC = null, NWS = {}, NWF = null;
+  function nameW(t, font) {
+    var k = String(t), v = NWS[k];
+    if (v == null) {
+      if (!NWF) {
+        var sv = document.createElementNS(NS, 'svg'), g = document.createElementNS(NS, 'g'), tx = document.createElementNS(NS, 'text');
+        sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px';
+        g.setAttribute('class', 'lb'); tx.setAttribute('class', 'lb__txt'); tx.textContent = 'x'; g.appendChild(tx); sv.appendChild(g); document.body.appendChild(sv);
+        var cs = global.getComputedStyle(tx); NWF = Math.max(600, +cs.fontWeight || 500) + ' 100px ' + (cs.fontFamily || 'sans-serif'); document.body.removeChild(sv);   /* 600 at least: a film may draw its names bolder than this page-level copy */
+      }
+      if (!NWC) NWC = document.createElement('canvas').getContext('2d');
+      NWC.font = NWF; v = NWC.measureText(k).width / 100;
+      if (!document.fonts || !document.fonts.check || document.fonts.check(NWF.replace('100px', '16px'))) NWS[k] = v;
+    }
+    return v * font;
+  }
   function drawLabels(lay, items, tiny, gap) {
-    var vb = lay.vb, o = { left: -8, right: vb.bw + 8, font: lay.f, top: vb.y + 6, bottom: vb.y + vb.h - 6, gap: gap == null ? 5 : gap };
-    var out = L.labels(Object.assign({}, o, { items: items.filter(function (q) { return q.side === 'L'; }), width: lay.mL - 26 })) +
-              L.labels(Object.assign({}, o, { items: items.filter(function (q) { return q.side === 'R'; }), width: lay.mR - 26 }));
+    /* names stand in margins beside the drawing.
+       Every name is wrapped by its real width and stands E (10 px at 14 px) inside the picture's edges: its words start 13 units out
+       from its margin's inner edge, and reach no nearer the picture's side, top or foot than E (names had stood 1 to 5 px from them;
+       tools/edge-names.mjs, 9 Dec 2026). lay.inBR: the right side's names stop that far above the foot (a small drawing there) */
+    var vb = lay.vb, E = lay.f * 10 / 14, o = { left: -8, right: vb.bw + 8, font: lay.f, top: vb.y + E + lay.f * .13, bottom: vb.y + vb.h - Math.max(E, 0), gap: gap == null ? 5 : gap, measure: nameW };
+    var wL = o.left - 13 - vb.x - E, wR = vb.x + vb.w - E - o.right - 13;
+    var out = L.labels(Object.assign({}, o, { items: items.filter(function (q) { return q.side === 'L'; }), width: Math.max(40, wL) })) +
+              L.labels(Object.assign({}, o, { items: items.filter(function (q) { return q.side === 'R'; }), width: Math.max(40, wR), bottom: lay.inBR ? vb.y + vb.h - lay.inBR : o.bottom }));
     /* a part smaller than the usual dot (a platelet, a molecule) gets a smaller dot, so it still shows round it */
     if (tiny) out = out.split('<g class="lb').map(function (chunk) {
       var m = chunk.match(/data-lab="([^"]*)"/);
@@ -148,7 +173,7 @@
     return P.svg;
   }
   /* the margins a frame needs: words beside the drawing, or on a phone only a column of pins. A pin stands 1.44 fonts
-     and 12 units out from the drawing's edge (pinLabels), so its margin is counted as 2.7 characters of the font
+     and 12 units out from the drawing's edge (pinLabels), so its margin is counted as 2.7 characters of the font (fitType adds the edge's 10 px since 9 Dec 2026)
      (fitType gives 2.7 × .55 × f + 20), never a fixed width that a large font would overrun */
   function margins(narrow, cL, cR, mL0, mR0) { return narrow ? [2.7, 2.7, 24, 24] : [cL, cR, mL0, mR0]; }
   /* the shared shell of a step widget: head, step bar, read-outs, the figure, the step list */
