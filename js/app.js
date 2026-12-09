@@ -1145,7 +1145,10 @@
       var d = aim(sc), max = sc.scrollHeight - sc.clientHeight;
       return Math.max(-sc.scrollTop, Math.min(max - sc.scrollTop, d));
     }
-    function from(now, d) { seg = Math.abs(d) < 1 ? null : { t: now, d: 400 + Math.min(200, Math.abs(d) / 8), p: 0 }; }
+    function from(now, d) { seg = Math.abs(d) < 1 ? null : { at: now, e: 0, d: 400 + Math.min(200, Math.abs(d) / 8), p: 0 }; }
+    /* the time a frame moves on by: at most 50 ms, so a frame that comes late (the page busy drawing a picture) moves the
+       column no further than a short one would; the glide waits for the page and never jumps to catch up */
+    function tick(o, now) { o.e += Math.max(0, Math.min(now - o.at, 50)); o.at = now; return o.e; }
     function settle() {                                   /* the cards kept open close; the target stays where it is */
       var open = g.held.filter(function (o) { return o.classList.contains('is-open'); });   /* drawn again or not: ours to close */
       g.held = [];
@@ -1165,7 +1168,7 @@
       (r > 0 ? by[by.length - 1] : by[0]).appendChild(el);
       if (r > 0) el.style.height = Math.max(0, Math.abs(r) + y - target.getBoundingClientRect().top) + 'px';
       else move(target.getBoundingClientRect().top - y);
-      gap = { el: el, h: parseFloat(el.style.height), t: null };
+      gap = { el: el, h: parseFloat(el.style.height), at: null, e: 0 };
     }
     /* the reader scrolls: a wheel or a touch on the column, a press on it or its scroll bar, a key */
     var src = sc === document.scrollingElement || sc === document.documentElement ? window : sc;
@@ -1186,15 +1189,15 @@
       if (!target.isConnected) return stop(true);       /* the panel was drawn again: the cards kept open still close */
       move(target.getBoundingClientRect().top - last);
       if (seg) {
-        var d = left(), p = Math.min(1, Math.max(0, (now - seg.t) / seg.d));
+        var d = left(), p = Math.min(1, tick(seg, now) / seg.d);
         move(p >= 1 ? d : d * (1 - (1 - ease(p)) / (1 - ease(seg.p))));
         seg.p = p;
         if (p >= 1) seg = null;
       } else if (landed) from(now, left());               /* its place moved (the card grew): glide there too */
       if (!seg && !landed) { landed = true; settle(); }
       if (gap) {
-        if (gap.t == null) gap.t = now;
-        var q = Math.min(1, (now - gap.t) / 350);
+        if (gap.at == null) gap.at = now;
+        var q = Math.min(1, tick(gap, now) / 350);
         gap.el.style.height = gap.h * (1 - ease(q)) + 'px';
         if (q >= 1) { gap.el.remove(); gap = null; }
       }
