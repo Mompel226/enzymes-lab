@@ -27,6 +27,9 @@
   function h(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function mk(t) { return (global.Terms && global.Terms.mark) ? global.Terms.mark(t) : esc(t); }
+  /* a picture's caption: its key words marked afresh, the caption read on its own (each lab's Terms.caption; Daniel, 9 Dec 2026:
+     "make sure that you highlight keywords in captions") */
+  function cap(t) { return (global.Terms && global.Terms.caption) ? global.Terms.caption(t) : mk(t); }
 
   function head(title, ask, tryWord) {
     var d = h('div', 'widget__h', esc(title) + (tryWord ? '<span class="widget__try">' + esc(tryWord) + '</span>' : ''));
@@ -388,12 +391,12 @@
       pic.img.addEventListener('click', function () {
         if (global.LabLightbox) global.LabLightbox(pic.img.currentSrc || pic.img.src, s.cap || '', s.kind || 'Photograph', pic.credit);
       });
-      if (s.cap) cell.appendChild(h('figcaption', 'photo__sub', mk(s.cap)));
+      if (s.cap) cell.appendChild(h('figcaption', 'photo__sub', cap(s.cap)));
       if (pic.credit && credits.indexOf(pic.credit) < 0) credits.push(pic.credit);
       row.appendChild(cell);
     });
     f.appendChild(row);
-    f.appendChild(h('figcaption', null, (spec.pairCap ? mk(spec.pairCap) + ' · ' : '') + credits.join(' · ')));
+    f.appendChild(h('figcaption', null, (spec.pairCap ? cap(spec.pairCap) + ' · ' : '') + credits.join(' · ')));
     return f;
   }
 
@@ -413,7 +416,7 @@
       f.appendChild(pic.pic);
       pic.img.addEventListener('click', function () { if (global.LabLightbox) global.LabLightbox(pic.img.currentSrc || pic.img.src, spec.cap || '', spec.kind || 'Photograph', pic.credit); });
     }
-    f.appendChild(h('figcaption', null, (spec.cap ? mk(spec.cap) + ' · ' : '') + (pic ? pic.credit : '')));
+    f.appendChild(h('figcaption', null, (spec.cap ? cap(spec.cap) + ' · ' : '') + (pic ? pic.credit : '')));
     return f;
   }
 
@@ -665,6 +668,6 @@
        and before the next is built */
     reap: function () { for (var i = LIVE.length - 1; i >= 0; i--) if (!LIVE[i].box.isConnected) LIVE.splice(i, 1); },
     has: function (type) { return !!MAKERS[type]; },
-    h: h, esc: esc, mk: mk, head: head, picture: picture, pinned: pinned, bigVariant: bigVariant, hasBig: hasBig, addReset: addReset
+    h: h, esc: esc, mk: mk, cap: cap, head: head, picture: picture, pinned: pinned, bigVariant: bigVariant, hasBig: hasBig, addReset: addReset
   };
 })(window);

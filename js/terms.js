@@ -159,6 +159,23 @@
     return false;
   }
 
+  /* A picture's caption is read on its own (Daniel, 9 Dec 2026, the Excretion Lab's "The medulla": "some of the figures
+     captions don't highlight the keywords ... it's the first time maybe a student looks ... make sure that you highlight
+     keywords in captions"): its words are marked afresh, each once in it, as the station's sentences mark them (a picture,
+     the ↓ to this station's key-word card, the ↗ to the station that teaches it, or the definition), and it uses up no mark
+     of the station's text; only the one arrow to each station (wentTo) is shared with it. A word inside a negative ("no
+     glomeruli") gets its definition or its ↓ only: a picture or a journey would show the very thing the caption says is
+     absent (the rule of 7 Sep 2026). Called by labs-shared/engine/widgets.js cap() and the lab's own captions; proof
+     tools/caption-terms.mjs in the Biology Hub folder. */
+  var captioning = false;
+  function caption(text) {
+    var was = [seen, kwGiven, teaching, arrowed];
+    if (seen) seen = Object.create(null);
+    if (kwGiven) kwGiven = Object.create(null);
+    teaching = true; captioning = true;
+    try { return mark(text); } finally { seen = was[0]; kwGiven = was[1]; teaching = was[2]; arrowed = was[3]; captioning = false; }
+  }
+
   function mark(text) {
     arrowed = false;                              /* one arrow in a sentence at most */
     return underlineTags(underlineMarks(esc(text)).replace(RE, function (m, _g, at, whole) {
@@ -170,7 +187,8 @@
       var raw = String(whole).slice(0, at);
       if (raw.lastIndexOf(U0) > raw.lastIndexOf(U1)) return m;
       var before = raw.replace(/<[^>]*>/g, '');
-      if (NEGATED.test(before)) return m;
+      var neg = NEGATED.test(before);
+      if (neg && !captioning) return m;   /* in a caption: its definition or its ↓ only (caption) */
       if (wrongSense(low, before, String(whole).slice(at + m.length).replace(/<[^>]*>/g, ''), String(whole).replace(/<[^>]*>/g, ''))) return m;
       var cat = e[1], act = '', cls = '';
       var def = defined(low), idea = def ? def.toLowerCase() : low;     /* "clots" and "blood clot" are one idea */
@@ -182,7 +200,7 @@
       var canJump = teaching && !arrowed;
       var pk0 = ctx || PEEK[low];
       var card = KW[low] || KW[idea];
-      if (pk0 && !SHOWN[pk0[0]]) {
+      if (pk0 && !SHOWN[pk0[0]] && !neg) {
         var pk = pk0;
         act = ' data-peek="' + pk[0] + '" data-note="' + esc(pk[1]) + '"' + (pk[2] ? ' data-credit="' + esc(pk[2]) + '"' : '') + ' tabindex="0" role="button"';
         cls = ' is-peek';
@@ -193,7 +211,7 @@
         cls = ' is-kw';
       } else if (JUMP[low] === here) {
         return '<b class="t t--' + cat + '">' + m + '</b>';
-      } else if (canJump && JUMP[low] && GOES_THERE[low] && !(wentTo && wentTo[JUMP[low]])) {
+      } else if (canJump && !neg && JUMP[low] && GOES_THERE[low] && !(wentTo && wentTo[JUMP[low]])) {
         if (wentTo) wentTo[JUMP[low]] = true;
         arrowed = true;
         act = ' data-jump="' + JUMP[low] + '" tabindex="0" role="button"';
@@ -215,7 +233,7 @@
     return out;
   }
 
-  global.Terms = { setKnown: setKnown, isKnown: isKnown, forgetAll: forgetAll, knownCount: knownCount, mark: mark, legend: legend, unsee: unsee,
+  global.Terms = { setKnown: setKnown, isKnown: isKnown, forgetAll: forgetAll, knownCount: knownCount, mark: mark, caption: caption, legend: legend, unsee: unsee,
                    CATS: CATS, setStation: setStation, freshCard: freshCard, setQuiet: setQuiet, setShown: setShown, teach: teach, PEEK: PEEK, JUMP: JUMP };
 })(window);
 

@@ -1040,8 +1040,16 @@
   }
   /* Re-place on the next frame and again shortly after: a picture above the target often
      finishes loading after the first scroll and pushes the paragraph back down the page. */
-  function landOn(target, smooth) {
-    placeBlock(target, smooth);
+  function landOn(target, smooth, held) {
+    /* a reader's press (smooth), with no Reduce motion: the column glides there (glide, below); held: the cards it closes
+       when it arrives (glideOpen) */
+    if (smooth && !stillMotion()) {
+      revealAncestors(target);
+      glide(target, function (sc) { return target.getBoundingClientRect().top - (topOf(sc) + stickyInset(sc) + 14); }, held);
+      return;
+    }
+    stopGlide(true);
+    placeBlock(target, false);
     requestAnimationFrame(function () { placeBlock(target, false); });
     setTimeout(function () { placeBlock(target, false); }, 160);
     /* A widget or a photograph above the target keeps growing after the first scroll — a station
@@ -1066,27 +1074,134 @@
      is below the view scrolls up just enough to show its end, but never so far that its top goes out of view; one
      whose top is out of view, or that is taller than the view, comes to the top. Checked again a moment later (a
      picture in the card may still be growing), unless the reader has scrolled by then. */
-  function showWhole(card, smooth) {
-    function place(sm) {
-      var sc = scrollerFor(card), box = sc === document.scrollingElement || sc === document.documentElement;
+  function showWhole(card, smooth, held) {
+    /* how far the column must still move (+ down) for the card to stand as the rule says; 0: it does */
+    function aim(sc) {
+      var box = sc === document.scrollingElement || sc === document.documentElement;
       var top = topOf(sc) + stickyInset(sc) + 10, bottom = (box ? window.innerHeight : sc.getBoundingClientRect().bottom) - 10;
-      var r = card.getBoundingClientRect(), dy = 0;
-      if (r.top < top) dy = r.top - top;
-      else if (r.bottom > bottom) dy = Math.min(r.bottom - bottom, r.top - top);
-      if (Math.abs(dy) < 1) return sc.scrollTop;
+      var r = card.getBoundingClientRect();
+      return r.top < top ? r.top - top : r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : 0;
+    }
+    if (smooth && !stillMotion()) { glide(card, aim, held); return; }   /* the column glides there (glide, below) */
+    stopGlide(true);
+    function place() {
+      var sc = scrollerFor(card), dy = aim(sc);
+      if (Math.abs(dy) < 1) return;
       var prev = sc.style.scrollBehavior;
-      sc.style.scrollBehavior = sm ? 'smooth' : 'auto';
+      sc.style.scrollBehavior = 'auto';
       sc.scrollTop += dy;
       sc.style.scrollBehavior = prev || '';
-      return sc.scrollTop;
     }
-    place(smooth);
+    place();
     var sc0 = scrollerFor(card), mine = null;
     setTimeout(function () {
       if (!card.isConnected) return;
       mine = sc0.scrollTop;
-      setTimeout(function () { if (card.isConnected && Math.abs(sc0.scrollTop - mine) <= 2) place(false); }, 260);
+      setTimeout(function () { if (card.isConnected && Math.abs(sc0.scrollTop - mine) <= 2) place(); }, 260);
     }, 420);
+  }
+
+  /* ---------- the column glides (9 Dec 2026) ----------
+     Daniel, 9 Dec 2026, in the Excretion Lab: Kidneys pressed on the picture, then Renal vessels, and the words on the right
+     showed the renal arteries and veins at once: "there's no scrolling showing me that ... you have gone a little bit down
+     ... I don't know if it scrolled down, it scrolled up ... I'm pretty sure the students also get confused"; and "make sure
+     that you fix this everywhere in any other lab". The card that opened closed the one open above it in the same frame,
+     and the smooth scroll that followed was overtaken by instant ones (landOn, showWhole). Now the column glides, about
+     half a second and eased, from where the reader was to the card: the cards open before stay open on the way
+     (glideOpen) and close when it arrives, with the card held still on the screen. Anything else that moves the card on
+     the way (a picture above it loading) is undone in the same frame, so it never jumps; a place that moves (the card
+     itself growing) is glided to again. A scroll by the reader stops the glide where it is. With Reduce motion the column
+     moves at once, as before. Proof: tools/glide-check.mjs in the Biology Hub folder. */
+  function stillMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  var gliding = null;                                     /* the glide under way: one at a time */
+  function stopGlide(settle) { if (gliding) gliding.stop(settle); }
+  /* opens a card that a glide (landOn, showWhole) then brings into view: the cards open now stay open, and are returned for
+     the glide to close when it arrives (the third argument of a card's __open, makeCard). now (no glide follows: o.stay on a
+     phone), or Reduce motion: they close at once, as before */
+  function glideOpen(card, fromPicture, now) {
+    stopGlide(false);                                     /* its open cards are among those kept here */
+    if (now || stillMotion()) { card.__open(true, fromPicture); return []; }
+    var held = Array.prototype.filter.call(document.querySelectorAll('#panelInner .xcard.is-open'), function (o) { return o !== card && o.__open; });
+    card.__open(true, fromPicture, true);
+    return held;
+  }
+  /* aim(scroller): how far the column must still move (+ down) to put the target in its place. Each frame the target is
+     first put back where the last frame left it (a layout change above it is undone before it is drawn), then moved on
+     along the curve by a share of what is left, never past the column's ends. */
+  function glide(target, aim, held) {
+    held = (held || []).concat(gliding ? gliding.held : []);   /* a glide taken over hands on the cards it was keeping */
+    stopGlide(false);
+    var sc = scrollerFor(target), T0 = performance.now(), raf = 0, landed = false, seg = null, gap = null;
+    var g = gliding = { held: held.filter(function (o) { return !o.contains(target); }), stop: stop };
+    function ease(p) { return (1 - Math.cos(Math.PI * p)) / 2; }   /* eased in and out, moving from the first frame */
+    function move(dy) {
+      if (Math.abs(dy) < 0.5) return;
+      var prev = sc.style.scrollBehavior;
+      sc.style.scrollBehavior = 'auto';
+      sc.scrollTop += dy;
+      sc.style.scrollBehavior = prev || '';
+    }
+    function left() {                                     /* what is left to move, as far as the column can scroll */
+      var d = aim(sc), max = sc.scrollHeight - sc.clientHeight;
+      return Math.max(-sc.scrollTop, Math.min(max - sc.scrollTop, d));
+    }
+    function from(now, d) { seg = Math.abs(d) < 1 ? null : { t: now, d: 400 + Math.min(200, Math.abs(d) / 8), p: 0 }; }
+    function settle() {                                   /* the cards kept open close; the target stays where it is */
+      var open = g.held.filter(function (o) { return o.classList.contains('is-open'); });   /* drawn again or not: ours to close */
+      g.held = [];
+      if (!open.length) return;
+      var y = target.isConnected ? target.getBoundingClientRect().top : null;
+      open.forEach(function (o) { o.__open(false, true, true); });
+      if (y == null) return;
+      move(target.getBoundingClientRect().top - y);
+      /* the column reached its top (or its end) and could not take it all up: the rest of the room the closed card leaves
+         stays for now, as an empty space in the closed card nearest the target on that side, and closes on the curve */
+      var r = y - target.getBoundingClientRect().top, side = r > 0 ? 4 : 2;
+      var by = open.filter(function (o) { return o.isConnected && (o.compareDocumentPosition(target) & side); });
+      if (Math.abs(r) < 1 || !by.length) return;
+      by.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
+      var el = document.createElement('div');
+      el.className = 'xcard__gap'; el.setAttribute('aria-hidden', 'true'); el.style.height = Math.abs(r) + 'px';
+      (r > 0 ? by[by.length - 1] : by[0]).appendChild(el);
+      if (r > 0) el.style.height = Math.max(0, Math.abs(r) + y - target.getBoundingClientRect().top) + 'px';
+      else move(target.getBoundingClientRect().top - y);
+      gap = { el: el, h: parseFloat(el.style.height), t: null };
+    }
+    /* the reader scrolls: a wheel or a touch on the column, a press on it or its scroll bar, a key */
+    var src = sc === document.scrollingElement || sc === document.documentElement ? window : sc;
+    var BY = [[src, 'wheel'], [src, 'touchstart'], [src, 'pointerdown'], [window, 'keydown']];
+    function took() { stop(true); }
+    BY.forEach(function (b) { b[0].addEventListener(b[1], took, { passive: true }); });
+    function stop(settleNow) {
+      if (gliding !== g) return;
+      gliding = null;
+      cancelAnimationFrame(raf);
+      BY.forEach(function (b) { b[0].removeEventListener(b[1], took, { passive: true }); });
+      if (settleNow) settle();
+      if (gap) { gap.el.remove(); gap = null; }
+    }
+    var last = target.getBoundingClientRect().top;
+    from(T0, left());
+    function frame(now) {
+      if (!target.isConnected) return stop(true);       /* the panel was drawn again: the cards kept open still close */
+      move(target.getBoundingClientRect().top - last);
+      if (seg) {
+        var d = left(), p = Math.min(1, Math.max(0, (now - seg.t) / seg.d));
+        move(p >= 1 ? d : d * (1 - (1 - ease(p)) / (1 - ease(seg.p))));
+        seg.p = p;
+        if (p >= 1) seg = null;
+      } else if (landed) from(now, left());               /* its place moved (the card grew): glide there too */
+      if (!seg && !landed) { landed = true; settle(); }
+      if (gap) {
+        if (gap.t == null) gap.t = now;
+        var q = Math.min(1, (now - gap.t) / 350);
+        gap.el.style.height = gap.h * (1 - ease(q)) + 'px';
+        if (q >= 1) { gap.el.remove(); gap = null; }
+      }
+      last = target.getBoundingClientRect().top;
+      if (seg || gap || now - T0 < 1600) raf = requestAnimationFrame(frame); else stop(true);
+    }
+    raf = requestAnimationFrame(frame);
   }
   /* The panel drawn again because the records arrived (work from another computer), not because the pupil moved: the
      pupil stays where they were reading. Until 25 Nov 2026 the arrival threw them back to the top of the station (Daniel). */
@@ -1135,9 +1250,10 @@
     if (window.Plate) window.Plate.focus(gid);
     history.replaceState(null, '', '#' + gid);
     var target = dest ? document.querySelector('#panelInner [data-group~="' + gid + '"]') : null;
-    if (target && target.__open) target.__open(true, true);
+    /* the cards open now stay open while the column glides to this one, then close (glideOpen); with o.stay on a phone, no glide */
+    var held = target && target.__open ? glideOpen(target, true, stay) : [];
     if (target && !stay) {
-      landOn(target, true);
+      landOn(target, true, held);
       target.classList.add('flash');
       setTimeout(function () { target.classList.remove('flash'); }, 2800);
     }
@@ -1202,20 +1318,21 @@
     li.appendChild(btn); li.appendChild(body);
     body.hidden = true;
     li.__body = body;
-    li.__open = function (on, fromPicture) {
-      if (on) Array.prototype.forEach.call(document.querySelectorAll('#panelInner .xcard.is-open'), function (o) { if (o !== li && o.__open) o.__open(false, true); });
+    /* later (9 Dec 2026): one half of a glide (glideOpen). Opening, the cards open now stay open until the column has
+       glided here; closing when it has, the picture strip stays as the card that opened set it */
+    li.__open = function (on, fromPicture, later) {
+      if (on && !later) Array.prototype.forEach.call(document.querySelectorAll('#panelInner .xcard.is-open'), function (o) { if (o !== li && o.__open) o.__open(false, true); });
       li.classList.toggle('is-open', !!on);
       body.hidden = !on;
       btn.setAttribute('aria-expanded', on ? 'true' : 'false');
       /* on a phone, a card holding its own picture, tool or animation folds the picture strip away while it is open
          (PlateFold.auto); not when it was opened by a press on the picture, which the reader is looking at */
-      if (window.PlateFold && window.PlateFold.auto && (!on || !fromPicture)) window.PlateFold.auto(!!on && !!(li.classList.contains('xcard--film') || body.querySelector('.widget, .photo, .media, figure.sph, video, .lp')));
+      if (window.PlateFold && window.PlateFold.auto && (on ? !fromPicture : !later)) window.PlateFold.auto(!!on && !!(li.classList.contains('xcard--film') || body.querySelector('.widget, .photo, .media, figure.sph, video, .lp')));
       if (!fromPicture && window.Plate) window.Plate.focus(on ? (li.getAttribute('data-group') || '').split(' ')[0] || null : null);
     };
     btn.addEventListener('click', function () {
-      var on = !li.classList.contains('is-open');
-      li.__open(on);
-      if (on) showWhole(li, true);
+      if (li.classList.contains('is-open')) { li.__open(false); return; }
+      showWhole(li, true, glideOpen(li));                 /* the card open above stays open until the column has glided here */
     });
   }
 
