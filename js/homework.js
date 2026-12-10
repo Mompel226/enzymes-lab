@@ -325,6 +325,10 @@
       sr.textContent = ' (homework: ' + w + ')';
       el.appendChild(sr);
     }
+    /* a button named by aria-label is read by its label only, never by the words inside it: the homework goes into the label
+       too (10 Dec 2026; the row's buttons carry one since their counts) */
+    if (el.getAttribute && el.getAttribute('aria-label') && el.getAttribute('aria-label').indexOf('· Homework:') < 0)
+      el.setAttribute('aria-label', el.getAttribute('aria-label') + ' · Homework: ' + w);
     if (el.title) el.title += ' · Homework: ' + w;
   }
 
@@ -554,8 +558,10 @@
       (rule ? '<p class="hwpop__rule">A station is done when you have answered every question and at least 80% of your answers were right at your ' +
         'first try. If your score is under 80%, do another round: a new round opens at 06:00 on the next day. You have three rounds.</p>' : '') +
       '<p class="hwpop__lead">Still to do:</p>' + html +
-      '<p class="hwpop__key">In the row of stations, your homework is coloured: ' + dot('none') + ' red, not started; ' +
-        dot('partly') + ' orange, ' + (rule ? 'not done yet' : 'part done') + '; ' + dot('done') + ' green, done.</p>' +
+      /* a key gives each dot its words, never colour words (10 Dec 2026, colour-blind pupils); with the switch "✓ ~ ✗ for colour
+         blindness" on, each dot carries ✗ ~ ✓ (labs-shared/marks/marks.js) */
+      '<p class="hwpop__key">In the row of stations, your homework is marked: ' + dot('none') + ' not started; ' +
+        dot('partly') + ' ' + (rule ? 'not done yet' : 'part done') + '; ' + dot('done') + ' done.</p>' +
       '<div class="dlgrow"><button type="button" class="btn" id="hwpopOk">OK</button></div></div>';
     box.addEventListener('click', function (e) {
       var go = e.target && e.target.closest ? e.target.closest('[data-hwgo]') : null;

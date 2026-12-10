@@ -15,6 +15,12 @@
 
    A question's answer survives a reload (18 Nov 2026): card.__draft() and Engine.render's
    fourth argument, below (keepable). The lab's app.js keeps the drafts in the browser.
+
+   Every colour that marks an answer can have its symbol beside it, ✓ right, ~ partly right, ✗ wrong, for the pupils who
+   switch them on ("✓ ~ ✗ for colour blindness", beside each result; off, the page is as before: 10 Dec 2026, colour-blind
+   pupils: labs-shared/marks/marks.js, loaded before this file). The badges are drawn from the classes below (ok, near, no,
+   is-right, is-wrong); foot() calls Marks.sync(card) after each check and after Try again, for the switch, the typed gaps
+   and the parts named by aria-label. The words never name a colour or a mark ("marked wrong" is true either way).
    ============================================================ */
 (function (global) {
   'use strict';
@@ -308,15 +314,16 @@
 
   /* onCheck() must return a Promise of {correct,...} or null to abort */
   /* `wrongMsg` matters more than it looks. blank and grid mark every gap or row
-     separately, so "the ones marked in red" names them truthfully. order, sort,
+     separately, so "the ones marked wrong" names them truthfully. order, sort,
      match and drag are marked as one whole answer — the page cannot know which
-     piece is misplaced, and colouring them all red while saying "look at the red
-     ones" tells a student something false. Those types pass their own wording. */
+     piece is misplaced, and marking them all wrong while saying "look at the ones
+     marked wrong" tells a student something false. Those types pass their own wording. */
   function foot(card, onCheck, onReset, wrongMsg) {
     var f = h('div', 'act__foot');
     var check = h('button', 'btn', 'Check answer');
     var again = h('button', 'btn btn--quiet', 'Try again');
     var verdict = h('span', 'verdict');
+    verdict.setAttribute('role', 'status');            /* a screen reader hears "✓ Correct" or "✗ Not yet" when it appears */
     again.style.display = 'none';
     f.appendChild(check); f.appendChild(again); f.appendChild(verdict);
     card.appendChild(f);
@@ -352,7 +359,7 @@
         if (!res.correct) {
           fb.className = 'feedback no'; fb.style.display = '';
           fb.innerHTML = (typeof wrongMsg === 'string' ? wrongMsg
-            : 'Not right yet — check the ones marked in red, and try once more.') +
+            : 'Not right yet — check the ones marked wrong, and try once more.') +
             (res.help ? '<div class="helpbox"><p class="helpbox__h">Why</p>' + res.help + '</div>' : '');
         }
         /* §gap-forms (4 Dec 2026): the idea is right and the word is not quite (its ending, or its spelling). The
@@ -365,6 +372,7 @@
           fb.className = 'feedback near'; fb.style.display = '';
           fb.innerHTML = nearMsg;
         } else if (res.correct) { fb.style.display = 'none'; }
+        if (global.Marks) global.Marks.sync(card);      /* ✓ ~ ✗ beside each colour (labs-shared/marks/marks.js) */
         /* one result for a question once it is right: a check of the corrected word changes nothing in the record */
         if (card.dataset.settled === '1') return;
         if (res.correct) card.dataset.settled = '1';
@@ -378,6 +386,7 @@
       check.style.display = ''; again.style.display = 'none';
       fb.style.display = '';
       fb.style.display = 'none';
+      if (global.Marks) global.Marks.sync(card);
     });
     return { check:check, again:again, verdict:verdict, fb:fb };
   }
@@ -385,15 +394,17 @@
   /* §gap-forms (4 Dec 2026; Daniel: "grant it as correct … but highlight it and … a message saying verb subject …
      agreement"; "accept the answer as correct the first time, but then the spelling needs to be fixed") — the words
      under a question whose idea is right and whose word is not quite, by what Marking.check found (`near`: gap →
-     'form' | 'spell'). The page holds no answers, so it cannot show the right word: it says what kind of slip it is. */
+     'form' | 'spell'). The page holds no answers, so it cannot show the right word: it says what kind of slip it is.
+     The words name the gap by its number, never by its colour or its mark: its ~ shows only for a pupil who switched the
+     marks on (labs-shared/marks/marks.js, 10 Dec 2026). */
   function nearWords(near) {
     var ks = Object.keys(near || {});
     if (!ks.length) return '';
     var form = ks.filter(function (k) { return near[k] === 'form'; }), spell = ks.filter(function (k) { return near[k] === 'spell'; });
     function gapsOf(list) { return (list.length > 1 ? 'Gaps ' : 'Gap ') + (list.length < 2 ? list[0] : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]); }
-    var out = '<b>Right idea.</b> One thing to put right, in the amber ' + (ks.length > 1 ? 'gaps' : 'gap') + ':';
-    if (form.length) out += '<br>' + (ks.length > 1 ? gapsOf(form) + ': c' : 'C') + 'heck the ending of the word. A verb agrees with its subject (it increase<u>s</u>, they increase), and a noun is one or many as the sentence needs.';
-    if (spell.length) out += '<br>' + (ks.length > 1 ? gapsOf(spell) + ': c' : 'C') + 'heck the spelling of the word.';
+    var out = '<b>Right idea.</b> One thing to put right:';
+    if (form.length) out += '<br>' + gapsOf(form) + ': check the ending of the word. A verb agrees with its subject (it increase<u>s</u>, they increase), and a noun is one or many as the sentence needs.';
+    if (spell.length) out += '<br>' + gapsOf(spell) + ': check the spelling of the word.';
     return out + '<br>Change it and press Check answer.';
   }
   var nearStyled = false;

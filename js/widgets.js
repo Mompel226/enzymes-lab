@@ -614,7 +614,9 @@
         var row = h('div', 'qf__opts');
         S.show.forEach(function (o) { var b = button('qf__opt', o, function () { press(o); }); row.appendChild(b); first = first || b; });
         stage.appendChild(top()); stage.appendChild(q); stage.appendChild(row);
-        if (S.flash) { S.flash = false; stage.classList.add('is-ok'); setTimeout(function () { stage.classList.remove('is-ok'); }, 350); }
+        /* a right press: the stage's edge flashes and a ✓ badge shows on it (labs-shared/marks/marks.js), and a screen reader
+           hears "Correct." before the next question (10 Dec 2026: never colour alone) */
+        if (S.flash) { S.flash = false; stage.classList.add('is-ok'); if (global.Marks) q.insertAdjacentHTML('afterbegin', global.Marks.say('ok')); setTimeout(function () { stage.classList.remove('is-ok'); }, 350); }
       } else if (S.phase === 'wrong') {
         var no = h('div', 'qf__no', '<b>Not correct.</b> The correct sentence is:<br>' + sideTag(S.cur, 'qf__tag') + qfSentence(S.cur, S.other));
         no.setAttribute('role', 'status');
